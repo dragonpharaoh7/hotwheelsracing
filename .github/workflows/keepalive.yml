@@ -1,26 +1,41 @@
-# .github/workflows/keepalive.yml
-# Runs keepalive.mjs every 4 days. Uses the same supabase-js client and anon key
-# as index.html, so there is nothing extra to configure.
+# Keeps the free Supabase project from being paused.
+#
+# Supabase pauses a free project after a week of low activity, and its docs say
+# "a few user requests to the database each day" are typically enough. One ping
+# every 4 days was not: the project was paused in September 2026. So this runs
+# four times a day. It uses the same client and public anon key as index.html.
 name: Supabase keepalive
- 
+
 on:
   schedule:
-    - cron: '17 13 */4 * *'   # every 4 days at 13:17 UTC
+    - cron: '17 */6 * * *'     # every 6 hours, at 17 past (UTC)
   workflow_dispatch:           # run by hand from the Actions tab
- 
+
+permissions:
+  contents: read
+  actions: write               # only for the "Stay enabled" step
+
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      # GitHub switches off scheduled workflows after 60 days without a commit.
+      # Re-enabling the workflow from inside a run restarts that clock.
+      - name: Stay enabled
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keepalive.yml/enable"
+
       - uses: actions/checkout@v5
- 
+
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
- 
+
       - name: Install supabase-js
         run: npm install @supabase/supabase-js@2 --no-save
- 
+
       - name: Ping
         run: node keepalive.mjs
- 

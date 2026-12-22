@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hot Wheels Racing Series</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -135,7 +135,7 @@
     background:transparent;border:none;border-bottom:3px solid transparent;
     margin-bottom:-2px;padding:12px 16px;cursor:pointer;color:var(--muted);
   }
-  nav.tabs button:hover{color:var(--ink);background:var(--panel)}
+  @media(hover:hover){nav.tabs button:hover{color:var(--ink);background:var(--panel)}}
   nav.tabs button.on{color:#fff;border-bottom-color:var(--flag);background:var(--panel)}
 
   /* Generic */
@@ -242,7 +242,9 @@
     text-transform:uppercase;letter-spacing:.05em;padding:6px 14px;cursor:pointer;color:var(--muted)}
   .pill-toggle button.on{background:var(--flag);color:#fff}
 
-  .h2h{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;max-width:420px}
+  .h2h{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;max-width:560px}
+  .h2h select{width:100%}
+  input[type=file]{max-width:100%}
   .vs{font-family:var(--disp);font-weight:800;color:var(--flag);font-style:italic;text-transform:uppercase}
   .fightlist{display:flex;flex-direction:column;gap:6px;margin-top:14px}
   .fightrow{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center;
@@ -250,20 +252,83 @@
   .fightrow .w{font-weight:700;font-family:var(--disp);font-style:italic;color:#fff}
   .fightrow .l{color:var(--muted);font-family:var(--disp);text-align:right;font-style:italic}
 
+  .cardhead{font-family:var(--disp);text-transform:uppercase;font-size:13px}
+  .card.tight{padding:6px 4px;overflow-x:auto}
+  .callout{border-left:3px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .callout-k{color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  .callout-v{font-family:var(--disp);font-style:italic;font-weight:700;font-size:19px;margin-top:2px}
+  button.btn.danger{border-color:var(--flag);color:#ff6b63}
+  header.masthead{padding-bottom:0}
+  header.masthead .wrap{padding-bottom:16px;position:relative}
+  h1.title,.driver-name,.dd-meta h2,.rdriver,.champ-v{overflow-wrap:anywhere}
+  .tabrow{display:flex;gap:2px;padding-top:0;padding-bottom:0}
+  #syncDot{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 5px var(--bg)}
+  #conflictBar{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--flag-dk);color:#fff;padding:12px 16px;
+    font-family:var(--semi);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 -4px 20px rgba(0,0,0,.5)}
+  .stack input:not([type=checkbox]),.stack select{width:100%}
+  .sched .c-name{min-width:220px} .cars .c-name{min-width:200px}
+  .c-act{white-space:nowrap}
+  .tap{display:inline-flex;align-items:center;gap:7px;cursor:pointer;min-height:36px}
+  .tap input{width:18px;height:18px;margin:0}
+  .teamname{font-weight:600;min-width:140px}
+  #racePick{min-width:220px;max-width:100%}
+  .entry-row{grid-template-columns:minmax(0,1fr) auto}
+  .entry-row .boxes{display:flex;gap:8px}
+  input.bad{border-color:var(--flag);background:rgba(226,35,26,.18)}
+  .savebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .draftbar{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--gold);margin-bottom:8px}
+  #fieldPicker{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:18px;width:min(620px,94vw);max-height:88vh;overflow:auto}
+  #fieldPicker::backdrop{background:rgba(0,0,0,.65)}
+  #fieldPicker h3{font-family:var(--disp);font-style:italic;text-transform:uppercase;margin:0}
+  .fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px;margin-top:10px}
+  .fp{font-family:var(--disp);font-style:italic;font-weight:700;font-size:16px;min-height:42px;border-radius:5px;cursor:pointer;
+    background:var(--bg2);color:var(--muted);border:1.5px solid var(--line2)}
+  .fp.on{background:var(--flag);border-color:var(--flag);color:#fff}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
   @media(max-width:720px){
+    .wrap{padding-left:14px;padding-right:14px}
+    header.masthead{padding:14px 0 0} header.masthead .wrap{padding-bottom:12px}
+    .checker{width:90px} .kicker{display:none}
+    h1.title{font-size:27px} h1.title br{display:none}
+    h1.title .yr{display:block;font-size:17px;margin-top:5px}
+    .sub{margin-top:6px;font-size:11.5px} .season-switch{margin-top:10px}
+    nav.tabs{margin-bottom:18px}
+    .tabrow{overflow-x:auto;scrollbar-width:none;padding-right:26px} .tabrow::-webkit-scrollbar{display:none}
+    nav.tabs button{padding:11px 11px;flex:none}
+    input,select{font-size:16px}              /* stops iOS zooming in on focus */
+    button.btn.sm{min-height:38px;min-width:40px}
     .grid-entry{grid-template-columns:1fr}
+    table.data{font-size:13.5px}
+    table.data th{padding:8px 6px;font-size:10px;letter-spacing:.02em} table.data td{padding:9px 6px}
     table.data th.hide-sm,table.data td.hide-sm{display:none}
+    .teamname{min-width:0;flex:1 1 100%}
+    #racePick{width:100%} .flex-head > .row{width:100%}
+    .savebar{position:sticky;bottom:0;background:var(--panel);padding:10px 0;margin-bottom:-10px}
+    /* Editable tables become cards */
+    table.stack thead{display:none} table.stack,table.stack tbody{display:block}
+    table.stack tr{display:grid;gap:8px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line)}
+    table.stack td{padding:0;border:0;min-width:0!important;width:auto}
+    table.sched tr{grid-template-columns:26px 1fr 1fr}
+    table.sched .c-name{grid-column:2/4}
+    table.sched td:nth-child(3){grid-column:2} table.sched td:nth-child(4){grid-column:3}
+    table.sched td:nth-child(5){grid-column:2} table.sched td:nth-child(6){grid-column:3}
+    table.sched .c-act{grid-column:2/4;display:flex;gap:8px}
+    table.cars tr{grid-template-columns:64px 1fr auto}
+    table.cars td:nth-child(2){grid-column:2/4}
+    table.cars td:nth-child(3){grid-column:2/4}
+    table.cars td:nth-child(4){grid-column:2} table.cars td:nth-child(5){grid-column:3}
   }
 </style>
 </head>
 <body>
-<a class="sr-only">Hot Wheels Racing Series league manager: standings, schedule, race entry, and stats.</a>
 
 <header class="masthead">
   <div class="checker"></div>
   <div class="wrap">
     <p class="kicker">Official League Manager</p>
-    <h1 class="title">Hot Wheels<br>Racing Series <span class="yr" id="seasonLabel">2025–26</span></h1>
+    <h1 class="title">Hot Wheels <br>Racing Series <span class="yr" id="seasonLabel">2025–26</span></h1>
     <p class="sub" id="tagline">Loading season…</p>
     <p class="sub" id="syncState" style="margin-top:2px">● connecting…</p>
     <div id="seasonSwitch" class="season-switch"></div>
@@ -277,7 +342,7 @@
 </header>
 
 <nav class="tabs" id="tabs">
-  <div class="wrap" style="display:flex;gap:2px;flex-wrap:wrap;padding:0 20px">
+  <div class="wrap tabrow">
     <button data-tab="standings" class="on">Standings</button>
     <button data-tab="schedule">Schedule</button>
     <button data-tab="enter">Enter Race</button>
@@ -288,6 +353,7 @@
     <button data-tab="rules">Rulebook</button>
     <button data-tab="data">Data</button>
   </div>
+  <span id="syncDot" aria-hidden="true"></span>
 </nav>
 
 <div class="wrap">
@@ -299,7 +365,7 @@
 <script>
 /* ============================================================
    Hot Wheels Racing Series — league engine
-   All data persists via window.storage (per-user).
+   Saved on this device first, then synced to Supabase.
    ============================================================ */
 
 const POINTS = {1:18,2:14,3:13,4:12,5:11,6:9,7:8,8:7,9:6,10:5,11:3,12:2,13:1,14:1,15:1,16:1};
@@ -308,8 +374,11 @@ function pointsForFinish(f){ return POINTS[f] != null ? POINTS[f] : 1; } // 17th
 
 // Distinct, high-contrast team colors (readable as row highlights in both modes).
 const TEAM_PALETTE = ['#e11a2c','#f5a623','#f8e71c','#1a9e57','#00a3c4','#2d5bd7','#7b4dd8','#e0559e','#ff6b1f','#12b886','#845ef7','#c92a2a','#0ca678','#4263eb','#d6336c','#f76707'];
+// Colours and logos come from a shared database, so only let through what they should be.
+function safeColor(c){ return /^#[0-9a-f]{3,8}$/i.test(c||'') ? c : '#8b93a3'; }
+function safeLogo(src){ return /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+$/.test(src||'') ? src : null; }
 function teamByName(name){ return (DB.teams||[]).find(t=>t.name===name) || null; }
-function teamColor(name){ const t=teamByName(name); return t? t.color : null; }
+function teamColor(name){ const t=teamByName(name); return t? safeColor(t.color) : null; }
 function carTeamColor(num){ const c=DB.cars.find(x=>x.num===num); return c && c.team ? teamColor(c.team) : null; }
 // Low-opacity tint of a hex color for row backgrounds (works over light/dark via rgba).
 function hexTint(hex, a=0.12){
@@ -317,9 +386,9 @@ function hexTint(hex, a=0.12){
   return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
 }
 // Driver name for a car, or '' if none.
-function carDriver(num){ const c=DB.cars.find(x=>x.num===num); return c && c.driver ? c.driver : ''; }
+function carDriver(num){ const c=DB.cars.find(x=>x.num===num); return (c && c.driver) || (DB_ROOT.drivers||{})[num] || ''; }
 // Team logo (base64 data URI) for a car's team, or null.
-function carTeamLogo(num){ const c=DB.cars.find(x=>x.num===num); if(!c||!c.team) return null; const t=teamByName(c.team); return t && t.logo ? t.logo : null; }
+function carTeamLogo(num){ const c=DB.cars.find(x=>x.num===num); if(!c||!c.team) return null; const t=teamByName(c.team); return t ? safeLogo(t.logo) : null; }
 // Small logo <img> markup for inline use, or '' if none.
 function logoImg(num, size=20){ const src=carTeamLogo(num); return src? `<img class="team-logo" src="${src}" style="width:${size}px;height:${size}px" alt="">` : ''; }
 // Downscale an uploaded image file to a square dataURL (~maxpx), returned via callback.
@@ -436,18 +505,10 @@ const SEED_RESULTS = [
    ============================================================ */
 const SUPABASE_URL = "https://icbbcnksulieahxyywwh.supabase.co";      // e.g. https://abcdxyz.supabase.co
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImljYmJjbmtzdWxpZWFoeHl5d3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwODYxNzAsImV4cCI6MjA5ODY2MjE3MH0.GOANkeAvqGM_Htx9r1xFWMlT0gzzF-z0tXhPOSqg5wo";  // the long "anon public" key
-const LEAGUE_ID = "main";      // change if you ever run two leagues in one database
+const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0";   // same as the script tag above
 
 let DB_ROOT = null;   // { schema, activeSeason, seasons:[...] }
 let sb = null;                 // supabase client (null if not configured)
-let saveTimer = null;
-let applyingRemote = false;    // guard so realtime echoes don't loop
-let channelReady = false;      // true only while the realtime socket is actually SUBSCRIBED
-let pendingLocalEdits = false; // edits made while disconnected, not yet pushed
-let cloudVersion = null;       // server-side counter this tab last saw
-let cloudMeta = {at:null, by:null};
-let conflictState = null;      // {mine, serverVersion, at, by} when this tab is stale
-let pollTimer = null;
 
 // stable per-device name, for "last saved by"
 const CLIENT_ID = (()=>{
@@ -485,113 +546,39 @@ const DB = new Proxy({}, {
     return true;
   }
 });
-function setActiveSeason(id){
-  if(DB_ROOT.seasons.some(s=>s.id===id)){
-    DB_ROOT.activeSeason=id;
-    try{ localStorage.setItem('hwrs:active', id); }catch(e){}
-    render();
-  }
-}
+/* ---------- storage layer ----------
+   DB_ROOT   what this device shows (may contain edits the cloud doesn't have yet)
+   base      the last state this device and the cloud agreed on, plus its version
+   An unsynced edit is simply a difference between the two, so nothing has to
+   remember to raise a "dirty" flag. Both are kept in localStorage as a pair,
+   which is what lets offline edits survive a reload.
 
-/* ---------- storage layer ---------- */
-const DATA_MODE = 'tables';   // this build reads/writes the 6 relational tables
+   syncNow() is the only code that talks to the cloud:
+     1. If the cloud moved on, fetch it and three-way merge (base / mine / theirs).
+     2. Push each changed season, always with the version we last saw.
+   A write is never sent without a known version, so a stale or half-loaded
+   device cannot overwrite the league. */
+let base = null;               // {version, at, by, root}
+let conflictState = null;      // {fresh, list} while the same item was changed in two places
+let channelReady = false;
+let saveTimer = null, retryTimer = null, pollTimer = null, reloadTimer = null;
+let syncing = null, syncAgain = false, retryDelay = 0;
+let lastError = null;          // {kind:'offline'|'rejected', msg}
+let storageOk = true;
+const SYNC_DEBOUNCE = 400;
 
-async function loadDB(){
-  if(CONFIGURED){
-    try{
-      sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      DB_ROOT = await loadFromTables();
-      if(!DB_ROOT || !DB_ROOT.seasons || !DB_ROOT.seasons.length){
-        DB_ROOT = seedRoot();
-      }
-      subscribeRealtime();
-      wakeHandlers();
-      return;
-    }catch(e){
-      console.error(e);
-      toast('Cloud connect failed — using local copy');
-      setSyncState('offline');
-    }
-  }
-  try{
-    const raw = localStorage.getItem('hwrs:v1');
-    if(raw){ DB_ROOT = migrateToSeasons(JSON.parse(raw)); return; }
-  }catch(e){}
-  DB_ROOT = seedRoot(); saveLocal();
-}
-
-// Assemble the season structure from the 6 tables.
-async function loadFromTables(){
-  const [seasons, scars, teams, races, results, fights, drivers, sync] = await Promise.all([
-    sb.from('seasons').select('*').order('sort_order'),
-    sb.from('season_cars').select('*'),
-    sb.from('teams').select('*'),
-    sb.from('races').select('*'),
-    sb.from('results').select('*'),
-    sb.from('fights').select('*'),
-    sb.from('drivers').select('*'),
-    sb.from('sync_state').select('*').eq('id',1).maybeSingle(),
-  ]);
-  for(const r of [seasons,scars,teams,races,results,fights,drivers]){
-    if(r.error) throw r.error;
-  }
-  if(sync && sync.data){
-    cloudVersion = sync.data.version;
-    cloudMeta = {at: sync.data.updated_at, by: sync.data.updated_by};
-  }
-  const driverMap = {};
-  (drivers.data||[]).forEach(d=> driverMap[d.car_num]=d.name||'');
-
-  const resByRace = {};
-  (results.data||[]).forEach(r=>{
-    (resByRace[r.race_id] = resByRace[r.race_id]||[]).push({
-      num:r.car_num, start:r.start_pos, lap1:r.lap1, lap2:r.lap2, finish:r.finish
-    });
-  });
-  Object.values(resByRace).forEach(a=> a.sort((x,y)=>x.finish-y.finish));
-
-  const seasonObjs = (seasons.data||[]).map(s=>{
-    const sid = s.id;
-    const cars = (scars.data||[]).filter(c=>c.season_id===sid).map(c=>({
-      num:c.car_num, team:c.team||'', active:c.active!==false, driver: driverMap[c.car_num]||''
-    }));
-    const teamRows = (teams.data||[]).filter(t=>t.season_id===sid).map(t=>({
-      name:t.name, color:t.color, ...(t.logo?{logo:t.logo}:{})
-    }));
-    const raceRows = (races.data||[]).filter(r=>r.season_id===sid)
-      .sort((a,b)=> (a.orig_number||0)-(b.orig_number||0))
-      .map(r=>({
-        id:r.id, name:r.name, type:r.type||'short', date:r.race_date||'',
-        phase:r.phase||'regular', entries: r.entries||[],
-        results: resByRace[r.id] || null
-      }));
-    raceRows.forEach(r=>{ if(!resByRace[r.id]) r.results=null; });
-    const fightRows = (fights.data||[]).filter(f=>f.season_id===sid).map(f=>({
-      winner:f.winner, loser:f.loser, tie:!!f.tie
-    }));
-    return {
-      id:s.id, label:s.label, year:s.year, hasLaps:!!s.has_laps,
-      regularMetric:s.regular_metric||'points', playoffMetric:s.playoff_metric||'points',
-      regularCount:s.regular_count||0, playoffCount:s.playoff_count||0,
-      playoffComplete:!!s.playoff_complete,
-      cars, teams:teamRows, races:raceRows, fights:fightRows
-    };
-  });
-
-  const activeId = (localStorage.getItem('hwrs:active') || (seasonObjs.find(s=>s.id==='S2')?'S2':seasonObjs[0]?.id) || 'S2');
-  const root = { schema:2, activeSeason:activeId, seasons:seasonObjs, drivers:driverMap };
-  root.seasons.forEach(normalizeSeasonNums);
-  return root;
-}
+const clone = o => JSON.parse(JSON.stringify(o));
 
 function saveLocal(){
   try{
     localStorage.setItem('hwrs:v1', JSON.stringify(DB_ROOT));
-    if(DB_ROOT && DB_ROOT.activeSeason) localStorage.setItem('hwrs:active', DB_ROOT.activeSeason);
-  }catch(e){}
+    if(base) localStorage.setItem('hwrs:base', JSON.stringify(base));
+    storageOk = true;
+  }catch(e){ storageOk = false; }
 }
 
-// Serialise a season the way the server function expects.
+// Serialise a season the way the server function expects. Also the canonical form
+// used for comparisons, so ordering that carries no meaning is normalised here.
 function seasonPayload(s){
   return {
     id:s.id, label:s.label, year:s.year, hasLaps:!!s.hasLaps,
@@ -601,21 +588,175 @@ function seasonPayload(s){
     cars:(s.cars||[]).map(c=>({num:c.num, team:c.team||'', active:c.active!==false})),
     teams:(s.teams||[]).map(t=>({name:t.name, color:t.color||null, ...(t.logo?{logo:t.logo}:{})})),
     races:(s.races||[]).map(r=>({
-      id:r.id, name:r.name, type:r.type, date:r.date||'', phase:r.phase||'regular',
+      id:r.id, name:r.name, type:r.type||'short', date:r.date||'', phase:r.phase||'regular',
       entries:r.entries||[],
-      results: r.results ? r.results.map(x=>({num:x.num, start:x.start??null, lap1:x.lap1??null, lap2:x.lap2??null, finish:x.finish})) : null
+      results: r.results && r.results.length ? r.results.map(x=>({num:x.num, start:x.start??null, lap1:x.lap1??null, lap2:x.lap2??null, finish:x.finish}))
+        .sort((a,b)=> a.finish-b.finish || (a.num<b.num?-1:1)) : null
     })),
     fights:(s.fights||[]).map(f=>({winner:f.winner, loser:f.loser, tie:!!f.tie}))
   };
 }
+function driversPayload(root){
+  const out = {};
+  Object.keys(root.drivers||{}).sort().forEach(n=> out[n] = root.drivers[n]||'');
+  return out;
+}
+const seasonKey  = s => s ? JSON.stringify(seasonPayload(s)) : '';
+const driversKey = root => JSON.stringify(Object.entries(driversPayload(root)).filter(([,v])=>v));
+const baseSeason = id => base && base.root.seasons.find(s=>s.id===id);
+function dirtySeasons(){
+  if(!DB_ROOT || !base) return [];
+  const list = DB_ROOT.seasons.filter(s=> seasonKey(s)!==seasonKey(baseSeason(s.id)));
+  if(!list.length && driversKey(DB_ROOT)!==driversKey(base.root)) return [activeSeasonObj()];
+  return list;
+}
+const isDirty = () => dirtySeasons().length>0;
 
-// One atomic, version-checked season write. expectedVersion null = force overwrite.
-async function rpcPushSeason(s, expectedVersion){
+/* ----- reading ----- */
+// PostgREST returns at most 1000 rows per request, so page through everything.
+async function fetchAll(table, ...order){
+  const out = [], size = 1000;
+  for(let from=0;;from+=size){
+    let q = sb.from(table).select('*').retry(false);
+    order.forEach(c=> q = q.order(c));
+    const {data, error} = await q.range(from, from+size-1);
+    if(error) throw error;
+    out.push(...data);
+    if(data.length<size) return out;
+  }
+}
+async function fetchVersion(){
+  const {data, error} = await sb.from('sync_state').select('*').eq('id',1).retry(false).maybeSingle();
+  if(error) throw error;
+  if(!data) throw new Error('sync_state row is missing');
+  return data;
+}
+// Fetch the league plus the version it belongs to. If someone saves halfway
+// through, the version moves and we read again rather than mix two states.
+async function fetchCloud(){
+  for(let attempt=0; attempt<4; attempt++){
+    const before = await fetchVersion();
+    const root = await loadFromTables();
+    const after = await fetchVersion();
+    if(before.version===after.version) return {version:after.version, at:after.updated_at, by:after.updated_by, root};
+  }
+  throw new Error('league kept changing while loading');
+}
+
+// Assemble the season structure from the relational tables.
+async function loadFromTables(){
+  const [seasons, scars, teams, races, results, fights, drivers] = await Promise.all([
+    fetchAll('seasons','sort_order','id'),
+    fetchAll('season_cars','season_id','car_num'),
+    fetchAll('teams','season_id','name'),
+    fetchAll('races','season_id','orig_number','id'),
+    fetchAll('results','race_id','finish','car_num'),
+    fetchAll('fights','id'),
+    fetchAll('drivers','car_num'),
+  ]);
+  const driverMap = {};
+  drivers.forEach(d=> driverMap[canonNum(d.car_num)] = d.name||'');
+  const resByRace = {};
+  results.forEach(r=>{
+    (resByRace[r.race_id] = resByRace[r.race_id]||[]).push({
+      num:r.car_num, start:r.start_pos, lap1:r.lap1, lap2:r.lap2, finish:r.finish
+    });
+  });
+  const seasonObjs = seasons.map(s=>{
+    const mine = row=> row.season_id===s.id;
+    return {
+      id:s.id, label:s.label, year:s.year, hasLaps:!!s.has_laps,
+      regularMetric:s.regular_metric||'points', playoffMetric:s.playoff_metric||'points',
+      regularCount:s.regular_count||0, playoffCount:s.playoff_count||0,
+      playoffComplete:!!s.playoff_complete,
+      cars: scars.filter(mine).map(c=>({num:c.car_num, team:c.team||'', active:c.active!==false, driver:driverMap[canonNum(c.car_num)]||''})),
+      teams: teams.filter(mine).map(t=>({name:t.name, color:t.color, ...(t.logo?{logo:t.logo}:{})})),
+      races: races.filter(mine).map(r=>({
+        id:r.id, name:r.name, type:r.type||'short', date:r.race_date||'',
+        phase:r.phase||'regular', entries:r.entries||[], results:resByRace[r.id]||null
+      })),
+      fights: fights.filter(mine).map(f=>({winner:f.winner, loser:f.loser, tie:!!f.tie}))
+    };
+  });
+  const root = { schema:2, activeSeason:pickActive(seasonObjs), seasons:seasonObjs, drivers:driverMap };
+  root.seasons.forEach(normalizeSeasonNums);
+  return root;
+}
+function pickActive(seasons){
+  let want = null;
+  try{ want = localStorage.getItem('hwrs:active'); }catch(e){}
+  if(DB_ROOT) want = DB_ROOT.activeSeason;
+  const has = id=> seasons.some(s=>s.id===id);
+  return has(want) ? want : has('S2') ? 'S2' : (seasons[0]||{}).id;
+}
+
+/* ----- merging ----- */
+// Three-way merge of one value. Records a conflict when both sides changed it differently.
+const same = (a,b)=> JSON.stringify(a)===JSON.stringify(b);
+function pick3(b, m, t, label, ctx){
+  if(same(m,t) || same(m,b)) return t;
+  if(same(t,b)) return m;
+  ctx.conflicts.push(label);
+  return ctx.prefer==='mine' ? m : t;
+}
+// Field-by-field merge, so one device can rename a race while the other scores it.
+function mergeObj(b, m, t, label, ctx){
+  if(!b || !m || !t) return pick3(b, m, t, label, ctx);
+  const out = {};
+  new Set([...Object.keys(t), ...Object.keys(m)]).forEach(k=>{
+    const v = pick3(b[k], m[k], t[k], label+' ('+k+')', ctx);
+    if(v!==undefined) out[k] = v;
+  });
+  return out;
+}
+function mergeList(b, m, t, key, label, ctx){
+  const idx = l=> new Map((l||[]).map(x=>[key(x),x]));
+  const B=idx(b), M=idx(m), T=idx(t), out=[];
+  [...T.keys(), ...[...M.keys()].filter(k=>!T.has(k))].forEach(k=>{
+    const v = mergeObj(B.get(k), M.get(k), T.get(k), label(M.get(k)||T.get(k)||B.get(k)), ctx);
+    if(v) out.push(v);
+  });
+  return out;
+}
+// The same pairing can fight more than once, so number the repeats.
+function tagFights(list){
+  const seen = {};
+  return (list||[]).map(f=>{ const k=JSON.stringify(f); seen[k]=(seen[k]||0)+1; return {...f, _k:k+seen[k]}; });
+}
+function mergeRoots(bRoot, mRoot, tRoot, prefer){
+  const ctx = {conflicts:[], prefer};
+  const find = (root,id)=>{ const s=root.seasons.find(x=>x.id===id); return s ? seasonPayload(s) : null; };
+  const ids = [...new Set([...tRoot.seasons, ...mRoot.seasons].map(s=>s.id))];
+  const seasons = ids.map(id=>{
+    const b=find(bRoot,id), m=find(mRoot,id), t=find(tRoot,id);
+    if(!m || !t) return m||t;
+    const B=b||{};
+    const head = o=>{ const {cars,teams,races,fights,...h} = o; return h; };
+    const out = mergeObj(b?head(b):{}, head(m), head(t), m.label+' settings', ctx);
+    out.cars   = mergeList(B.cars,  m.cars,  t.cars,  x=>x.num,  x=>'Car #'+x.num, ctx);
+    out.teams  = mergeList(B.teams, m.teams, t.teams, x=>x.name, x=>'Team '+x.name, ctx);
+    out.races  = mergeList(B.races, m.races, t.races, x=>x.id,   x=>m.label+', '+x.name, ctx);
+    out.fights = mergeList(tagFights(B.fights), tagFights(m.fights), tagFights(t.fights), x=>x._k, ()=>'Fight log', ctx)
+      .map(({_k,...f})=>f);
+    const names = new Set(out.teams.map(x=>x.name));
+    out.cars.forEach(c=>{ if(c.team && !names.has(c.team)) c.team=''; });
+    return out;
+  });
+  const bd=driversPayload(bRoot), md=driversPayload(mRoot), td=driversPayload(tRoot), drivers={};
+  new Set([...Object.keys(td),...Object.keys(md)]).forEach(n=>{
+    drivers[n] = pick3(bd[n]||'', md[n]||'', td[n]||'', 'Driver name for #'+n, ctx);
+  });
+  const root = {schema:2, activeSeason:mRoot.activeSeason, seasons, drivers};
+  root.seasons.forEach(normalizeSeasonNums);
+  mirrorDrivers(root);
+  return {root, conflicts:[...new Set(ctx.conflicts)]};
+}
+
+/* ----- syncing ----- */
+async function rpcPushSeason(payload, drivers, expectedVersion){
+  if(expectedVersion==null) throw new Error('refusing to save without a known cloud version');
   const {data, error} = await sb.rpc('hwrs_push_season', {
-    p_expected_version: expectedVersion,
-    p_season: seasonPayload(s),
-    p_drivers: DB_ROOT.drivers || {},
-    p_client: CLIENT_ID
+    p_expected_version: expectedVersion, p_season: payload, p_drivers: drivers, p_client: CLIENT_ID
   });
   if(error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
@@ -623,205 +764,227 @@ async function rpcPushSeason(s, expectedVersion){
   return row;   // {ok, version, updated_at, updated_by}
 }
 
-// Normal save path: push only the active season, guarded by the version counter.
-async function pushDB(){
-  saveTimer = null;                 // must clear, or the realtime guard blocks forever
-  if(!sb) return;
-  if(conflictState) return;         // frozen until the user resolves it
-  if(!channelReady){                // never let a disconnected tab overwrite the cloud
-    pendingLocalEdits = true;
-    setSyncState('pending');
-    return;
-  }
-  const s = activeSeasonObj();
-  if(!s) return;
-  try{
-    const row = await rpcPushSeason(s, cloudVersion);
-    if(!row.ok){
-      // Another device wrote after we last synced. Freeze; do not touch the cloud.
-      conflictState = {
-        mine: JSON.parse(JSON.stringify(DB_ROOT)),
-        serverVersion: row.version, at: row.updated_at, by: row.updated_by
-      };
-      pendingLocalEdits = true;
-      setSyncState('conflict');
-      showConflictBanner();
-      return;
-    }
-    cloudVersion = row.version;
-    cloudMeta = {at: row.updated_at, by: row.updated_by};
-    pendingLocalEdits = false;
-    setSyncState('synced');
-  }catch(e){
-    console.error(e);
-    pendingLocalEdits = true;
-    setSyncState('pending');
-    toast('Save failed — change kept locally');
-  }
+// Run one sync at a time. Calls that arrive meanwhile share one follow-up run.
+function syncNow(){
+  clearTimeout(saveTimer); saveTimer = null;
+  if(!CONFIGURED) return Promise.resolve(true);
+  if(syncing){ syncAgain = true; return syncing; }
+  syncing = (async()=>{
+    let ok = false;
+    try{
+      do{ syncAgain = false; await syncOnce(); } while(syncAgain);
+      ok = true; lastError = null; retryDelay = 0; clearTimeout(retryTimer);
+    }catch(e){
+      console.error('sync', e);
+      // A Postgres or PostgREST code means the server answered and said no; the
+      // excluded ones mean it is starting up or out of connections.
+      lastError = e && /^(?!08|53|57)[0-9A-Z]{5}$|^PGRST[1-9]/.test(e.code||'') ? {kind:'rejected', msg:e.message} : {kind:'offline'};
+      scheduleRetry();
+    }finally{ syncing = null; }
+    setSyncState();
+    return ok;
+  })();
+  setSyncState();
+  return syncing;
 }
-
-// Recovery path: push EVERY season. force=true bypasses the version check.
-async function pushAllSeasons(force){
-  if(!sb){ toast('Not connected'); return false; }
-  try{
-    let ver = force ? null : cloudVersion;
-    for(const s of DB_ROOT.seasons){
-      const row = await rpcPushSeason(s, ver);
-      if(!row.ok){
-        conflictState = {
-          mine: JSON.parse(JSON.stringify(DB_ROOT)),
-          serverVersion: row.version, at: row.updated_at, by: row.updated_by
-        };
-        pendingLocalEdits = true;
-        setSyncState('conflict'); showConflictBanner();
-        return false;
+function scheduleRetry(){
+  retryDelay = Math.min(45000, retryDelay ? retryDelay*2 : 3000);
+  clearTimeout(retryTimer); retryTimer = setTimeout(syncNow, retryDelay);
+}
+async function syncOnce(){
+  await connect();
+  for(let guard=0; guard<8; guard++){
+    const v = await fetchVersion();
+    if(!base || base.version!==v.version){
+      const fresh = await fetchCloud();
+      // No awaits from here to the end of the block: edits can't slip in between.
+      if(!fresh.root.seasons.length){
+        if(!DB_ROOT) DB_ROOT = seedRoot();
+        fresh.root = {schema:2, activeSeason:DB_ROOT.activeSeason, seasons:[], drivers:{}};
       }
-      ver = row.version;            // chain: each season bumps the counter
-      cloudVersion = row.version;
-      cloudMeta = {at: row.updated_at, by: row.updated_by};
+      if(!DB_ROOT || !base || !isDirty()){
+        if(fresh.root.seasons.length) adoptRoot(fresh.root);
+        base = {...fresh, root:clone(fresh.root)};
+        conflictState = null; hideConflictBanner();
+      }else{
+        const res = mergeRoots(base.root, DB_ROOT, fresh.root, 'theirs');
+        if(res.conflicts.length){
+          conflictState = {fresh, list:res.conflicts};
+          showConflictBanner();
+          return;                       // wait for the user; the cloud is untouched
+        }
+        base = {...fresh, root:clone(fresh.root)};
+        adoptRoot(res.root);
+        conflictState = null; hideConflictBanner();
+        toast('Combined with changes from your other device');
+      }
+      saveLocal();
     }
-    conflictState = null;
-    pendingLocalEdits = false;
-    hideConflictBanner();
-    setSyncState('synced');
-    toast(force ? 'Cloud overwritten with this device\u2019s copy' : 'All seasons pushed to cloud');
-    return true;
-  }catch(e){
-    console.error(e); toast('Push failed — check connection'); return false;
+    const todo = dirtySeasons();
+    if(!todo.length) return;
+    let stale = false;
+    for(const s of todo){
+      const payload = clone(seasonPayload(s)), drivers = driversPayload(DB_ROOT);
+      const row = await rpcPushSeason(payload, drivers, base.version);
+      if(!row.ok){ stale = true; break; }  // someone saved first: go round and merge
+      const i = base.root.seasons.findIndex(x=>x.id===payload.id);
+      if(i>=0) base.root.seasons[i] = payload; else base.root.seasons.push(payload);
+      base.root.drivers = drivers;
+      base.version = row.version; base.at = row.updated_at; base.by = row.updated_by;
+      saveLocal();
+    }
+    if(!stale && !isDirty()) return;
   }
+  throw new Error('could not catch up with the cloud');
+}
+// Swap in a new root without disturbing whatever the user is doing.
+function adoptRoot(root){
+  if(DB_ROOT) root.activeSeason = pickActive(root.seasons);
+  DB_ROOT = root;
+  requestRender();
 }
 
-async function saveDB(){
+// Called after every edit.
+function saveDB(){
   saveLocal();
-  if(applyingRemote) return;
-  if(sb){ clearTimeout(saveTimer); saveTimer = setTimeout(pushDB, 500); }
+  if(!CONFIGURED) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(syncNow, SYNC_DEBOUNCE);
+  setSyncState();
 }
 
-let reloadTimer=null;
-async function reloadNow(){
-  if(saveTimer) return;              // a push is genuinely queued right now
-  if(conflictState) return;          // frozen awaiting user decision
-  if(pendingLocalEdits) return;      // don't discard unsynced local work
-  try{
-    applyingRemote = true;
-    const fresh = await loadFromTables();
-    const active = DB_ROOT.activeSeason;
-    DB_ROOT = fresh; DB_ROOT.activeSeason = active;
-    saveLocal();
-    render(); setSyncState('synced');
-  }catch(e){ console.error(e); setSyncState('offline'); }
-  finally{ applyingRemote=false; }
+/* ----- connecting ----- */
+let sbLib = null;
+function loadLibrary(){             // retry the CDN if the script tag failed
+  if(window.supabase) return Promise.resolve();
+  return sbLib = sbLib || new Promise((res,rej)=>{
+    const s = document.createElement('script'); s.src = SUPABASE_JS;
+    s.onload = ()=>res(); s.onerror = ()=>{ sbLib=null; s.remove(); rej(new Error('library unavailable')); };
+    document.head.appendChild(s);
+  });
 }
-
+async function connect(){
+  if(sb) return;
+  await loadLibrary();
+  // scheduleRetry() handles retrying, so requests should fail fast instead of hanging.
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {persistSession:false, autoRefreshToken:false},
+    global: {fetch: (url,opts={})=>{
+      const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 20000);
+      return fetch(url, {...opts, signal:ctl.signal}).finally(()=>clearTimeout(t));
+    }}
+  });
+  subscribeRealtime();
+}
 function subscribeRealtime(){
-  if(!sb) return;
-  const reload = ()=>{ clearTimeout(reloadTimer); reloadTimer = setTimeout(reloadNow, 300); };
-  let ch = sb.channel('hwrs-tables');
-  ['seasons','season_cars','teams','races','results','fights','drivers','sync_state'].forEach(t=>{
-    ch = ch.on('postgres_changes', {event:'*', schema:'public', table:t}, reload);
-  });
-  ch.subscribe(status=>{
-    channelReady = (status === 'SUBSCRIBED');
-    if(channelReady){
-      if(pendingLocalEdits) setSyncState('pending');
-      else { setSyncState('live'); reloadNow(); }
-    } else {
-      setSyncState(pendingLocalEdits ? 'pending' : 'offline');
-    }
-  });
+  const poke = ()=>{ clearTimeout(reloadTimer); reloadTimer = setTimeout(checkVersion, 250); };
+  sb.channel('hwrs-tables')
+    .on('postgres_changes', {event:'*', schema:'public', table:'sync_state'}, poke)
+    .subscribe(status=>{
+      const was = channelReady;
+      channelReady = (status==='SUBSCRIBED');
+      if(channelReady && !was) poke();
+      setSyncState();
+    });
 }
-
-// FIX: mobile browsers kill the socket when backgrounded. Re-check on wake.
+// Cheap probe: only starts a full sync if there is something to do.
+async function checkVersion(){
+  if(syncing){ syncAgain = true; return; }
+  if(!sb || lastError || conflictState || !base) return syncNow();
+  try{
+    const v = await fetchVersion();
+    if(v.version!==(base&&base.version) || isDirty()) await syncNow();
+  }catch(e){ await syncNow(); }
+}
 function wakeHandlers(){
   document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState==='visible' && sb) checkVersion();
+    if(document.visibilityState==='visible') checkVersion();
+    else if(saveTimer) syncNow();         // leaving: don't sit on a queued save
   });
-  window.addEventListener('online',  ()=>{ if(sb) checkVersion(); });
-  window.addEventListener('offline', ()=>{ channelReady=false; setSyncState('offline'); });
+  window.addEventListener('online', ()=>{ retryDelay=0; syncNow(); });
+  window.addEventListener('offline', ()=>{ lastError={kind:'offline'}; setSyncState(); scheduleRetry(); });
   window.addEventListener('beforeunload', e=>{
-    if(pendingLocalEdits || conflictState){ e.preventDefault(); e.returnValue=''; }
+    if(isDirty() && (saveTimer || syncing || !storageOk)){ e.preventDefault(); e.returnValue=''; }
   });
-  // Belt and braces: poll the version row every 45s. One tiny read, and it works
-  // even when the realtime socket has silently died on a backgrounded tab.
-  clearInterval(pollTimer);
-  pollTimer = setInterval(()=>{ if(sb && document.visibilityState==='visible') checkVersion(); }, 45000);
+  // Works even when the realtime socket has silently died on a backgrounded tab.
+  pollTimer = setInterval(()=>{ if(document.visibilityState==='visible') checkVersion(); }, 45000);
 }
 
-// Cheap staleness probe: compare our version against the server's.
-async function checkVersion(){
-  if(!sb || conflictState) return;
+// Show the copy on this device at once, then let the first sync catch it up.
+function loadLocal(){
   try{
-    const {data, error} = await sb.from('sync_state').select('*').eq('id',1).maybeSingle();
-    if(error || !data) return;
-    if(cloudVersion === null){ cloudVersion = data.version; cloudMeta={at:data.updated_at,by:data.updated_by}; return; }
-    if(data.version !== cloudVersion){
-      if(pendingLocalEdits){
-        // We are stale AND we have unpushed edits. Freeze rather than guess.
-        conflictState = {mine: JSON.parse(JSON.stringify(DB_ROOT)), serverVersion:data.version, at:data.updated_at, by:data.updated_by};
-        setSyncState('conflict'); showConflictBanner();
-      } else {
-        await reloadNow();          // stale but clean: just take the newer copy
-      }
-    }
-  }catch(e){ /* offline; the dot already says so */ }
+    const raw = localStorage.getItem('hwrs:v1');
+    if(!raw) return;
+    const root = migrateToSeasons(JSON.parse(raw));
+    const b = JSON.parse(localStorage.getItem('hwrs:base')||'null');
+    root.activeSeason = pickActive(root.seasons);
+    DB_ROOT = root;
+    base = b && b.root && Array.isArray(b.root.seasons) ? b
+      : {version:null, at:null, by:null, root:clone(root)};   // copy left by an older build
+  }catch(e){ console.error(e); DB_ROOT=null; base=null; }
+}
+async function boot(){
+  loadLocal();
+  if(!CONFIGURED){ if(!DB_ROOT){ DB_ROOT = seedRoot(); saveLocal(); } }
+  readRoute();
+  render();
+  setSyncState();
+  if(!CONFIGURED) return;
+  wakeHandlers();
+  await syncNow();
+  if(!DB_ROOT) render();
 }
 
 /* ---------- conflict banner ---------- */
 function showConflictBanner(){
-  if(document.getElementById('conflictBar')) return;
-  const c = conflictState || {};
-  const when = c.at ? new Date(c.at).toLocaleString() : 'recently';
+  hideConflictBanner();
+  const c = conflictState;
+  const who = c.fresh.by || 'Another device';
+  const when = c.fresh.at ? new Date(c.fresh.at).toLocaleString() : 'recently';
+  const items = c.list.slice(0,4).map(esc).join('; ') + (c.list.length>4 ? ` and ${c.list.length-4} more` : '');
   const bar = document.createElement('div');
   bar.id = 'conflictBar';
-  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--flag);color:#fff;'
-    + 'padding:12px 16px;font-family:var(--semi);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;'
-    + 'box-shadow:0 -4px 20px rgba(0,0,0,.5)';
-  bar.innerHTML = '<div style="flex:1;min-width:240px"><strong>This tab is out of date.</strong> '
-    + (c.by || 'Another device') + ' saved changes ' + when + '. Your unsaved edits have NOT been sent.</div>'
-    + '<button class="btn" id="cfKeepMine" style="background:#fff;color:var(--flag);border-color:#fff">Use this device’s copy</button>'
-    + '<button class="btn ghost" id="cfTakeTheirs" style="border-color:#fff;color:#fff">Discard mine, load newest</button>'
-    + '<button class="btn ghost" id="cfExport" style="border-color:#fff;color:#fff">Back up mine first</button>';
+  bar.innerHTML = `<div style="flex:1;min-width:240px"><strong>Changed on two devices.</strong> ${esc(who)} saved ${esc(when)} and you both changed: ${items}. Which version should win? Everything else is kept from both.</div>
+    <button class="btn" id="cfKeepMine">Use mine</button>
+    <button class="btn" id="cfTakeTheirs">Use theirs</button>
+    <button class="btn ghost" id="cfExport">Download my copy</button>`;
   document.body.appendChild(bar);
-  document.getElementById('cfExport').onclick = ()=>{
-    const blob=new Blob([JSON.stringify(conflictState.mine,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob); const a=document.createElement('a');
-    a.href=url; a.download='HWRS_conflict_'+CLIENT_ID+'.json'; a.click(); URL.revokeObjectURL(url);
+  const settle = prefer=>{
+    if(!conflictState) return;
+    const {fresh} = conflictState;
+    // Merge again from the current state, so edits made while the banner was up count.
+    const res = mergeRoots(base.root, DB_ROOT, fresh.root, prefer);
+    base = {...fresh, root:clone(fresh.root)};
+    conflictState = null; hideConflictBanner();
+    adoptRoot(res.root); saveLocal(); render(); syncNow();
+    toast(prefer==='mine' ? 'Kept your version' : 'Kept the other device\u2019s version');
   };
-  document.getElementById('cfKeepMine').onclick = async ()=>{
-    if(!confirm('Overwrite the cloud with this device’s copy? Changes made on the other device will be lost.')) return;
-    const mine = conflictState.mine;
-    conflictState = null; DB_ROOT = mine;
-    if(await pushAllSeasons(true)){ hideConflictBanner(); render(); }
-  };
-  document.getElementById('cfTakeTheirs').onclick = async ()=>{
-    if(!confirm('Discard this device’s unsaved changes and load the newest copy?')) return;
-    conflictState = null; pendingLocalEdits = false;
-    hideConflictBanner(); await reloadNow(); toast('Loaded newest copy');
-  };
+  document.getElementById('cfKeepMine').onclick = ()=>settle('mine');
+  document.getElementById('cfTakeTheirs').onclick = ()=>settle('theirs');
+  document.getElementById('cfExport').onclick = ()=>downloadBackup('conflict');
 }
 function hideConflictBanner(){
-  const b=document.getElementById('conflictBar'); if(b) b.remove();
+  const b = document.getElementById('conflictBar'); if(b) b.remove();
 }
 
-function setSyncState(state){
-  const el = document.getElementById('syncState');
-  if(!el) return;
-  if(!CONFIGURED){ el.textContent='● local only'; el.style.color='var(--muted)'; return; }
-  clearTimeout(el._t);
-  const stamp = cloudMeta.at ? (' · v'+cloudVersion+' by '+(cloudMeta.by||'?')) : '';
-  const map = {
-    live:    ['● live sync on'+stamp,                  'var(--flag2)'],
-    synced:  ['● synced'+stamp,                        'var(--flag2)'],
-    offline: ['● offline — changes not saved to cloud','var(--gold)'],
-    pending: ['● unsynced local changes — open Data to push','var(--flag)'],
-    conflict:['● OUT OF DATE — another device is newer','var(--flag)'],
-  };
-  const [text,color] = map[state] || map.offline;
-  el.textContent = text; el.style.color = color;
-  if(state==='synced'){ el._t=setTimeout(()=>{ if(channelReady && !pendingLocalEdits && !conflictState) setSyncState('live'); },1800); }
+function syncStatus(){
+  if(!CONFIGURED) return ['local only','var(--muted)'];
+  const dirty = isDirty();
+  if(conflictState) return ['changed on two devices \u2014 choose below','var(--flag)'];
+  if(lastError && lastError.kind==='rejected') return ['the cloud refused a change \u2014 see Data','var(--flag)'];
+  if(lastError) return [dirty ? 'offline \u2014 your changes are safe here and will send themselves' : DB_ROOT ? 'offline \u2014 showing this device\u2019s copy' : 'can\u2019t reach the league database','var(--gold)'];
+  if(dirty) return ['saving\u2026','var(--gold)'];
+  if(!base || base.version==null) return ['connecting\u2026','var(--muted)'];
+  return ['saved to cloud','var(--flag2)'];
 }
-// back-compat with existing call sites
-function setSyncDot(flash){ setSyncState(flash ? 'synced' : (channelReady ? 'live' : 'offline')); }
+function setSyncState(){
+  const [text,color] = syncStatus();
+  const el = document.getElementById('syncState');
+  if(el){ el.textContent = '\u25CF '+text; el.style.color = color; }
+  const dot = document.getElementById('syncDot');
+  if(dot){ dot.style.background = color; dot.title = text; }
+  if(currentTab==='data' && driverDetailNum==null) paintSyncCard();
+}
 
 // Canonical car-number aliases. 0 1/2 and 0.5 are the SAME car; 07≠7 and 03≠3 stay distinct.
 const CAR_ALIASES = { '0.5':'0 1/2' };
@@ -834,6 +997,8 @@ function normalizeSeasonNums(season){
     if(r.entries) r.entries = r.entries.map(canonNum);
     if(r.results) r.results.forEach(x=>{ x.num = canonNum(x.num); });
   });
+  // Regular season first, then playoffs (stable), so race numbers match the calendar.
+  if(season.races) season.races = [...season.races.filter(r=>r.phase!=='playoff'), ...season.races.filter(r=>r.phase==='playoff')];
   (season.fights||[]).forEach(f=>{ f.winner=canonNum(f.winner); f.loser=canonNum(f.loser); });
   // metric defaults for older season objects
   if(!season.regularMetric) season.regularMetric = (season.id==='S1') ? 'avgFinish' : 'points';
@@ -861,24 +1026,22 @@ function migrateToSeasons(data){
 }
 
 // Driver names are league-wide (keyed by canonical car number). We keep a root-level
-// map and mirror it onto each season's car rows so all existing per-season code works.
+// map and mirror it onto each season's car rows so all per-season code works.
 function applyLeagueDrivers(root){
   if(!root.drivers) root.drivers = {};   // { canonicalNum: "Driver Name" }
-  // Seed the map from any existing per-car driver names (first non-empty wins).
+  // Seed the map from per-car names in older copies (first non-empty wins).
   root.seasons.forEach(s=> (s.cars||[]).forEach(c=>{
-    if(c.driver && !root.drivers[c.num]) root.drivers[c.num] = c.driver;
+    if(c.driver && root.drivers[c.num]===undefined) root.drivers[c.num] = c.driver;
   }));
-  // Mirror back onto every season's car rows.
-  root.seasons.forEach(s=> (s.cars||[]).forEach(c=>{
-    if(root.drivers[c.num]) c.driver = root.drivers[c.num];
-  }));
+  mirrorDrivers(root);
 }
-// Set a driver name league-wide and re-mirror.
+function mirrorDrivers(root){
+  root.seasons.forEach(s=> (s.cars||[]).forEach(c=>{ c.driver = (root.drivers||{})[c.num] || ''; }));
+}
+// A cleared name is stored as '' rather than removed, so the cloud clears it too.
 function setDriverName(num, name){
-  const n = canonNum(num);
-  if(!DB_ROOT.drivers) DB_ROOT.drivers = {};
-  if(name) DB_ROOT.drivers[n] = name; else delete DB_ROOT.drivers[n];
-  DB_ROOT.seasons.forEach(s=> (s.cars||[]).forEach(c=>{ if(c.num===n) c.driver = name; }));
+  DB_ROOT.drivers = {...DB_ROOT.drivers, [canonNum(num)]: name};
+  mirrorDrivers(DB_ROOT);
 }
 
 // Build the 2024 season (S1) from imported race sheets.
@@ -964,13 +1127,15 @@ function careerStats(num){
 }
 
 /* ---------- computed standings ---------- */
-// Each race carries its original number (creation order, 1-based) so references stay stable.
-// Display order can be chronological, but the number never changes.
+const regularRaces = ()=> DB.races.filter(r=>r.phase!=='playoff');
+const playoffRaces = ()=> DB.races.filter(r=>r.phase==='playoff');
+// Races are numbered in list order: regular season first, then playoffs.
 function racesWithNumbers(){
   return DB.races.map((r,idx)=>({r, num:idx+1}));
 }
-// Races in chronological display order, each keeping its original number.
-// Dated races sort earliest→latest; undated keep original order at the end.
+// "5. Pocono", but just "Race 5" when the race has no track name yet.
+function raceTitle(r, num){ return r.name==='Race '+num ? r.name : num+'. '+r.name; }
+// Races in chronological display order. Dated races sort earliest→latest; undated go last.
 function sortedRaces(){
   return racesWithNumbers()
     .sort((a,b)=>{
@@ -984,91 +1149,71 @@ function sortedRaces(){
 // Suggest which unscored race to run next: the one whose field contains the most
 // cars that have raced the fewest times so far (spreads participation evenly).
 function suggestNextRace(){
-  const runCount = {};
-  DB.cars.forEach(c=> runCount[c.num]=0);
-  DB.races.forEach(r=>{ if(r.results) r.results.forEach(x=>{ runCount[x.num]=(runCount[x.num]||0)+1; }); });
-  const unscored = racesWithNumbers().filter(({r})=> !r.results && (r.entries&&r.entries.length));
+  const unscored = racesWithNumbers().filter(({r})=> !r.results && r.phase!=='playoff' && (r.entries||[]).length);
   if(!unscored.length) return null;
-  const minRuns = Math.min(...Object.values(runCount));
-  // score each unscored race by how many of its entrants sit at (or near) the fewest races run
+  const runs = {};
+  // Only cars that still have a race to run; retired cars would drag the minimum to 0.
+  unscored.forEach(({r})=> r.entries.forEach(n=> runs[n]=0));
+  regularRaces().forEach(r=> (r.results||[]).forEach(x=>{ if(x.num in runs) runs[x.num]++; }));
+  const counts = Object.values(runs), min = Math.min(...counts), max = Math.max(...counts);
   let best=null;
   unscored.forEach(({r,num})=>{
-    let underRaced=0, totalDeficit=0;
-    r.entries.forEach(n=>{
-      const rc = runCount[n]||0;
-      if(rc===minRuns) underRaced++;
-      totalDeficit += (Math.max(...Object.values(runCount)) - rc);
-    });
-    const score = underRaced*1000 + totalDeficit; // prioritize count at min, break ties by aggregate deficit
+    const underRaced = r.entries.filter(n=>runs[n]===min).length;
+    const deficit = r.entries.reduce((t,n)=> t+max-runs[n], 0);
+    const score = underRaced*1000 + deficit; // count at the minimum first, then overall deficit
     if(!best || score>best.score) best={race:r, num, underRaced, score};
   });
   return best;
 }
 
-function computeStandings(opts={}){
-  const {playoffOnly=false, regularOnly=false, metric=null} = opts;
-  const map = {}; // num -> agg
-  function ensure(num){
-    if(!map[num]) map[num]={num, pts:0, races:0, wins:0, startSum:0, startCnt:0, finSum:0, top16:0};
-    return map[num];
-  }
-  for(const r of DB.races){
-    if(!r.results) continue;
-    const isPlayoff = r.phase==='playoff';
-    if(playoffOnly && !isPlayoff) continue;
-    if(regularOnly && isPlayoff) continue;
-    for(const res of r.results){
-      const a = ensure(res.num);
-      a.pts += pointsForFinish(res.finish);
-      a.races += 1;
-      if(res.finish === 1) a.wins += 1;
-      if(res.finish <= 16) a.top16 += 1;
-      if(res.start != null){ a.startSum += res.start; a.startCnt += 1; }
-      a.finSum += res.finish;
-    }
-  }
-  const rows = Object.values(map).map(a=>({
-    num:a.num, pts:a.pts, races:a.races, wins:a.wins, top16:a.top16,
-    avgStart: a.startCnt ? a.startSum/a.startCnt : null,
-    avgFinish: a.races ? a.finSum/a.races : null,
-    diff: (a.startCnt ? a.startSum : 0) - a.finSum // start - finish summed (positive = gained)
-  }));
-  // Rank metric: 'points' (sum, higher better) or 'avgFinish' (rate, lower better).
-  const useMetric = metric || (activeSeasonObj() ? activeSeasonObj().regularMetric : 'points');
-  if(useMetric==='avgFinish'){
-    rows.sort((x,y)=> (x.avgFinish??99) - (y.avgFinish??99) || y.wins - x.wins || y.diff - x.diff);
-  } else {
-    rows.sort((x,y)=> y.pts - x.pts || y.diff - x.diff || y.wins - x.wins || (x.avgFinish??99) - (y.avgFinish??99));
-  }
-  return rows;
-}
+// Official order for each metric.
+const byPointsOrder = (x,y)=> y.pts-x.pts || y.diff-x.diff || y.wins-x.wins || (x.avgFinish??99)-(y.avgFinish??99) || byCarNum(x.num,y.num);
+const byAvgOrder    = (x,y)=> (x.avgFinish??99)-(y.avgFinish??99) || y.wins-x.wins || y.diff-x.diff || byCarNum(x.num,y.num);
 
-// Does the active season have any playoff races?
-function seasonHasPlayoffs(){ return DB.races.some(r=>r.phase==='playoff'); }
-// Are all regular-season races scored (i.e., playoffs may begin)?
-function regularSeasonComplete(){
-  const reg = DB.races.filter(r=>r.phase==='regular');
-  return reg.length>0 && reg.every(r=>r.results);
-}
-// Standings for a given phase, ranked by that phase's metric.
+/* Standings for one phase, in official order.
+   Playoff points start from zero plus the seeding bonus (Rule 12), and every
+   qualifier is listed even before their first playoff race. */
 function phaseStandings(phase){
-  const s = activeSeasonObj();
-  const metric = phase==='playoff' ? s.playoffMetric : s.regularMetric;
-  return computeStandings(phase==='playoff' ? {playoffOnly:true, metric} : {regularOnly:true, metric});
+  const s = activeSeasonObj(), playoff = phase==='playoff';
+  const metric = playoff ? s.playoffMetric : s.regularMetric;
+  const map = {};
+  const ensure = num=> map[num] = map[num] || {num, pts:0, races:0, wins:0, startSum:0, startCnt:0, finSum:0, diff:0, bonus:0, seed:null};
+  if(playoff && metric==='points'){
+    playoffSeeds().forEach((num,i)=>{ const a=ensure(num); a.seed=i+1; a.bonus=BONUS[i+1]||0; a.pts=a.bonus; });
+  }
+  (playoff ? playoffRaces() : regularRaces()).forEach(r=> (r.results||[]).forEach(res=>{
+    const a = ensure(res.num);
+    a.pts += pointsForFinish(res.finish);
+    a.races += 1; a.finSum += res.finish;
+    if(res.finish===1) a.wins += 1;
+    // A car with no recorded start gained or lost nothing we can measure.
+    if(res.start!=null){ a.startSum += res.start; a.startCnt += 1; a.diff += res.start-res.finish; }
+  }));
+  return Object.values(map).map(a=>({...a,
+    avgStart:  a.startCnt ? a.startSum/a.startCnt : null,
+    avgFinish: a.races ? a.finSum/a.races : null
+  })).sort(metric==='avgFinish' ? byAvgOrder : byPointsOrder);
+}
+// Car numbers of the 16 qualifiers in seed order; empty until the regular season is done.
+function playoffSeeds(){
+  return regularSeasonComplete() ? phaseStandings('regular').slice(0,16).map(r=>r.num) : [];
+}
+function seasonHasPlayoffs(){ return playoffRaces().length>0; }
+function regularSeasonComplete(){
+  const reg = regularRaces();
+  return reg.length>0 && reg.every(r=>r.results);
 }
 // The champion (or provisional leader) for the active season, or null if not applicable.
 function seasonChampion(){
-  const s = activeSeasonObj();
-  if(!seasonHasPlayoffs()) return null;
-  const anyPlayoffScored = DB.races.some(r=>r.phase==='playoff' && r.results);
-  if(!anyPlayoffScored) return null;
-  const rows = phaseStandings('playoff');
-  if(!rows.length) return null;
-  return { num: rows[0].num, provisional: !s.playoffComplete, metric: s.playoffMetric, row: rows[0] };
+  const s = activeSeasonObj(), po = playoffRaces(), run = po.filter(r=>r.results).length;
+  if(!run) return null;
+  const row = phaseStandings('playoff')[0];
+  const done = s.playoffComplete || (run===po.length && run>=(s.playoffCount||1));
+  return { num:row.num, provisional:!done, metric:s.playoffMetric, row };
 }
 
 /* ---------- playoff projection (Monte Carlo, runs in-browser) ----------
-   Each unscored race is simulated by drawing a finishing order for its entered
+   Each unscored regular-season race is simulated by drawing a finishing order for its entered
    field, then points are tallied and we count how often each car ends the
    regular season in the top 16.
 
@@ -1091,17 +1236,22 @@ function seasonChampion(){
    only if a future season's results actually show signal. */
 const FORM_WEIGHT = 0;
 
+let projCache = {key:null, val:null};
 function simulatePlayoffs(iters=5000){
   const cutIdx = 15; // 16th place, zero-based
-  const base = {};   // num -> current points
+  const base = {}, baseDiff = {};   // num -> current regular-season points / differential
   const form = {};   // num -> avg finish, only consulted when FORM_WEIGHT > 0
-  computeStandings().forEach(r=>{ base[r.num]=r.pts; form[r.num]= r.avgFinish!=null? r.avgFinish : 8.5; });
+  phaseStandings('regular').forEach(r=>{ base[r.num]=r.pts; baseDiff[r.num]=r.diff; form[r.num]=r.avgFinish; });
+  const unscored = regularRaces().filter(r=>!r.results && (r.entries||[]).length);
+  // Same inputs, same answer: don't let the odds jitter every time the page redraws.
+  const key = JSON.stringify([DB_ROOT.activeSeason, iters, base, baseDiff, unscored.map(r=>r.entries), DB.cars.map(c=>c.num+c.active)]);
+  if(projCache.key===key) return projCache.val;
 
   const allNums = new Set();
   DB.cars.filter(c=>c.active).forEach(c=>allNums.add(c.num));
-  const unscored = DB.races.filter(r=>!r.results);
-  unscored.forEach(r=> (r.entries||[]).forEach(n=>allNums.add(n)));
-  allNums.forEach(n=>{ if(base[n]==null) base[n]=0; if(form[n]==null) form[n]=8.5; });
+  Object.keys(base).forEach(n=>allNums.add(n));
+  unscored.forEach(r=> r.entries.forEach(n=>allNums.add(n)));
+  allNums.forEach(n=>{ if(base[n]==null) base[n]=0; if(baseDiff[n]==null) baseDiff[n]=0; if(form[n]==null) form[n]=8.5; });
 
   const madeCount = {}; allNums.forEach(n=> madeCount[n]=0);
   let cutlineSum = 0;
@@ -1133,35 +1283,86 @@ function simulatePlayoffs(iters=5000){
   const simRace = FORM_WEIGHT === 0 ? shuffleOrder : weightedOrder;
 
   for(let it=0; it<iters; it++){
-    const pts = Object.assign({}, base);
+    const pts = Object.assign({}, base), diff = Object.assign({}, baseDiff);
     for(const r of unscored){
-      const field = (r.entries&&r.entries.length)? r.entries : [];
-      if(!field.length) continue;
-      simRace(field).forEach((n,i)=>{ pts[n] = (pts[n]||0) + pointsForFinish(i+1); });
+      const grid = shuffleOrder(r.entries), startAt = {};
+      grid.forEach((n,i)=> startAt[n]=i);
+      simRace(r.entries).forEach((n,i)=>{ pts[n] += pointsForFinish(i+1); diff[n] += startAt[n]-i; });
     }
-    const ranked = Object.entries(pts).sort((a,b)=> b[1]-a[1]);
-    ranked.slice(0, cutIdx+1).forEach(([n])=> madeCount[n]++);
-    cutlineSum += (ranked[cutIdx]? ranked[cutIdx][1] : 0);
+    // Ties at the cut are broken by differential, as in the real standings.
+    const ranked = [...allNums].sort((a,b)=> pts[b]-pts[a] || diff[b]-diff[a]);
+    ranked.slice(0, cutIdx+1).forEach(n=> madeCount[n]++);
+    cutlineSum += (ranked[cutIdx]!=null ? pts[ranked[cutIdx]] : 0);
   }
 
   const odds = {};
   allNums.forEach(n=> odds[n] = madeCount[n]/iters);
-  return { odds, projectedCutoff: Math.round(cutlineSum/iters),
-           racesLeft: unscored.length, iters, formWeight: FORM_WEIGHT };
+  projCache = {key, val:{ odds, projectedCutoff: Math.round(cutlineSum/iters),
+           racesLeft: unscored.length, iters, formWeight: FORM_WEIGHT }};
+  return projCache.val;
 }
 
 /* ---------- UI plumbing ---------- */
 const view = document.getElementById('view');
 let currentTab = 'standings';
-let sortState = {key:'pts', dir:-1};
+let sortState = null;         // null = the season's official order
 let driverDetailNum = null;   // when set, show the driver detail page instead of the tab
+const TABS = ['standings','schedule','enter','cars','drivers','teams','fights','rules','data'];
 
-// Navigate to a driver's detail page.
-function openDriver(num){ driverDetailNum = num; render(); window.scrollTo(0,0); }
+/* Every screen has an address (#/S2/enter/r5), so Back and refresh behave. */
+function routeHash(){
+  const part = driverDetailNum!=null ? 'driver/'+encodeURIComponent(driverDetailNum)
+    : currentTab==='enter' && enterTargetId ? 'enter/'+encodeURIComponent(enterTargetId) : currentTab;
+  return '#/'+(DB_ROOT ? DB_ROOT.activeSeason : '')+'/'+part;
+}
+function pushRoute(){ if(location.hash!==routeHash()) history.pushState(null,'',routeHash()); }
+function readRoute(){
+  const [,season,tab,arg] = location.hash.split('/');
+  if(!tab) return;
+  if(DB_ROOT && DB_ROOT.seasons.some(s=>s.id===season)) DB_ROOT.activeSeason = season;
+  let val = null;
+  try{ val = arg ? decodeURIComponent(arg) : null; }catch(e){}
+  driverDetailNum = tab==='driver' ? val : null;
+  if(TABS.includes(tab)) currentTab = tab;
+  if(tab==='enter') enterTargetId = val;
+}
+window.addEventListener('popstate', ()=>{ closeFieldPicker(); readRoute(); sortState=null; render(); window.scrollTo(0,0); });
+
+function go(tab, opts={}){
+  currentTab = tab; driverDetailNum = null; sortState = null;
+  if(tab==='enter') enterTargetId = opts.race || null;
+  render(); pushRoute(); window.scrollTo(0,0);
+}
+function openDriver(num){ driverDetailNum = num; render(); pushRoute(); window.scrollTo(0,0); }
+function setActiveSeason(id){
+  if(!DB_ROOT.seasons.some(s=>s.id===id) || id===DB_ROOT.activeSeason) return;
+  DB_ROOT.activeSeason = id;
+  try{ localStorage.setItem('hwrs:active', id); }catch(e){}
+  enterTargetId = null; standingsPhase = 'regular'; sortState = null; driverDetailNum = null;
+  saveLocal(); render(); pushRoute();
+}
+
+/* Redraws that the user didn't ask for (sync, or a field losing focus) wait until
+   they are not typing in a field and not halfway through a tap. */
+let renderQueued = false, pointerIsDown = false;
+const isEditing = ()=>{ const a=document.activeElement; return !!a && view.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName) && !/^(checkbox|file)$/.test(a.type); };
+function requestRender(){ renderQueued = true; setTimeout(flushRender, 0); }
+function flushRender(){
+  if(!renderQueued || pointerIsDown || isEditing() || document.getElementById('fieldPicker')) return;
+  // Put focus back on the matching control in the new markup (keyboard users).
+  const sig = el=> el.tagName+el.id+JSON.stringify(el.dataset), a = document.activeElement;
+  const was = a && view.contains(a) ? sig(a) : null;
+  render();
+  if(was){ const el=[...view.querySelectorAll('input,select,button,a')].find(x=>sig(x)===was); if(el) el.focus({preventScroll:true}); }
+}
+view.addEventListener('focusout', ()=> setTimeout(flushRender, 60));
+document.addEventListener('pointerdown', ()=>{ pointerIsDown = true; }, true);
+['pointerup','pointercancel'].forEach(t=> document.addEventListener(t, ()=>{ pointerIsDown = false; setTimeout(flushRender, 60); }, true));
+
 // Clickable car-number link (only the number is tappable, per design).
 function carLink(num, cls='carno'){
   if(num==null || num==='—') return `<span class="${cls}">#—</span>`;
-  return `<a href="#" class="${cls} carlink" data-driver-link="${esc(String(num))}">#${esc(String(num))}</a>`;
+  return `<a href="#" class="${cls} carlink" data-driver-link="${esc(num)}">#${esc(num)}</a>`;
 }
 // Wire up any car links currently in the view.
 function bindCarLinks(){
@@ -1171,49 +1372,63 @@ function bindCarLinks(){
 }
 
 document.getElementById('tabs').addEventListener('click', e=>{
-  const b = e.target.closest('button[data-tab]'); if(!b) return;
-  currentTab = b.dataset.tab;
-  driverDetailNum = null;   // leaving to a tab clears driver detail
-  [...document.querySelectorAll('#tabs button')].forEach(x=>x.classList.toggle('on', x===b));
-  render();
+  const b = e.target.closest('button[data-tab]'); if(!b || !DB_ROOT) return;
+  go(b.dataset.tab);
 });
 
 function toast(msg){
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600);
 }
-function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function typeChip(t){ return `<span class="chip ${t}">${t}</span>`; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function typeChip(t){ return `<span class="chip ${esc(t)}">${esc(t)}</span>`; }
 function fmt(n,d=2){ return n==null? '—' : Number(n).toFixed(d).replace(/\.00$/,''); }
+const signed = n=> (n>0?'+':'')+n;
+const byCarNum = (a,b)=> parseFloat(a)-parseFloat(b) || a.length-b.length || (a<b?-1:1);
+
+// Accept "7", "07", "#7", "0 1/2", "3X". Returns the canonical number, or null.
+function cleanCarNum(raw){
+  const n = canonNum(String(raw).trim().replace(/^#\s*/,'').replace(/\s+/g,' '));
+  return /^[0-9A-Za-z]{1,5}( \d\/\d)?$/.test(n) ? n : null;
+}
+function download(name, text, type='text/csv'){
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const a=document.createElement('a'); a.href=url; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 10000);
+}
+function downloadBackup(tag){
+  const d = new Date(), p=n=>String(n).padStart(2,'0');
+  download(`HWRS_${tag}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`, JSON.stringify(DB_ROOT,null,2), 'application/json');
+}
 
 /* ---------- renderers ---------- */
 function render(){
-  if(!DB.teams) DB.teams = [];  // migrate older databases
-  // Migrate teams from plain strings to {name,color} objects
-  DB.teams = DB.teams.map((t,i)=> typeof t==='string' ? {name:t, color:TEAM_PALETTE[i%TEAM_PALETTE.length]} : t);
-  const _as = activeSeasonObj();
-  document.getElementById('seasonLabel').textContent = _as.label + ' · ' + _as.year;
-  // Season switcher
-  const ss = document.getElementById('seasonSwitch');
-  if(ss){
-    ss.innerHTML = DB_ROOT.seasons.map(s=>
-      `<button class="${s.id===DB_ROOT.activeSeason?'on':''}" data-season="${s.id}">${esc(s.label)}<small>${esc(s.year)}</small></button>`
-    ).join('');
-    ss.querySelectorAll('button[data-season]').forEach(b=>{
-      b.onclick=()=>{ driverDetailNum=null; setActiveSeason(b.dataset.season); };
-    });
-  }
-  const scored = DB.races.filter(r=>r.results).length;
-  document.getElementById('tagline').textContent =
-    `${DB.cars.filter(c=>c.active).length} cars · ${scored} of ${DB.races.length} races scored · top 16 make the playoffs`;
-  if(driverDetailNum!=null){
-    renderDriverDetail(driverDetailNum);
-    bindCarLinks();
+  renderQueued = false;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===(driverDetailNum!=null ? 'drivers' : currentTab)));
+  if(!DB_ROOT){
+    view.innerHTML = lastError
+      ? `<div class="empty"><strong>Can\u2019t reach the league database.</strong><br>This device has no saved copy yet, so there is nothing to show. It keeps retrying by itself.<br><br><button class="btn" id="retryBtn">Try now</button></div>`
+      : `<div class="empty">Loading the league…</div>`;
+    const b=document.getElementById('retryBtn'); if(b) b.onclick=()=>syncNow().then(()=>{ if(!DB_ROOT) toast('Still can\u2019t reach it'); });
+    document.getElementById('tagline').textContent = '';
     return;
   }
-  ({standings:renderStandings, schedule:renderSchedule, enter:renderEnter,
+  const s = activeSeasonObj();
+  if(!s.teams) s.teams = [];
+  document.getElementById('seasonLabel').textContent = s.label + ' · ' + s.year;
+  const ss = document.getElementById('seasonSwitch');
+  ss.innerHTML = DB_ROOT.seasons.map(x=>
+    `<button class="${x.id===s.id?'on':''}" data-season="${esc(x.id)}">${esc(x.label)}<small>${esc(x.year)}</small></button>`).join('');
+  ss.querySelectorAll('button[data-season]').forEach(b=> b.onclick=()=>setActiveSeason(b.dataset.season));
+  const reg = regularRaces();
+  document.getElementById('tagline').textContent =
+    `${DB.cars.filter(c=>c.active).length} cars · ${reg.filter(r=>r.results).length} of ${reg.length} races scored` + (s.regularMetric==='points' ? ' · top 16 make the playoffs' : '');
+  if(driverDetailNum!=null) renderDriverDetail(driverDetailNum);
+  else ({standings:renderStandings, schedule:renderSchedule, enter:renderEnter,
     cars:renderCars, drivers:renderDrivers, teams:renderTeams, fights:renderFights, rules:renderRules, data:renderData}[currentTab])();
   bindCarLinks();
+  const on = document.querySelector('#tabs button.on');
+  if(on){ const bar=on.parentElement; bar.scrollLeft = on.offsetLeft - bar.clientWidth/2 + on.clientWidth/2; }
 }
 
 /* ===== STANDINGS ===== */
@@ -1230,24 +1445,16 @@ function renderStandings(){
   const byPoints = metric==='points';
   const rows = phaseStandings(standingsPhase);
 
-  // sort (respect metric default; column clicks override)
-  const k = sortState.key, dir = sortState.dir;
-  function tiebreak(a,b){
-    return byPoints
-      ? (b.pts-a.pts || b.diff-a.diff || b.wins-a.wins || (a.avgFinish??99)-(b.avgFinish??99))
-      : ((a.avgFinish??99)-(b.avgFinish??99) || b.wins-a.wins || b.diff-a.diff);
-  }
-  const defaultKey = byPoints ? 'pts' : 'avgFinish';
-  const isDefault = (k===defaultKey && (byPoints? dir===-1 : dir===1)) || k==='pts' && byPoints;
-  const sorted = isDefault ? [...rows].sort(tiebreak) : [...rows].sort((a,b)=>{
-    let av=a[k], bv=b[k];
-    if(av==null) av = dir<0? -Infinity: Infinity;
-    if(bv==null) bv = dir<0? -Infinity: Infinity;
-    return (av<bv?-1:av>bv?1:0)*dir || tiebreak(a,b);
+  // Column clicks re-sort the table; the # column always shows the official position.
+  const official = byPoints ? byPointsOrder : byAvgOrder;
+  rows.forEach((r,i)=> r.pos=i+1);
+  const sorted = !sortState ? rows : [...rows].sort((a,b)=>{
+    const {key:k, dir} = sortState, av=a[k], bv=b[k];
+    if(av==null || bv==null) return av==null && bv==null ? official(a,b) : av==null ? 1 : -1;
+    return (av-bv)*dir || official(a,b);
   });
 
-  const totalRaces = DB.races.filter(r=>r.results).length;
-  const regRaces = DB.races.filter(r=>r.phase==='regular');
+  const regRaces = regularRaces();
   const regScored = regRaces.filter(r=>r.results).length;
 
   // Monte-Carlo projection only for points-based regular season with races left
@@ -1273,36 +1480,39 @@ function renderStandings(){
       </div>
     </div>` : '';
 
-  const th = (key,label,cls='')=>`<th class="sortable ${cls}" data-sort="${key}">${label}${sortState.key===key?` <span class="ar">${sortState.dir<0?'▼':'▲'}</span>`:''}</th>`;
+  const shown = sortState || (byPoints ? {key:'pts',dir:-1} : {key:'avgFinish',dir:1});
+  const th = (key,label,cls='')=>`<th class="sortable ${cls}" data-sort="${key}">${label}${shown.key===key?` <span class="ar">${shown.dir<0?'▼':'▲'}</span>`:''}</th>`;
 
   // Stat cards differ by metric
   const leader = rows[0];
+  const mostWins = [...rows].sort((a,b)=>b.wins-a.wins)[0];
   const statCards = leader ? `
     <div class="stat-cards">
       <div class="stat"><div class="k">${byPoints?'Points Leader':'Best Avg Finish'}</div><div class="v">${carLink(leader.num,'carlink')}</div></div>
       <div class="stat"><div class="k">${byPoints?'Leader Points':'Avg Finish'}</div><div class="v">${byPoints? leader.pts : fmt(leader.avgFinish)}</div></div>
-      <div class="stat"><div class="k">${standingsPhase==='playoff'?'Playoff Races':'Races Scored'}</div><div class="v">${standingsPhase==='playoff'? DB.races.filter(r=>r.phase==='playoff'&&r.results).length : regScored}<small> / ${standingsPhase==='playoff'? DB.races.filter(r=>r.phase==='playoff').length : regRaces.length}</small></div></div>
+      <div class="stat"><div class="k">${standingsPhase==='playoff'?'Playoff Races':'Races Scored'}</div><div class="v">${standingsPhase==='playoff'? playoffRaces().filter(r=>r.results).length : regScored}<small> / ${standingsPhase==='playoff'? playoffRaces().length : regRaces.length}</small></div></div>
       ${proj
         ? `<div class="stat"><div class="k">Projected Cutoff</div><div class="v">${proj.projectedCutoff}<small> pts · ${proj.racesLeft} left</small></div></div>`
-        : `<div class="stat"><div class="k">Most Wins</div><div class="v">${carLink([...rows].sort((a,b)=>b.wins-a.wins)[0]?.num||'—','carlink')} <small>${[...rows].sort((a,b)=>b.wins-a.wins)[0]?.wins||0}W</small></div></div>`}
+        : `<div class="stat"><div class="k">Most Wins</div><div class="v">${carLink(mostWins && mostWins.wins ? mostWins.num : '—','carlink')} <small>${mostWins ? mostWins.wins : 0}W</small></div></div>`}
     </div>` : '';
 
   function oddsCell(num){
     if(!proj) return '';
     const p = proj.odds[num];
-    if(p==null) return `<td class="hide-sm mini">—</td>`;
+    if(p==null) return `<td class="mini">—</td>`;
     const pct = p>=0.995?'99%+' : p<=0.005 && p>0 ? '<1%' : Math.round(p*100)+'%';
     const col = p>=0.85?'var(--flag2)' : p>=0.4?'var(--gold)' : p>0.1?'var(--muted)':'var(--flag)';
-    return `<td class="hide-sm" style="color:${col};font-weight:600">${pct}</td>`;
+    return `<td style="color:${col};font-weight:600">${pct}</td>`;
   }
 
   // Playoff view for avgFinish seasons shows per-race finishes (Race 1/2/3) + Avg
   const isAvgPlayoff = standingsPhase==='playoff' && !byPoints;
-  const poRaces = isAvgPlayoff ? DB.races.filter(r=>r.phase==='playoff' && r.results) : [];
+  const poRaces = isAvgPlayoff ? playoffRaces().filter(r=>r.results) : [];
   function poFinishes(num){
     return poRaces.map(r=>{ const res=r.results.find(x=>x.num===num); return res? res.finish : '—'; });
   }
 
+  const seeded = standingsPhase==='playoff' && byPoints;
   let head, bodyRows='';
   if(isAvgPlayoff){
     head = `<tr><th class="l" style="width:34px">#</th><th class="l">Car</th>
@@ -1321,21 +1531,23 @@ function renderStandings(){
     head = `<tr>
       <th class="l" style="width:34px">#</th><th class="l">Car</th>
       ${byPoints? th('pts','Pts') : ''}
-      ${th('races','Races')}
+      ${seeded? th('bonus','Bonus') : ''}
+      ${th('races','Races','hide-sm')}
       ${th('wins','Wins','hide-sm')}
       ${th('avgStart','Avg St','hide-sm')}
       ${th('avgFinish','Avg Fin')}
       ${th('diff','Diff')}
-      ${proj?`<th class="hide-sm l" title="Simulated chance of finishing top 16">Playoff %</th>`:''}
+      ${proj?`<th title="Simulated chance of finishing top 16">Playoff %</th>`:''}
     </tr>`;
-    const showCut = standingsPhase==='regular' && byPoints;
+    const showCut = standingsPhase==='regular' && byPoints && !sortState;
     sorted.forEach((r,i)=>{
       const cutline = (showCut && i===15 && sorted.length>16) ? ' cutline' : '';
       bodyRows += `<tr class="${cutline}">
-        <td class="pos">${i+1}</td>
+        <td class="pos">${r.pos}</td>
         <td class="l"><span class="carno-cell">${logoImg(r.num)}<span>${carLink(r.num)}${r.wins?`<span class="win-badge">${r.wins}W</span>`:''}${carDriver(r.num)?`<br><span class="driver-name">${esc(carDriver(r.num))}</span>`:''}</span></span></td>
         ${byPoints?`<td class="pts">${r.pts}</td>`:''}
-        <td>${r.races}</td>
+        ${seeded?`<td>${r.bonus?'+'+r.bonus:'0'}<br><span class="mini">${r.seed?'seed '+r.seed:'no seed'}</span></td>`:''}
+        <td class="hide-sm">${r.races}</td>
         <td class="hide-sm">${r.wins}</td>
         <td class="hide-sm">${fmt(r.avgStart)}</td>
         <td>${fmt(r.avgFinish)}</td>
@@ -1343,14 +1555,13 @@ function renderStandings(){
         ${oddsCell(r.num)}
       </tr>`;
       if(showCut && i===15 && sorted.length>16){
-        const span = 6 + (byPoints?1:0) + (proj?1:0);
-        bodyRows += `<tr><td colspan="${span}" style="text-align:center;padding:4px 0"><span class="cutlabel">— playoff cut line · top 16 —</span></td></tr>`;
+        bodyRows += `<tr><td colspan="9" style="text-align:center;padding:4px 0"><span class="cutlabel">— playoff cut line · top 16 —</span></td></tr>`;
       }
     });
   }
 
   const metricNote = byPoints
-    ? 'Ranked by points. Ties broken by differential.'
+    ? (seeded ? 'Points reset for the playoffs. Each total is the seeding bonus plus playoff race points. Ties broken by differential.' : 'Ranked by points. Ties broken by differential.')
     : 'Ranked by average finish (lowest wins) — this season used no points.';
 
   view.innerHTML = `
@@ -1364,7 +1575,8 @@ function renderStandings(){
     ${champBanner}
     ${statCards}
     ${sorted.length? `
-    <div class="card" style="padding:6px 4px">
+    ${sortState?'<p class="mini"><button class="btn ghost sm" id="unsort">Back to official order</button></p>':''}
+    <div class="card tight">
       <table class="data"><thead>${head}</thead><tbody>${bodyRows}</tbody></table>
     </div>
     ${proj?`<p class="mini" style="margin-top:10px">Playoff % and projected cutoff come from ${proj.iters.toLocaleString()} simulations of the ${proj.racesLeft} remaining regular-season race${proj.racesLeft===1?'':'s'}. ${proj.formWeight===0?'Every entered car is treated as equally likely to win each race, so these odds reflect points already banked and races left &mdash; not form. Testing this league&rsquo;s own results found no evidence that past finishes predict future ones.':`Cars are weighted by current form (weight ${proj.formWeight}).`}</p>`:''}
@@ -1374,145 +1586,168 @@ function renderStandings(){
   view.querySelectorAll('th.sortable').forEach(th=>{
     th.onclick = ()=>{
       const key = th.dataset.sort;
-      if(sortState.key===key) sortState.dir *= -1;
-      else sortState = {key, dir: (key==='avgFinish'||key==='avgStart')? 1 : -1};
+      sortState = shown.key===key ? {key, dir:-shown.dir} : {key, dir: (key==='avgFinish'||key==='avgStart')? 1 : -1};
       renderStandings();
     };
   });
+  const un=document.getElementById('unsort'); if(un) un.onclick=()=>{ sortState=null; renderStandings(); };
   view.querySelectorAll('[data-phase]').forEach(b=>{
-    b.onclick=()=>{ standingsPhase=b.dataset.phase; sortState={key:'pts',dir:-1}; renderStandings(); bindCarLinks(); };
+    b.onclick=()=>{ standingsPhase=b.dataset.phase; sortState=null; renderStandings(); };
   });
   bindCarLinks();
 }
 
 /* ===== SCHEDULE ===== */
+const PLAYOFF_TRACKS = ['short','intermediate','long','road'];
+const newRaceId = ()=> 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function renderSchedule(){
   const rows = sortedRaces().map(({r, num})=>{
     const scored = !!r.results;
-    const winner = scored ? r.results.find(x=>x.finish===1)?.num : null;
+    const winners = scored ? r.results.filter(x=>x.finish===1).map(x=>x.num) : [];
+    const id = esc(r.id);
     return `<tr>
       <td class="pos">${num}</td>
-      <td class="l">
-        <input data-f="name" data-id="${r.id}" value="${esc(r.name)}" style="width:100%;max-width:280px">
-      </td>
-      <td class="l">
-        <select data-f="type" data-id="${r.id}">
-          ${['short','intermediate','long','road'].map(t=>`<option value="${t}" ${r.type===t?'selected':''}>${t}</option>`).join('')}
-        </select>
-      </td>
-      <td class="l"><input type="date" data-f="date" data-id="${r.id}" value="${esc(r.date||'')}"></td>
-      <td class="l"><label class="mini" style="cursor:pointer"><input type="checkbox" data-f="phase" data-id="${r.id}" ${r.phase==='playoff'?'checked':''}> PO</label></td>
-      <td>${scored?`<span class="chip" style="padding-right:4px">${carLink(winner,'carlink')} won</span>`:`<span class="mini">—</span>`}</td>
-      <td class="l">
-        <button class="btn ghost sm" data-goto="${r.id}">${scored?'Edit':'Enter'}</button>
-        <button class="btn ghost sm" data-del="${r.id}" title="Remove race">✕</button>
+      <td class="l c-name"><input data-f="name" data-id="${id}" value="${esc(r.name||'')}" maxlength="80" aria-label="Track name"></td>
+      <td class="l"><select data-f="type" data-id="${id}" aria-label="Track type">
+        ${PLAYOFF_TRACKS.map(t=>`<option value="${t}" ${r.type===t?'selected':''}>${t}</option>`).join('')}</select></td>
+      <td class="l"><input type="date" data-f="date" data-id="${id}" value="${esc(r.date||'')}" aria-label="Race date"></td>
+      <td class="l"><label class="mini tap"><input type="checkbox" data-f="phase" data-id="${id}" ${r.phase==='playoff'?'checked':''}> Playoff</label></td>
+      <td class="l">${scored? (winners.length?`<span class="chip">${winners.map(w=>carLink(w,'carlink')).join(', ')} won</span>`:'<span class="chip">scored</span>') : `<span class="mini">not run</span>`}</td>
+      <td class="l c-act">
+        <button class="btn ghost sm" data-goto="${id}">${scored?'Edit':'Enter'}</button>
+        <button class="btn ghost sm" data-del="${id}" title="Remove race" aria-label="Remove race">✕</button>
       </td>
     </tr>`;
   }).join('');
 
   const sug = suggestNextRace();
   const sugBanner = sug ? `
-    <div class="card" style="border-left:3px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div class="card callout">
       <div>
-        <div class="mini" style="color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-weight:600">Suggested next race</div>
-        <div style="font-family:var(--disp);font-style:italic;font-weight:700;font-size:19px;margin-top:2px">Race ${sug.num} · ${esc(sug.race.name)}</div>
-        <div class="mini" style="margin-top:2px">Includes ${sug.underRaced} car${sug.underRaced===1?'':'s'} with the fewest races run — running this evens out participation.</div>
+        <div class="mini callout-k">Suggested next race</div>
+        <div class="callout-v">${esc(raceTitle(sug.race, sug.num))}</div>
+        <div class="mini" style="margin-top:2px">Includes ${sug.underRaced} car${sug.underRaced===1?'':'s'} with the fewest races run, so running it evens out participation.</div>
       </div>
-      <button class="btn flag" data-race-next="${sug.race.id}">Enter this race →</button>
+      <button class="btn flag" data-goto="${esc(sug.race.id)}">Enter this race →</button>
+    </div>` : '';
+  const canSetUp = activeSeasonObj().playoffMetric==='points' && regularSeasonComplete() && !seasonHasPlayoffs();
+  const poBanner = canSetUp ? `
+    <div class="card callout">
+      <div>
+        <div class="mini callout-k">Regular season complete</div>
+        <div class="callout-v">Set up the playoffs</div>
+        <div class="mini" style="margin-top:2px">Adds one race on each track type, with the top 16 in the standings as the field.</div>
+      </div>
+      <button class="btn flag" id="setupPO">Create 4 playoff races</button>
     </div>` : '';
 
+  const reg = regularRaces().length;
   view.innerHTML = `
     <div class="flex-head">
       <div><h2 class="sec">Schedule</h2>
-        <p class="lead" style="margin:0">${DB.regularCount} regular-season races, playoffs to come. Races display in date order; each keeps its original number. Edits save automatically.</p>
+        <p class="lead" style="margin:0">${reg} regular-season races${reg!==DB.regularCount && DB.regularCount?` (the season is ${DB.regularCount})`:''}. Shown in date order, undated races last. Edits save automatically.</p>
       </div>
       <button class="btn flag" id="addRace">+ Add race</button>
     </div>
-    ${sugBanner}
-    <div class="card" style="padding:6px 4px">
-      <table class="data">
+    ${poBanner}${sugBanner}
+    <div class="card tight">
+      <table class="data stack sched">
         <thead><tr>
           <th class="l" style="width:34px">#</th><th class="l">Track</th><th class="l">Type</th>
-          <th class="l">Date</th><th class="l">Playoff</th><th class="l">Result</th><th class="l"></th>
+          <th class="l">Date</th><th class="l">Phase</th><th class="l">Result</th><th class="l"></th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
 
-  const nextBtn = view.querySelector('[data-race-next]');
-  if(nextBtn) nextBtn.onclick=()=>{
-    enterTargetId = nextBtn.dataset.raceNext; currentTab='enter';
-    [...document.querySelectorAll('#tabs button')].forEach(x=>x.classList.toggle('on',x.dataset.tab==='enter')); render();
-  };
-
   view.querySelectorAll('input[data-f],select[data-f]').forEach(el=>{
     el.onchange = ()=>{
-      const r = DB.races.find(x=>x.id===el.dataset.id); if(!r) return;
+      const r = DB.races.find(x=>x.id===el.dataset.id); if(!r) return requestRender();
       const f = el.dataset.f;
-      r[f] = f==='phase' ? (el.checked?'playoff':'regular') : el.value;
-      saveDB(); render();
+      if(f==='name' && !el.value.trim()){ el.value = r.name; return; }
+      r[f] = f==='phase' ? (el.checked?'playoff':'regular') : el.value.trim();
+      saveDB(); requestRender();
     };
   });
-  view.querySelectorAll('[data-goto]').forEach(b=> b.onclick=()=>{ enterTargetId=b.dataset.goto; currentTab='enter';
-    [...document.querySelectorAll('#tabs button')].forEach(x=>x.classList.toggle('on',x.dataset.tab==='enter')); render(); });
+  view.querySelectorAll('[data-goto]').forEach(b=> b.onclick=()=>go('enter',{race:b.dataset.goto}));
   view.querySelectorAll('[data-del]').forEach(b=> b.onclick=()=>{
-    if(!confirm('Remove this race and its result?')) return;
-    DB.races = DB.races.filter(x=>x.id!==b.dataset.del); saveDB(); render(); toast('Race removed');
+    const r = DB.races.find(x=>x.id===b.dataset.del); if(!r) return;
+    if(!confirm(`Remove "${r.name}"${r.results?' and its result':''}? The races after it move up one number.`)) return;
+    DB.races = DB.races.filter(x=>x!==r); saveDB(); render(); toast('Race removed');
   });
   document.getElementById('addRace').onclick = ()=>{
-    const n = DB.races.length+1;
-    DB.races.push({id:'r'+Date.now(), name:'Race '+n, type:'short', date:'', playoff:false, results:null});
-    saveDB(); render(); toast('Race added');
+    const taken = new Set(DB.races.map(r=>r.name));
+    let n = regularRaces().length+1; while(taken.has('Race '+n)) n++;
+    DB.races.push({id:newRaceId(), name:'Race '+n, type:'short', date:'', phase:'regular', entries:[], results:null});
+    normalizeSeasonNums(activeSeasonObj());
+    saveDB(); render(); toast('Race '+n+' added');
+  };
+  const po = document.getElementById('setupPO');
+  if(po) po.onclick = ()=>{
+    const field = playoffSeeds();
+    PLAYOFF_TRACKS.forEach((t,i)=> DB.races.push({id:newRaceId()+i, name:`Playoff ${i+1}`, type:t, date:'', phase:'playoff', entries:field.slice(), results:null}));
+    saveDB(); render(); toast('Playoff races added');
   };
 }
 
 /* ===== ENTER RACE ===== */
 let enterTargetId = null;
-function renderEnter(){
-  if(!enterTargetId){
-    const firstUnscored = DB.races.find(r=>!r.results);
-    enterTargetId = firstUnscored ? firstUnscored.id : (DB.races[0]?.id||null);
-  }
-  const race = DB.races.find(r=>r.id===enterTargetId);
-  if(!race){ view.innerHTML = `<div class="empty">Add a race in the Schedule tab first.</div>`; return; }
 
-  const picker = `<select id="racePick" style="min-width:220px">
-    ${sortedRaces().map(({r, num})=>`<option value="${r.id}" ${r.id===race.id?'selected':''}>${num}. ${esc(r.name)}${r.results?' ✓':''}</option>`).join('')}
+// Typed but unsaved positions, kept per race so nothing wipes them: not a sync,
+// a tab change, a different race, or a reload.
+const drafts = (()=>{ try{ return JSON.parse(localStorage.getItem('hwrs:drafts')||'{}') || {}; }catch(e){ return {}; } })();
+function saveDrafts(){ try{ localStorage.setItem('hwrs:drafts', JSON.stringify(drafts)); }catch(e){} }
+function dropDraft(id){ delete drafts[id]; saveDrafts(); }
+
+function raceField(race){
+  const extra = (race.results||[]).map(x=>x.num);
+  const listed = (race.entries||[]).length ? race.entries
+    : race.results ? [] : race.phase==='playoff' && regularSeasonComplete() ? playoffSeeds()
+    : DB.cars.filter(c=>c.active).map(c=>c.num).sort(byCarNum);
+  return [...new Set([...listed, ...extra])];
+}
+
+function renderEnter(){
+  if(!DB.races.some(r=>r.id===enterTargetId)){
+    const next = sortedRaces().find(({r})=>!r.results) || sortedRaces()[0];
+    enterTargetId = next ? next.r.id : null;
+  }
+  const raceId = enterTargetId;
+  // Always look the race up: a sync can replace the objects behind this screen.
+  const getRace = ()=> DB.races.find(r=>r.id===raceId);
+  const race = getRace();
+  if(!race){ view.innerHTML = `<div class="empty">No races yet. Add one in the Schedule tab first.</div>`; return; }
+
+  const picker = `<select id="racePick" aria-label="Race">
+    ${sortedRaces().map(({r, num})=>`<option value="${esc(r.id)}" ${r.id===raceId?'selected':''}>${esc(raceTitle(r,num))}${r.results?' ✓':drafts[r.id]?' (draft)':''}</option>`).join('')}
   </select>`;
 
-  if(!race.entries) race.entries = [];
-  // The field = entered cars. Fall back to all active cars only if no entry list exists.
-  const field = race.entries.length ? race.entries : DB.cars.filter(c=>c.active).map(c=>c.num);
-  // working buffer: existing results OR blank
+  const field = raceField(race);
+  const max = field.length;
+  const draft = drafts[raceId];
   const existing = {};
-  if(race.results) race.results.forEach(x=> existing[x.num]={start:x.start, finish:x.finish});
+  (race.results||[]).forEach(x=> existing[x.num]={start:x.start??'', finish:x.finish??''});
 
   const entryRows = field.map(num=>{
-    const e = existing[num]||{};
+    const e = (draft && draft[num]) || existing[num] || {};
     const col = carTeamColor(num);
-    const tm = DB.cars.find(x=>x.num===num);
-    const teamName = tm && tm.team ? tm.team : '';
+    const car = DB.cars.find(x=>x.num===num);
     const style = col ? `border-left:4px solid ${col};background:${hexTint(col)}` : 'border-left:4px solid transparent';
-    return `<div class="entry-row" style="${style}" title="${esc(teamName)}">
-      <span class="lab" ${col?`style="color:${col}"`:''}>${logoImg(num,18)}<a href="#" class="carlink" data-driver-link="${esc(num)}" style="color:inherit">#${esc(num)}</a>${carDriver(num)?`<span class="driver-name" style="margin-left:6px;font-weight:500">${esc(carDriver(num))}</span>`:''}</span>
-      <div class="row" style="gap:8px">
-        <input class="num" data-num="${esc(num)}" data-k="start" placeholder="St" value="${e.start??''}" inputmode="numeric">
-        <input class="num" data-num="${esc(num)}" data-k="finish" placeholder="Fin" value="${e.finish??''}" inputmode="numeric">
-      </div>
+    const box = (k,ph,word)=>`<input class="num" data-num="${esc(num)}" data-k="${k}" placeholder="${ph}" value="${esc(e[k]??'')}" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="next" aria-label="Car ${esc(num)} ${word}">`;
+    return `<div class="entry-row" style="${style}" title="${esc(car&&car.team||'')}">
+      <span class="lab" ${col?`style="color:${col}"`:''}>${logoImg(num,18)}<a href="#" class="carlink" data-driver-link="${esc(num)}" style="color:inherit">#${esc(num)}</a>${carDriver(num)?`<span class="driver-name">${esc(carDriver(num))}</span>`:''}</span>
+      <div class="boxes">${box('start','St','start')}${box('finish','Fin','finish')}</div>
     </div>`;
   }).join('');
 
-  // legend of which teams are in this race
-  const teamsInRace = [...new Set(field.map(n=>{ const c=DB.cars.find(x=>x.num===n); return c&&c.team?c.team:null; }).filter(Boolean))];
-  const legend = teamsInRace.length ? `<div class="row" style="gap:12px;margin-bottom:10px;flex-wrap:wrap">
-    ${teamsInRace.map(tn=>{ const col=teamColor(tn); const mem=field.filter(n=>{const c=DB.cars.find(x=>x.num===n);return c&&c.team===tn;});
-      return `<span class="mini" style="display:inline-flex;align-items:center;gap:6px"><span class="team-dot" style="background:${col}"></span>${esc(tn)} <span style="opacity:.6">(${mem.map(m=>'#'+m).join(', ')})</span></span>`; }).join('')}
-  </div>` : '';
+  const teamOf = n=>{ const c=DB.cars.find(x=>x.num===n); return c&&c.team||null; };
+  const legend = [...new Set(field.map(teamOf).filter(Boolean))].map(tn=>
+    `<span class="mini" style="display:inline-flex;align-items:center;gap:6px"><span class="team-dot" style="background:${teamColor(tn)||'transparent'}"></span>${esc(tn)} <span style="opacity:.6">(${field.filter(n=>teamOf(n)===tn).map(m=>'#'+esc(m)).join(', ')})</span></span>`).join('');
 
   view.innerHTML = `
     <div class="flex-head">
       <div><h2 class="sec">Enter Race</h2>
-        <p class="lead" style="margin:0">Type each car's start and finish. Leave a car blank if it didn't run. Points auto-apply on save.</p>
+        <p class="lead" style="margin:0">Type each car's start and finish; Enter moves to the next box. Leave a car blank if it didn't run.</p>
       </div>
       <div class="row">${picker}</div>
     </div>
@@ -1521,105 +1756,168 @@ function renderEnter(){
       <div class="row" style="justify-content:space-between">
         <div class="row" style="gap:8px">
           ${typeChip(race.type)} ${race.phase==='playoff'?'<span class="chip playoff">Playoff</span>':''}
-          <span class="mini">${esc(race.name)}${race.date?` · ${esc(race.date)}`:''} · ${field.length}-car field</span>
+          <span class="mini">${esc(race.name)}${race.date?` · ${esc(race.date)}`:''} · ${max}-car field</span>
         </div>
-        <div class="mini" id="entryHint"></div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="row" style="margin-bottom:10px;gap:8px">
-        <span class="mini" style="font-weight:600">Field:</span>
         <button class="btn ghost sm" id="editFieldBtn">Edit entered cars</button>
       </div>
-
-      <div class="row" style="margin-bottom:6px;justify-content:space-between">
-        <strong style="font-family:var(--disp);text-transform:uppercase;font-size:13px">Enter finishing positions</strong>
-      </div>
-
-      <div class="grid-entry" id="entryGrid">${entryRows}</div>
-
-      ${legend? `<div class="divider"></div>${legend}`:''}
-
       <div class="divider"></div>
-      <div class="row" style="justify-content:flex-end;gap:10px">
-        ${race.results?`<button class="btn ghost" id="clearBtn">Clear result</button>`:''}
-        <button class="btn flag" id="saveBtn">${race.results?'Update result':'Save result & score'}</button>
+      ${draft?`<div class="draftbar mini"><span>These are unsaved positions, kept on this device.</span><button class="btn ghost sm" id="dropDraft">Discard</button></div>`:''}
+      <div class="grid-entry" id="entryGrid">${entryRows}</div>
+      ${legend? `<div class="divider"></div><div class="row" style="gap:12px">${legend}</div>`:''}
+      <div class="divider"></div>
+      <div class="savebar">
+        <div class="mini" id="entryHint" role="status"></div>
+        <div class="row" style="gap:10px">
+          ${race.results?`<button class="btn ghost" id="clearBtn">Clear result</button>`:''}
+          <button class="btn flag" id="saveBtn">${race.results?'Update result':'Save result & score'}</button>
+        </div>
       </div>
     </div>
-
     <div id="previewWrap"></div>
   `;
 
-  document.getElementById('racePick').onchange = e=>{ enterTargetId=e.target.value; render(); };
+  const inputs = [...view.querySelectorAll('#entryGrid input')];
+  document.getElementById('racePick').onchange = e=> go('enter',{race:e.target.value});
 
   function buffer(){
     const buf={};
-    view.querySelectorAll('#entryGrid input').forEach(inp=>{
-      const num=inp.dataset.num, k=inp.dataset.k, v=inp.value.trim();
-      if(!buf[num]) buf[num]={};
-      buf[num][k]= v===''? null : Number(v);
-    });
+    inputs.forEach(inp=>{ (buf[inp.dataset.num] = buf[inp.dataset.num]||{})[inp.dataset.k] = inp.value.trim(); });
     return buf;
   }
-  function validate(buf){
-    const finishes = [];
-    Object.entries(buf).forEach(([num,o])=>{ if(o.finish!=null) finishes.push(o.finish); });
-    const dupes = finishes.filter((v,i)=>finishes.indexOf(v)!==i);
-    return {count:finishes.length, dupes:[...new Set(dupes)]};
+  // Whole positions from 1 to the size of the field; anything else is "bad".
+  const pos = v=> v==='' ? null : /^\d+$/.test(v) && +v>=1 && +v<=max ? +v : NaN;
+  function check(){
+    const buf = buffer(), rows=[], out={bad:[], warn:[], rows};
+    const dup = (k,word)=>{
+      const seen={}; rows.forEach(r=>{ if(r[k]!=null) (seen[r[k]]=seen[r[k]]||[]).push(r.num); });
+      Object.entries(seen).filter(([,a])=>a.length>1).forEach(([p,a])=> out.warn.push(`${a.map(n=>'#'+n).join(' and ')} share ${word} ${p}`));
+    };
+    Object.entries(buf).forEach(([num,o])=>{
+      const r = {num, start:pos(o.start), finish:pos(o.finish)};
+      if(Number.isNaN(r.start)) out.bad.push(`#${num} start "${o.start}"`);
+      if(Number.isNaN(r.finish)) out.bad.push(`#${num} finish "${o.finish}"`);
+      if(r.start!=null && r.finish==null) out.warn.push(`#${num} has a start but no finish, so it won't be scored`);
+      if(r.finish!=null) rows.push(r);
+    });
+    if(!out.bad.length){
+      dup('finish','finish'); dup('start','start');
+      const noStart = rows.filter(r=>r.start==null).length;
+      if(noStart && noStart<rows.length) out.warn.push(`${noStart} car${noStart===1?' has':'s have'} no start`);
+      const have = new Set(rows.map(r=>r.finish)), gaps=[];
+      for(let i=1;i<=rows.length;i++) if(!have.has(i)) gaps.push(i);
+      if(gaps.length && rows.length===max) out.warn.push('nobody finished '+gaps.join(', '));
+    }
+    rows.sort((a,b)=>a.finish-b.finish);
+    return out;
   }
-  function refreshHint(){
-    const {count,dupes} = validate(buffer());
-    const h=document.getElementById('entryHint');
-    h.innerHTML = `${count} cars entered` + (dupes.length?` · <span style="color:var(--flag)">dup finish: ${dupes.join(', ')}</span>`:'');
-  }
-  view.querySelectorAll('#entryGrid input').forEach(inp=> inp.oninput=()=>{ refreshHint(); livePreview(); });
-  refreshHint();
-
-  function livePreview(){
-    const buf = buffer();
-    const list = Object.entries(buf)
-      .filter(([n,o])=>o.finish!=null)
-      .map(([n,o])=>({num:n, start:o.start, finish:o.finish, pts:pointsForFinish(o.finish)}))
-      .sort((a,b)=>a.finish-b.finish);
-    if(!list.length){ document.getElementById('previewWrap').innerHTML=''; return; }
-    document.getElementById('previewWrap').innerHTML = `
+  function refresh(){
+    const c = check();
+    inputs.forEach(i=> i.classList.toggle('bad', Number.isNaN(pos(i.value.trim()))));
+    document.getElementById('entryHint').innerHTML = c.bad.length
+      ? `<span style="color:#ff6b63">Positions must be whole numbers from 1 to ${max}: ${esc(c.bad.join(', '))}</span>`
+      : `${c.rows.length} of ${max} cars entered` + (c.warn.length && c.rows.length ? ` · <span style="color:var(--gold)">${esc(c.warn.join('; '))}</span>`:'');
+    const list = c.bad.length ? [] : c.rows;
+    const usesPoints = activeSeasonObj()[race.phase==='playoff'?'playoffMetric':'regularMetric']==='points';
+    document.getElementById('previewWrap').innerHTML = !list.length ? '' : `
       <div class="card">
-        <strong style="font-family:var(--disp);text-transform:uppercase;font-size:13px">Live scoring preview</strong>
+        <strong class="cardhead">Live scoring preview</strong>
         <table class="data" style="margin-top:8px">
-          <thead><tr><th class="l">Fin</th><th class="l">Car</th><th>Start</th><th>Points</th></tr></thead>
-          <tbody>${list.map(r=>`<tr><td class="l pos">${r.finish}</td><td class="l">${carLink(r.num)}</td><td>${r.start??'—'}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody>
+          <thead><tr><th class="l">Fin</th><th class="l">Car</th><th>Start</th>${usesPoints?'<th>Points</th>':''}</tr></thead>
+          <tbody>${list.map(r=>`<tr><td class="l pos">${r.finish}</td><td class="l">${carLink(r.num)}</td><td>${r.start??'—'}</td>${usesPoints?`<td class="pts">${pointsForFinish(r.finish)}</td>`:''}</tr>`).join('')}</tbody>
         </table>
       </div>`;
+    bindCarLinks();
   }
-  livePreview();
+  inputs.forEach((inp,i)=>{
+    inp.oninput = ()=>{ drafts[raceId] = buffer(); saveDrafts(); refresh(); };
+    inp.onkeydown = e=>{
+      if(e.key!=='Enter') return;
+      e.preventDefault();
+      if(inputs[i+1]) inputs[i+1].focus(); else document.getElementById('saveBtn').focus();
+    };
+    inp.onfocus = ()=> inp.select();
+  });
+  refresh();
 
-  document.getElementById('editFieldBtn').onclick = ()=>{
-    const raw = prompt('Cars entered in this race (comma or space separated). This sets who appears in the entry grid:', field.join(', '));
-    if(raw==null) return;
-    const list = raw.split(/[\s,]+/).map(s=>s.trim()).filter(Boolean);
-    // auto-add any unknown car numbers to the roster so they're valid
-    list.forEach(n=>{ if(!DB.cars.some(c=>c.num===n)) DB.cars.push({num:n,team:'',active:true}); });
-    race.entries = list; saveDB(); render(); toast(`Field set to ${list.length} cars`);
-  };
+  const dd = document.getElementById('dropDraft');
+  if(dd) dd.onclick = ()=>{ dropDraft(raceId); render(); };
+  document.getElementById('editFieldBtn').onclick = ()=> openFieldPicker(raceId);
 
   document.getElementById('saveBtn').onclick = ()=>{
-    const buf = buffer();
-    const {dupes} = validate(buf);
-    if(dupes.length && !confirm('Duplicate finishing positions: '+dupes.join(', ')+'. Save anyway?')) return;
-    const results = Object.entries(buf)
-      .filter(([n,o])=>o.finish!=null)
-      .map(([n,o])=>({num:n, start:o.start, finish:o.finish}))
-      .sort((a,b)=>a.finish-b.finish);
-    if(!results.length){ toast('Enter at least one finish'); return; }
-    race.results = results; saveDB();
-    toast('Result saved — standings updated');
-    currentTab='standings';
-    [...document.querySelectorAll('#tabs button')].forEach(x=>x.classList.toggle('on',x.dataset.tab==='standings'));
-    render();
+    const race = getRace();
+    if(!race){ toast('That race was removed on another device'); return render(); }
+    const c = check();
+    if(c.bad.length){ toast('Fix the boxes marked in red first'); const b=inputs.find(i=>i.classList.contains('bad')); if(b) b.focus(); return; }
+    if(!c.rows.length){ toast('Enter at least one finish'); return; }
+    const old = {}; (race.results||[]).forEach(x=> old[x.num]=x);
+    const lost = Object.keys(old).filter(n=>!c.rows.some(r=>r.num===n));
+    if(lost.length) c.warn.push(`the saved result for ${lost.map(n=>'#'+n).join(', ')} will be removed`);
+    if(c.warn.length && !confirm('Please check:\n\n• '+c.warn.join('\n• ')+'\n\nSave anyway?')) return;
+    // Season 1 rows also carry lap positions, which this screen doesn't show.
+    race.results = c.rows.map(r=>({...(old[r.num]||{}), ...r}));
+    dropDraft(raceId); saveDB();
+    toast(`${race.name} saved`);
+    standingsPhase = race.phase==='playoff' ? 'playoff' : 'regular';
+    go('standings');
   };
   const cb=document.getElementById('clearBtn');
-  if(cb) cb.onclick=()=>{ if(confirm('Clear this race result?')){ race.results=null; saveDB(); render(); toast('Result cleared'); } };
+  if(cb) cb.onclick=()=>{
+    const race=getRace(); if(!race || !confirm(`Clear the result of "${race.name}"?`)) return;
+    race.results=null; dropDraft(raceId); saveDB(); render(); toast('Result cleared');
+  };
+}
+
+/* Tap-to-pick field editor. */
+function closeFieldPicker(){ const d=document.getElementById('fieldPicker'); if(d) d.remove(); }
+function openFieldPicker(raceId){
+  const race = DB.races.find(r=>r.id===raceId); if(!race) return;
+  closeFieldPicker();
+  let picked = (race.entries||[]).length || race.results ? raceField(race) : race.phase==='playoff' ? raceField(race) : [];
+  const d = document.createElement('dialog'); d.id='fieldPicker';
+  document.body.appendChild(d);
+  const known = ()=> [...new Set([...DB.cars.filter(c=>c.active).map(c=>c.num), ...picked])].sort(byCarNum);
+  const seeds = activeSeasonObj().regularMetric==='points' ? playoffSeeds() : [];
+  d.innerHTML = `
+    <h3>${esc(race.name)}</h3>
+    <p class="mini" id="fpCount"></p>
+    <div class="fp-grid"></div>
+    <div class="row" style="margin-top:14px">
+      <input id="fpNew" class="num" style="width:110px" placeholder="Other car #" maxlength="9">
+      <button class="btn ghost sm" id="fpAdd">Add</button>
+      ${seeds.length===16?'<button class="btn ghost sm" id="fpTop">Top 16 in standings</button>':''}
+      <button class="btn ghost sm" id="fpNone">Clear</button>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn ghost" id="fpCancel">Cancel</button><button class="btn flag" id="fpSave">Save field</button>
+    </div>`;
+  const $ = id=> d.querySelector('#'+id);
+  const paint = ()=>{
+    $('fpCount').textContent = `${picked.length} car${picked.length===1?'':'s'} entered. Tap to add or remove.`;
+    d.querySelector('.fp-grid').innerHTML = known().map(n=>`<button class="fp ${picked.includes(n)?'on':''}" data-n="${esc(n)}" aria-pressed="${picked.includes(n)}">#${esc(n)}</button>`).join('');
+  };
+  d.querySelector('.fp-grid').onclick = e=>{
+    const b=e.target.closest('[data-n]'); if(!b) return;
+    const n=b.dataset.n; picked = picked.includes(n) ? picked.filter(x=>x!==n) : [...picked,n]; paint();
+  };
+  const add = ()=>{ const n=cleanCarNum($('fpNew').value); if(!n) return toast('That isn\u2019t a car number'); if(!picked.includes(n)) picked.push(n); $('fpNew').value=''; paint(); };
+  $('fpAdd').onclick = add;
+  $('fpNew').onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } };
+  if($('fpTop')) $('fpTop').onclick = ()=>{ picked = seeds.slice(); paint(); };
+  $('fpNone').onclick = ()=>{ picked=[]; paint(); };
+  $('fpCancel').onclick = ()=> d.close();
+  d.onclose = ()=>{ d.remove(); flushRender(); };
+  $('fpSave').onclick = ()=>{
+    const r = DB.races.find(x=>x.id===raceId); if(!r) return d.close();
+    if(!picked.length) return toast('Pick at least one car');
+    const cut = (r.results||[]).filter(x=>!picked.includes(x.num)).map(x=>x.num);
+    if(cut.length && !confirm(`${cut.map(n=>'#'+n).join(', ')} already ${cut.length===1?'has a result':'have results'} in this race. Remove ${cut.length===1?'it':'them'}?`)) return;
+    picked.forEach(n=>{ if(!DB.cars.some(c=>c.num===n)) DB.cars.push({num:n, team:'', active:true, driver:DB_ROOT.drivers[n]||''}); });
+    r.entries = picked.slice();
+    if(cut.length){ r.results = r.results.filter(x=>picked.includes(x.num)); if(!r.results.length) r.results=null; }
+    if(drafts[raceId]){ Object.keys(drafts[raceId]).forEach(n=>{ if(!picked.includes(n)) delete drafts[raceId][n]; }); saveDrafts(); }
+    saveDB(); d.close(); render(); toast(`Field set to ${picked.length} cars`);
+  };
+  paint(); d.showModal();
 }
 
 /* ===== CARS ===== */
@@ -1627,13 +1925,13 @@ function renderCars(){
   const teamOpts = (sel)=> `<option value="">— none —</option>` +
     DB.teams.map(t=>`<option value="${esc(t.name)}" ${t.name===sel?'selected':''}>${esc(t.name)}</option>`).join('') +
     `<option value="__new__">+ New team…</option>`;
-  const rows = [...DB.cars].sort((a,b)=>parseFloat(a.num)-parseFloat(b.num)).map(c=>`
+  const rows = [...DB.cars].sort((a,b)=>byCarNum(a.num,b.num)).map(c=>`
     <tr>
       <td class="l">${carLink(c.num)}</td>
-      <td class="l"><input data-num="${esc(c.num)}" data-f="driver" value="${esc(c.driver||'')}" placeholder="— driver name —" style="width:100%;max-width:200px"></td>
-      <td class="l"><select data-num="${esc(c.num)}" data-f="team" style="width:100%;max-width:220px">${teamOpts(c.team||'')}</select></td>
-      <td class="l"><label class="mini" style="cursor:pointer"><input type="checkbox" data-num="${esc(c.num)}" data-f="active" ${c.active?'checked':''}> active</label></td>
-      <td class="l"><button class="btn ghost sm" data-delcar="${esc(c.num)}">✕</button></td>
+      <td class="l c-name"><input data-num="${esc(c.num)}" data-f="driver" value="${esc(c.driver||'')}" placeholder="driver name" maxlength="60" aria-label="Driver of car ${esc(c.num)}"></td>
+      <td class="l"><select data-num="${esc(c.num)}" data-f="team" aria-label="Team of car ${esc(c.num)}">${teamOpts(c.team||'')}</select></td>
+      <td class="l"><label class="mini tap"><input type="checkbox" data-num="${esc(c.num)}" data-f="active" ${c.active?'checked':''}> active</label></td>
+      <td class="l"><button class="btn ghost sm" data-delcar="${esc(c.num)}" aria-label="Remove car ${esc(c.num)}">✕</button></td>
     </tr>`).join('');
 
   view.innerHTML = `
@@ -1646,51 +1944,55 @@ function renderCars(){
         <button class="btn flag" id="addCar">+ Add car</button>
       </div>
     </div>
-    <div class="card" style="padding:6px 4px">
-      <table class="data">
+    <div class="card tight">
+      <table class="data stack cars">
         <thead><tr><th class="l">Car</th><th class="l">Driver</th><th class="l">Team</th><th class="l">Status</th><th class="l"></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
 
   view.querySelectorAll('input[data-f="driver"]').forEach(el=> el.onchange=()=>{
-    setDriverName(el.dataset.num, el.value.trim()); saveDB(); render();
+    setDriverName(el.dataset.num, el.value.trim()); saveDB(); requestRender();
   });
   view.querySelectorAll('select[data-f="team"]').forEach(el=> el.onchange=()=>{
     const c=DB.cars.find(x=>x.num===el.dataset.num); if(!c) return;
     if(el.value==='__new__'){
       const name=(prompt('New team name:')||'').trim();
-      if(name){ if(!teamByName(name)) DB.teams.push({name, color:TEAM_PALETTE[DB.teams.length%TEAM_PALETTE.length]}); c.team=name; }
-      saveDB(); render(); return;
+      if(name){ const t=addTeam(name); c.team=t.name; saveDB(); }
+      render(); return;
     }
-    c.team = el.value; saveDB();
+    c.team = el.value; saveDB(); requestRender();
   });
   view.querySelectorAll('input[data-f="active"]').forEach(el=> el.onchange=()=>{
     const c=DB.cars.find(x=>x.num===el.dataset.num); if(!c) return;
     c.active = el.checked; saveDB(); render();
   });
   view.querySelectorAll('[data-delcar]').forEach(b=> b.onclick=()=>{
-    if(!confirm('Remove car #'+b.dataset.delcar+'? (Past results keep their record.)')) return;
+    const n=b.dataset.delcar, up=DB.races.filter(r=>!r.results && (r.entries||[]).includes(n)).length;
+    if(!confirm(`Remove car #${n}? Past results keep their record.${up?` It is still entered in ${up} race${up===1?'':'s'} that ${up===1?'hasn\u2019t':'haven\u2019t'} run; edit those fields if it won't race. To retire a car but keep it listed, untick "active" instead.`:''}`)) return;
     DB.cars=DB.cars.filter(x=>x.num!==b.dataset.delcar); saveDB(); render(); toast('Car removed');
   });
+  document.getElementById('newCar').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('addCar').click(); };
   document.getElementById('addCar').onclick=()=>{
-    const v=document.getElementById('newCar').value.trim(); if(!v) return;
-    if(DB.cars.some(c=>c.num===v)){ toast('Car already exists'); return; }
-    DB.cars.push({num:v,team:'',active:true}); saveDB(); render(); toast('Car #'+v+' added');
+    const raw=document.getElementById('newCar').value; if(!raw.trim()) return;
+    const v=cleanCarNum(raw);
+    if(!v){ toast('Use a car number like 7, 07 or 0 1/2'); return; }
+    if(DB.cars.some(c=>c.num===v)){ toast('Car #'+v+' already exists'); return; }
+    DB.cars.push({num:v,team:'',active:true,driver:DB_ROOT.drivers[v]||''}); saveDB(); render(); toast('Car #'+v+' added');
   };
 }
 
 /* ===== DRIVERS (roster tiles) ===== */
 function renderDrivers(){
-  const stand = {};
-  computeStandings().forEach(r=> stand[r.num]=r);
+  const stand = {}, byPoints = activeSeasonObj().regularMetric==='points';
+  phaseStandings('regular').forEach((r,i)=> stand[r.num]={...r, pos:i+1});
   const cars = [...DB.cars]
     .filter(c=>c.active || stand[c.num])
     .map(c=>{
       const s = stand[c.num] || {pts:0,races:0,wins:0,avgFinish:null,diff:0};
       return {num:c.num, driver:c.driver||'', team:c.team||'', ...s};
     })
-    .sort((a,b)=> b.pts-a.pts || b.diff-a.diff);
+    .sort((a,b)=> (a.pos||999)-(b.pos||999) || byCarNum(a.num,b.num));
 
   const named = cars.filter(c=>c.driver).length;
 
@@ -1702,7 +2004,7 @@ function renderDrivers(){
       <div class="rdriver">${c.driver? esc(c.driver) : '<span style="color:var(--muted)">Unnamed</span>'}</div>
       <div class="rteam">${c.team? esc(c.team) : '—'}</div>
       <div class="rstats">
-        <div class="rstat"><b>${c.pts}</b><span>Pts</span></div>
+        <div class="rstat"><b>${byPoints?c.pts:fmt(c.avgFinish)}</b><span>${byPoints?'Pts':'Avg Fin'}</span></div>
         <div class="rstat"><b>${c.races}</b><span>Races</span></div>
         <div class="rstat"><b>${c.wins}</b><span>Wins</span></div>
         <div class="rstat"><b>${c.diff>0?'+':''}${c.diff}</b><span>Diff</span></div>
@@ -1713,7 +2015,7 @@ function renderDrivers(){
   view.innerHTML = `
     <div class="flex-head">
       <div><h2 class="sec">Roster</h2>
-        <p class="lead" style="margin:0">Tap any car for its full driver page — 2026 results and upcoming races. ${named} of ${cars.length} cars named; edit names on the Cars tab.</p>
+        <p class="lead" style="margin:0">Tap any car for its full driver page: results, career and upcoming races. In ${esc(activeSeasonObj().label)} regular-season order. ${named} of ${cars.length} cars named; edit names on the Cars tab.</p>
       </div>
     </div>
     <div class="roster">${tiles}</div>
@@ -1727,11 +2029,11 @@ function renderDrivers(){
 /* ===== DRIVER DETAIL (ESPN-style player page) ===== */
 function renderDriverDetail(num){
   const car = DB.cars.find(c=>c.num===num);
-  const driver = car && car.driver ? car.driver : '';
+  const driver = carDriver(num);
   const team = car && car.team ? car.team : '';
   const col = carTeamColor(num) || 'var(--flag)';
-  const s = computeStandings().find(r=>r.num===num);
-  const rankAll = computeStandings();
+  const rankAll = phaseStandings('regular');
+  const s = rankAll.find(r=>r.num===num);
   const rank = rankAll.findIndex(r=>r.num===num);
 
   // This car's finishes across scored races (in schedule/date order), plus upcoming entered races.
@@ -1740,7 +2042,7 @@ function renderDriverDetail(num){
   ordered.forEach(({r,num:rn})=>{
     if(r.results){
       const res = r.results.find(x=>x.num===num);
-      if(res) results.push({raceNum:rn, name:r.name, type:r.type, date:r.date, start:res.start, lap1:res.lap1, lap2:res.lap2, finish:res.finish, pts:pointsForFinish(res.finish)});
+      if(res) results.push({phase:r.phase, raceNum:rn, name:r.name, type:r.type, date:r.date, start:res.start, lap1:res.lap1, lap2:res.lap2, finish:res.finish, pts:pointsForFinish(res.finish)});
     } else if(r.entries && r.entries.includes(num)){
       upcoming.push({raceNum:rn, name:r.name, type:r.type, date:r.date});
     }
@@ -1757,17 +2059,17 @@ function renderDriverDetail(num){
       <div class="stat" style="border-left-color:${col}"><div class="k">Avg Finish</div><div class="v">${fmt(s.avgFinish)}</div></div>
       <div class="stat" style="border-left-color:${col}"><div class="k">Avg Start</div><div class="v">${fmt(s.avgStart)}</div></div>
       <div class="stat" style="border-left-color:${col}"><div class="k">Differential</div><div class="v">${s.diff>0?'+':''}${s.diff}</div></div>
-    </div>` : `<p class="lead" style="margin-top:16px">No races scored yet this season.</p>`;
+    </div>` : `<p class="lead" style="margin-top:16px">No regular-season races scored yet.</p>`;
 
   const hasLaps = activeSeasonObj().hasLaps;
   const resultsTable = results.length ? `
-    <div class="card" style="padding:6px 4px">
+    <div class="card tight">
       <table class="data">
-        <thead><tr><th class="l">Rd</th><th class="l">Race</th><th class="l">Type</th><th>Start</th>${hasLaps?'<th>Lap 1</th><th>Lap 2</th>':''}<th>Finish</th>${seasonByPoints?'<th>Pts</th>':''}</tr></thead>
+        <thead><tr><th class="l">Rd</th><th class="l">Race</th><th class="l hide-sm">Type</th><th>Start</th>${hasLaps?'<th>Lap 1</th><th>Lap 2</th>':''}<th>Finish</th>${seasonByPoints?'<th>Pts</th>':''}</tr></thead>
         <tbody>${results.map(x=>`<tr>
           <td class="l pos">${x.raceNum}</td>
-          <td class="l">${esc(x.name)}${x.date?`<br><span class="mini">${esc(x.date)}</span>`:''}</td>
-          <td class="l">${typeChip(x.type)}</td>
+          <td class="l">${esc(x.name)}${x.phase==='playoff'?' <span class="chip playoff">Playoff</span>':''}${x.date?`<br><span class="mini">${esc(x.date)}</span>`:''}</td>
+          <td class="l hide-sm">${typeChip(x.type)}</td>
           <td>${x.start??'—'}</td>
           ${hasLaps?`<td>${x.lap1??'—'}</td><td>${x.lap2??'—'}</td>`:''}
           <td>${finBadge(x.finish)}</td>
@@ -1777,7 +2079,7 @@ function renderDriverDetail(num){
     </div>` : `<p class="mini">No results recorded yet.</p>`;
 
   const upcomingList = upcoming.length ? `
-    <div class="card" style="padding:6px 4px">
+    <div class="card tight">
       <table class="data">
         <thead><tr><th class="l">Rd</th><th class="l">Race</th><th class="l">Type</th><th class="l">Date</th></tr></thead>
         <tbody>${upcoming.map(x=>`<tr>
@@ -1838,6 +2140,7 @@ function renderDriverDetail(num){
     ${careerSection}
     <h2 class="sec" style="font-size:20px;margin:30px 0 10px">${esc(activeSeasonObj().label)} Results <span class="mini" style="font-style:normal">${esc(activeSeasonObj().year)}</span></h2>
     ${statChips}
+    ${results.some(x=>x.phase==='playoff')?'<p class="mini">These figures cover the regular season. The table also lists playoff races.</p>':''}
     <div style="margin-top:12px"></div>
     ${resultsTable}
     ${activeSeasonObj().races.some(r=>!r.results && r.entries && r.entries.includes(num)) ? `
@@ -1846,48 +2149,54 @@ function renderDriverDetail(num){
   `;
 
   document.getElementById('ddBack').onclick=()=>{
-    driverDetailNum=null; currentTab='drivers';
-    [...document.querySelectorAll('#tabs button')].forEach(x=>x.classList.toggle('on',x.dataset.tab==='drivers'));
-    render();
+    go('drivers');
   };
 }
 
 /* ===== TEAMS ===== */
+// Names are compared without regard to case or stray spaces.
+const teamKey = n=> n.trim().replace(/\s+/g,' ').toLowerCase();
+function findTeam(name, except){ return DB.teams.find(t=>t.name!==except && teamKey(t.name)===teamKey(name)) || null; }
+function addTeam(name){
+  let t = findTeam(name);
+  if(!t){ t = {name:name.trim().slice(0,40), color:TEAM_PALETTE[DB.teams.length%TEAM_PALETTE.length]}; DB.teams.push(t); }
+  return t;
+}
 function renderTeams(){
   // combined stats per team from standings
-  const stand = {};
-  computeStandings().forEach(r=> stand[r.num]=r);
+  const stand = {}, byPoints = activeSeasonObj().regularMetric==='points';
+  phaseStandings('regular').forEach(r=> stand[r.num]=r);
   const teamRows = DB.teams.map(t=>{
     const members = DB.cars.filter(c=>c.team===t.name).map(c=>c.num);
     let pts=0, wins=0, finSum=0, raceSum=0, diff=0;
     members.forEach(num=>{ const s=stand[num]; if(s){ pts+=s.pts; wins+=s.wins; diff+=s.diff;
       if(s.avgFinish!=null){ finSum+=s.avgFinish*s.races; raceSum+=s.races; } }});
     return {team:t, members, pts, wins, diff, avgFinish: raceSum? finSum/raceSum : null};
-  }).sort((a,b)=> b.pts-a.pts || b.diff-a.diff);
+  }).sort((a,b)=> byPoints ? b.pts-a.pts || b.diff-a.diff : (a.avgFinish??99)-(b.avgFinish??99));
 
   const unassigned = DB.cars.filter(c=>!c.team).map(c=>c.num);
 
   const body = teamRows.length ? teamRows.map((row,i)=>{
-    const t=row.team;
+    const t={...row.team, color:safeColor(row.team.color), logo:safeLogo(row.team.logo)};
     return `<tr>
       <td class="pos">${i+1}</td>
       <td class="l">
         <div class="row" style="gap:8px;align-items:center">
           <span class="team-dot" style="background:${t.color}"></span>
           ${t.logo? `<img class="team-logo" src="${t.logo}" style="width:28px;height:28px" alt="">` : `<span class="logo-ph" style="border-color:${t.color}">—</span>`}
-          <input data-team-name="${esc(t.name)}" value="${esc(t.name)}" style="font-weight:600;min-width:140px">
+          <input data-team-name="${esc(t.name)}" value="${esc(t.name)}" class="teamname" maxlength="40" aria-label="Team name">
           <input type="color" data-team-color="${esc(t.name)}" value="${t.color}" title="Team color" style="width:34px;height:30px;padding:2px;border-radius:6px;cursor:pointer">
           <label class="btn ghost sm" style="cursor:pointer;margin:0">${t.logo?'Change':'Logo'}<input type="file" accept="image/*" data-team-logo="${esc(t.name)}" style="display:none"></label>
           ${t.logo? `<button class="btn ghost sm" data-team-logo-clear="${esc(t.name)}" title="Remove logo">✕</button>`:''}
         </div>
         <div class="mini" style="margin-top:4px">${row.members.length? row.members.map(m=>`<a href="#" class="carno-pill carlink" data-driver-link="${esc(m)}" style="border-color:${t.color};color:${t.color}">#${esc(m)}</a>`).join(' ') : '<em>no cars</em>'}</div>
       </td>
-      <td class="pts">${row.pts}</td>
+      <td class="pts">${byPoints?row.pts:'—'}</td>
       <td>${row.wins}</td>
       <td class="hide-sm">${fmt(row.avgFinish)}</td>
       <td class="hide-sm">${row.diff>0?'+':''}${row.diff}</td>
-      <td>${row.members.length}</td>
-      <td class="l"><button class="btn ghost sm" data-delteam="${esc(t.name)}">✕</button></td>
+      <td class="hide-sm">${row.members.length}</td>
+      <td class="l"><button class="btn ghost sm" data-delteam="${esc(t.name)}" aria-label="Remove team">✕</button></td>
     </tr>`;
   }).join('')
     : `<tr><td colspan="8" class="empty" style="padding:26px">No teams yet. Add one below, then assign cars on the Cars tab.</td></tr>`;
@@ -1898,15 +2207,15 @@ function renderTeams(){
         <p class="lead" style="margin:0">Combined points, wins, and form. Edit a name by typing in it; click the swatch to change the team's color. That color highlights teammates on the Enter Race screen.</p>
       </div>
       <div class="row">
-        <input id="newTeam" placeholder="Team name" style="min-width:160px">
+        <input id="newTeam" placeholder="Team name" maxlength="40" style="min-width:160px">
         <button class="btn flag" id="addTeam">+ Add team</button>
       </div>
     </div>
-    <div class="card" style="padding:6px 4px">
+    <div class="card tight">
       <table class="data">
         <thead><tr>
           <th class="l" style="width:34px">#</th><th class="l">Team · Cars</th>
-          <th>Pts</th><th>Wins</th><th class="hide-sm">Avg Fin</th><th class="hide-sm">Diff</th><th>Cars</th><th class="l"></th>
+          <th>Pts</th><th>Wins</th><th class="hide-sm">Avg Fin</th><th class="hide-sm">Diff</th><th class="hide-sm">Cars</th><th class="l"></th>
         </tr></thead>
         <tbody>${body}</tbody>
       </table>
@@ -1920,14 +2229,14 @@ function renderTeams(){
       const oldName=inp.dataset.teamName, newName=inp.value.trim();
       if(!newName){ inp.value=oldName; return; }
       if(newName===oldName) return;
-      if(teamByName(newName)){ toast('A team already has that name'); inp.value=oldName; return; }
+      if(findTeam(newName, oldName)){ toast('A team already has that name'); inp.value=oldName; return; }
       const t=teamByName(oldName); if(t) t.name=newName;
       DB.cars.forEach(c=>{ if(c.team===oldName) c.team=newName; });
-      saveDB(); render(); toast('Team renamed');
+      saveDB(); inp.dataset.teamName=newName; requestRender(); toast('Team renamed');
     };
   });
   view.querySelectorAll('input[data-team-color]').forEach(inp=>{
-    inp.onchange=()=>{ const t=teamByName(inp.dataset.teamColor); if(t){ t.color=inp.value; saveDB(); render(); } };
+    inp.onchange=()=>{ const t=teamByName(inp.dataset.teamColor); if(t){ t.color=inp.value; saveDB(); requestRender(); } };
   });
   view.querySelectorAll('input[data-team-logo]').forEach(inp=>{
     inp.onchange=()=>{
@@ -1941,10 +2250,11 @@ function renderTeams(){
   view.querySelectorAll('[data-team-logo-clear]').forEach(b=> b.onclick=()=>{
     const t=teamByName(b.dataset.teamLogoClear); if(t){ delete t.logo; saveDB(); render(); toast('Logo removed'); }
   });
+  document.getElementById('newTeam').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('addTeam').click(); };
   document.getElementById('addTeam').onclick=()=>{
     const v=document.getElementById('newTeam').value.trim(); if(!v) return;
-    if(teamByName(v)){ toast('Team already exists'); return; }
-    DB.teams.push({name:v, color:TEAM_PALETTE[DB.teams.length%TEAM_PALETTE.length]});
+    if(findTeam(v)){ toast('Team already exists'); return; }
+    addTeam(v);
     saveDB(); render(); toast('Team added');
   };
   view.querySelectorAll('[data-delteam]').forEach(b=> b.onclick=()=>{
@@ -1958,8 +2268,8 @@ function renderTeams(){
 
 /* ===== FIGHTS ===== */
 function renderFights(){
-  const opts = [...DB.cars].sort((a,b)=>parseFloat(a.num)-parseFloat(b.num))
-    .map(c=>`<option value="${esc(c.num)}">#${esc(c.num)}</option>`).join('');
+  const cars = [...DB.cars].sort((a,b)=>byCarNum(a.num,b.num));
+  const opts = `<option value="">Pick a car</option>` + cars.map(c=>`<option value="${esc(c.num)}">#${esc(c.num)}${carDriver(c.num)?' '+esc(carDriver(c.num)):''}</option>`).join('');
   // tally records
   const rec={};
   DB.fights.forEach(f=>{
@@ -1967,15 +2277,16 @@ function renderFights(){
     else{ rec[f.winner]=rec[f.winner]||{w:0,l:0,t:0}; rec[f.winner].w++;
           rec[f.loser]=rec[f.loser]||{w:0,l:0,t:0}; rec[f.loser].l++; }
   });
-  const recRows = Object.entries(rec).sort((a,b)=>b[1].w-a[1].w).map(([n,r])=>
+  const recRows = Object.entries(rec).sort((a,b)=>b[1].w-a[1].w || a[1].l-b[1].l || byCarNum(a[0],b[0])).map(([n,r])=>
     `<tr><td class="l">${carLink(n)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td></tr>`).join('');
 
-  const list = DB.fights.map((f,i)=>`
+  // Newest first.
+  const list = DB.fights.map((f,i)=>({f,i})).reverse().map(({f,i})=>`
     <div class="fightrow">
       <span class="w">${carLink(f.winner,'carlink w')}</span>
       <span class="vs">${f.tie?'TIE':'beat'}</span>
       <span class="${f.tie?'w':'l'}" style="text-align:left">${carLink(f.loser,'carlink '+(f.tie?'w':'l'))}</span>
-      <button class="btn ghost sm" data-delfight="${i}">✕</button>
+      <button class="btn ghost sm" data-delfight="${i}" aria-label="Remove fight">✕</button>
     </div>`).join('');
 
   view.innerHTML = `
@@ -1988,27 +2299,29 @@ function renderFights(){
         <select id="fL">${opts}</select>
       </div>
       <div class="row" style="margin-top:12px">
-        <button class="btn flag" id="addFight">Log fight (winner → loser)</button>
+        <button class="btn flag" id="addFight">Log fight (left car won)</button>
         <button class="btn ghost" id="addTie">Log as tie</button>
       </div>
       <div class="fightlist">${list||'<span class="mini">No fights logged yet.</span>'}</div>
     </div>
-    ${recRows?`<div class="card"><strong style="font-family:var(--disp);text-transform:uppercase;font-size:13px">Records</strong>
+    ${recRows?`<div class="card"><strong class="cardhead">Records</strong>
       <table class="data" style="margin-top:8px"><thead><tr><th class="l">Car</th><th>W</th><th>L</th><th>T</th></tr></thead>
       <tbody>${recRows}</tbody></table></div>`:''}
   `;
   document.getElementById('addFight').onclick=()=>{
     const w=document.getElementById('fW').value, l=document.getElementById('fL').value;
-    if(w===l){ toast('Pick two different cars'); return; }
+    if(!w || !l || w===l){ toast('Pick two different cars'); return; }
     DB.fights.push({winner:w,loser:l,tie:false}); saveDB(); render(); toast('Fight logged');
   };
   document.getElementById('addTie').onclick=()=>{
     const w=document.getElementById('fW').value, l=document.getElementById('fL').value;
-    if(w===l){ toast('Pick two different cars'); return; }
+    if(!w || !l || w===l){ toast('Pick two different cars'); return; }
     DB.fights.push({winner:w,loser:l,tie:true}); saveDB(); render(); toast('Tie logged');
   };
   view.querySelectorAll('[data-delfight]').forEach(b=> b.onclick=()=>{
-    DB.fights.splice(Number(b.dataset.delfight),1); saveDB(); render();
+    const f=DB.fights[Number(b.dataset.delfight)];
+    if(!f || !confirm(`Remove this fight: #${f.winner} ${f.tie?'tied':'beat'} #${f.loser}?`)) return;
+    DB.fights = DB.fights.filter(x=>x!==f); saveDB(); render(); toast('Fight removed');
   });
 }
 
@@ -2019,10 +2332,10 @@ function renderRules(){
     <h2 class="sec">Rulebook</h2>
     <p class="lead">The 2025–26 official rules. Points and bonus tables below drive the standings math.</p>
     ${rule('1 · Turn Order','<p>Cars activate in order from first place to last. Timing updates are instantaneous — pass a car via drafting before activating and you take your turn immediately.</p>')}
-    ${rule('2 · Movement','<p>Roll 2d6 and subtract current speed penalties. Doubles: roll again and add. Advance that many inches with a ruler.</p>')}
-    ${rule('3 · Braking','<p>After rolling, before moving, you may halve your movement.</p>')}
+    ${rule('2 · Movement','<p>Roll 2d6 and subtract current speed penalties. Doubles: roll again and add, for as long as you keep rolling doubles. Advance that many inches with a ruler.</p>')}
+    ${rule('3 · Braking','<p>After rolling, before moving, you may halve your movement, rounding up.</p>')}
     ${rule('4 · Contact','<p>Touch another car\'s bumper with inches remaining → attempt a crash check (§5).</p>')}
-    ${rule('5 · Crash Checks & Damage','<p>Finish moving to point of contact, end activation. Roll 2d6; if ≤ inches remaining at first contact, a crash occurs. Each involved car rolls 1d6 — higher roller is affected. Damage on 1d12: 1–2 none · 3–6 −1 · 7–9 −2 · 10–11 −3 · 12 out. Penalties stack; −4 speed eliminates.</p>')}
+    ${rule('5 · Crash Checks & Damage','<p>Finish moving to point of contact, end activation. Roll 2d6; if ≤ inches remaining at first contact, a crash occurs. Each involved car rolls 1d6 — higher roller is affected; on a tie, both cars are. Damage on 1d12: 1–2 none · 3–6 −1 · 7–9 −2 · 10–11 −3 · 12 out. Penalties stack; −4 speed eliminates.</p>')}
     ${rule('6 · Multi-Car Collisions','<p>Cars within 4" of a fresh crash finish up to that space, then roll a crash check against remaining inches. Collisions chain behind, not ahead.</p>')}
     ${rule('7 · Pushing','<p>End flush against another car and you may push instead of crashing — both move together, no crash roll. Chain contact passes damage down the line.</p>')}
     ${rule('8 · Drafting','<p>Depends on track type (§9). Trailing car is pulled by the lead; activations chain in draft order.</p>')}
@@ -2035,7 +2348,7 @@ function renderRules(){
       ${Object.entries(POINTS).slice(0,12).map(([p,v])=>`<tr><td class="l">${p==1?'1st':p==2?'2nd':p==3?'3rd':p+'th'}</td><td class="pts">${v}</td></tr>`).join('')}
       <tr><td class="l">13th–16th</td><td class="pts">1</td></tr>
       <tr><td class="l">17th+</td><td class="pts">1</td></tr></tbody></table>`)}
-    ${rule('11 · Season & Playoffs','<p>26 regular races, then 4 playoff races (one of each track type); top 16 drivers qualify. Points reset at playoff start, except the top-16 bonus below.</p>')}
+    ${rule('11 · Season & Playoffs',`<p>${activeSeasonObj().id==='S2' ? DB.regularCount : 28} regular races, then 4 playoff races (one of each track type); top 16 drivers qualify. Points reset at playoff start, except the top-16 bonus below.</p>`)}
     ${rule('12 · Top-16 Bonus', `<p>Before the playoff reset, regular-season finishers 1st–16th carry bonus points into their playoff total. Ties broken by best average finish.</p>
       <table class="data"><thead><tr><th class="l">Standing</th><th>Bonus</th></tr></thead><tbody>
       ${Object.entries(BONUS).map(([p,v])=>`<tr><td class="l">${p}</td><td class="pts">+${v}</td></tr>`).join('')}
@@ -2045,23 +2358,68 @@ function renderRules(){
 }
 
 /* ===== DATA (export / import / reset) ===== */
+function paintSyncCard(){
+  const el = document.getElementById('syncCardState'); if(!el) return;
+  const [text,color] = syncStatus();
+  const stamp = base && base.at ? ` Last cloud save: ${new Date(base.at).toLocaleString()} by ${base.by||'?'} (version ${base.version}).` : '';
+  el.innerHTML = `<strong style="color:${color}">${esc(text[0].toUpperCase()+text.slice(1))}.</strong>${esc(stamp)} This device is ${esc(CLIENT_ID)}.`
+    + (lastError && lastError.kind==='rejected' ? `<br>Reason given: ${esc(lastError.msg)}` : '');
+}
+// Turn a backup file into a league, or throw a message the user can act on.
+function parseBackup(text){
+  let d; try{ d = JSON.parse(text); }catch(e){ throw new Error('That file isn\u2019t a JSON backup'); }
+  const okSeason = s=> s && typeof s==='object' && s.id && Array.isArray(s.cars) && Array.isArray(s.races)
+    && s.cars.every(c=>c && typeof c.num==='string')
+    && s.races.every(r=>r && r.id && (r.results==null || Array.isArray(r.results) && r.results.every(x=>x && x.num && Number.isInteger(x.finish) && x.finish>0)));
+  const seasons = d && Array.isArray(d.seasons) ? d.seasons : d && Array.isArray(d.races) && Array.isArray(d.cars) ? [{...d, id:'S2'}] : null;
+  if(!seasons || !seasons.length || !seasons.every(okSeason) || !seasons.some(s=>s.races.length && s.cars.length)) throw new Error('That file isn\u2019t a league backup');
+  seasons.forEach(s=>{ s.teams = Array.isArray(s.teams)?s.teams:[]; s.fights = Array.isArray(s.fights)?s.fights:[]; });
+  return migrateToSeasons(d);
+}
+// Destructive actions download a backup first, then need a typed word.
+function guarded(word, what){
+  const typed = prompt(`${what}\n\nA backup of the league as it is now will download first. Type ${word} to go ahead.`);
+  if(typed==null) return false;
+  if(typed.trim().toUpperCase()!==word){ toast('Nothing changed'); return false; }
+  downloadBackup('before-'+word.toLowerCase());
+  return true;
+}
+function checkScores(){
+  const out=[];
+  DB_ROOT.seasons.forEach(s=> s.races.forEach((r,i)=>{
+    if(!r.results || !r.results.length) return;
+    const add = m=> out.push(`${s.label}, ${raceTitle(r,i+1)}: ${m}`);
+    const dup = (k,word)=>{
+      const seen={}; r.results.forEach(x=>{ if(x[k]!=null) (seen[x[k]]=seen[x[k]]||[]).push('#'+x.num); });
+      Object.entries(seen).filter(([,a])=>a.length>1).forEach(([p,a])=>add(`${a.join(' and ')} share ${word} ${p}`));
+    };
+    dup('finish','finish'); dup('start','start');
+    if(r.entries && r.entries.length && r.results.length!==r.entries.length) add(`${r.results.length} of ${r.entries.length} cars scored`);
+    const blank = r.results.filter(x=>x.start==null).length;
+    if(blank && blank<r.results.length) add(`${blank} missing start${blank===1?'':'s'}`);
+  }));
+  return out;
+}
+const csvCell = v=>{ let t=String(v??''); if(/^[=+@]/.test(t) || /^-\D/.test(t)) t="'"+t; return /[",\n]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t; };
+const csv = rows=> '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+
 function renderData(){
+  const s = activeSeasonObj();
   view.innerHTML = `
     <h2 class="sec">Data</h2>
-    <p class="lead">Everything lives in this page and saves automatically. Export to keep your Excel sheets in sync, or back up the whole league as a file.</p>
+    <p class="lead">Every edit saves on this device first and then to the cloud. Export for Excel, or back up the whole league as a file.</p>
     <div class="card">
-      <strong style="font-family:var(--disp);text-transform:uppercase;font-size:13px">Cloud sync</strong>
+      <strong class="cardhead">Cloud sync</strong>
       <p class="mini" id="syncCardState" style="margin:8px 0 14px"></p>
       <div class="row">
-        <button class="btn" id="pushAllBtn">Push all seasons to cloud</button>
-        <button class="btn ghost" id="pullBtn">Reload from cloud</button>
+        <button class="btn" id="syncBtn">Sync now</button>
         <button class="btn ghost" id="checkBtn">Check for scoring errors</button>
       </div>
       <div id="checkOut" class="mini" style="margin-top:12px"></div>
     </div>
     <div class="card">
-      <strong style="font-family:var(--disp);text-transform:uppercase;font-size:13px">Export</strong>
-      <p class="mini" style="margin:8px 0 14px">Standings and each race as CSV (opens straight into Excel), or a full JSON backup.</p>
+      <strong class="cardhead">Export</strong>
+      <p class="mini" style="margin:8px 0 14px">The CSV files cover ${esc(s.label)} and open straight into Excel. The backup covers every season.</p>
       <div class="row">
         <button class="btn" id="expStand">Standings CSV</button>
         <button class="btn" id="expRaces">All races CSV</button>
@@ -2069,84 +2427,76 @@ function renderData(){
       </div>
     </div>
     <div class="card">
-      <strong style="font-family:var(--disp);text-transform:uppercase;font-size:13px">Restore</strong>
-      <p class="mini" style="margin:8px 0 14px">Load a previously exported JSON backup. This replaces current data.</p>
-      <input type="file" id="impFile" accept="application/json">
+      <strong class="cardhead">Restore</strong>
+      <p class="mini" style="margin:8px 0 14px">Load a JSON backup. It replaces the seasons in the file, on every device. You'll see what's in it before anything changes.</p>
+      <input type="file" id="impFile" accept="application/json,.json">
     </div>
     <div class="card">
-      <strong style="font-family:var(--disp);text-transform:uppercase;font-size:13px;color:var(--flag)">Reset</strong>
-      <p class="mini" style="margin:8px 0 14px">Two options. "Clear results" keeps the roster and all 28 race fields but wipes every finish, so you start scoring fresh. "Reset to seed" restores the original roster, schedule, and races 1–4.</p>
+      <strong class="cardhead" style="color:var(--flag)">Reset</strong>
+      <p class="mini" style="margin:8px 0 14px">"Clear results" wipes every finish in ${esc(s.label)} but keeps its cars, teams, fields and fights. "Reset to seed" puts both seasons back to the original July 2026 data, with only races 1–4 scored. Both change every device, and both download a backup first.</p>
       <div class="row">
-        <button class="btn ghost" id="clearResultsBtn" style="border-color:var(--flag);color:var(--flag)">Clear all results</button>
-        <button class="btn ghost" id="resetBtn" style="border-color:var(--flag);color:var(--flag)">Reset to seed data</button>
+        <button class="btn ghost danger" id="clearResultsBtn">Clear ${esc(s.label)} results</button>
+        <button class="btn ghost danger" id="resetBtn">Reset to seed data</button>
       </div>
     </div>`;
-
-  const scs = document.getElementById('syncCardState');
-  const stamp = cloudMeta.at ? ('Cloud is at version '+cloudVersion+', last saved by '+(cloudMeta.by||'?')+' on '+new Date(cloudMeta.at).toLocaleString()+'. ') : '';
-  if(scs) scs.innerHTML = !CONFIGURED ? 'Local only — no cloud configured.'
-    : conflictState ? '<strong style="color:var(--flag)">This tab is out of date.</strong> '+stamp+'Resolve the banner at the bottom of the screen.'
-    : pendingLocalEdits ? '<strong style="color:var(--flag)">You have local changes that are NOT in the cloud.</strong> '+stamp
-    : channelReady ? stamp+'Connected and live. This device is '+CLIENT_ID+'.'
-    : 'Disconnected. Changes are saving locally only. '+stamp;
-  document.getElementById('pushAllBtn').onclick = async ()=>{ if(await pushAllSeasons(false)) render(); };
-  document.getElementById('pullBtn').onclick = async ()=>{
-    if((pendingLocalEdits||conflictState) && !confirm('You have local changes that were never pushed. Reloading from the cloud will DISCARD them. Continue?')) return;
-    pendingLocalEdits = false; conflictState = null; hideConflictBanner();
-    await reloadNow(); render(); toast('Reloaded from cloud');
+  paintSyncCard();
+  document.getElementById('syncBtn').onclick = async ()=>{
+    const ok = await syncNow();
+    toast(conflictState ? 'Choose a version in the bar below' : ok ? 'In sync with the cloud' : lastError && lastError.kind==='rejected' ? 'The cloud refused a change' : 'Can\u2019t reach the cloud. Changes are safe on this device');
   };
   document.getElementById('checkBtn').onclick = ()=>{
-    const out=[];
-    DB_ROOT.seasons.forEach(s=> s.races.forEach((r,i)=>{
-      if(!r.results || !r.results.length) return;
-      const fins=r.results.map(x=>x.finish);
-      const dupes=[...new Set(fins.filter((v,j)=>fins.indexOf(v)!==j))];
-      if(dupes.length) out.push(`${s.label} · race ${i+1} "${r.name}": duplicate finish ${dupes.join(', ')}`);
-      if(r.entries && r.entries.length && r.results.length !== r.entries.length)
-        out.push(`${s.label} · race ${i+1} "${r.name}": ${r.results.length} of ${r.entries.length} cars scored`);
-    }));
+    const out = checkScores();
     document.getElementById('checkOut').innerHTML = out.length
-      ? '<strong style="color:var(--flag)">'+out.length+' issue(s):</strong><br>'+out.join('<br>')
+      ? `<strong style="color:var(--gold)">${out.length} thing${out.length===1?'':'s'} to look at:</strong><br>${out.map(esc).join('<br>')}`
       : '<span style="color:var(--flag2)">No scoring problems found.</span>';
   };
-
-  function dl(name, text, type='text/csv'){
-    const blob=new Blob([text],{type}); const url=URL.createObjectURL(blob);
-    const a=document.createElement('a'); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
-  }
+  const file = n=> `HWRS_${s.label.replace(/\W+/g,'')}_${n}.csv`;
   document.getElementById('expStand').onclick=()=>{
-    const rows=computeStandings();
-    let csv='Position,Car,Points,Races,Wins,Avg Start,Avg Finish,Finish Differential\n';
-    rows.forEach((r,i)=>{ csv+=`${i+1},${r.num},${r.pts},${r.races},${r.wins},${fmt(r.avgStart)},${fmt(r.avgFinish)},${r.diff}\n`; });
-    dl('HWRS_Standings.csv',csv); toast('Standings exported');
+    const out=[['Position','Car','Points','Races','Wins','Avg Start','Avg Finish','Finish Differential','Driver','Team']];
+    phaseStandings('regular').forEach((r,i)=>{ const c=DB.cars.find(x=>x.num===r.num)||{};
+      out.push([i+1,r.num,s.regularMetric==='points'?r.pts:'',r.races,r.wins,r.avgStart==null?'':fmt(r.avgStart),fmt(r.avgFinish),r.diff,carDriver(r.num),c.team||'']); });
+    download(file('Standings'),csv(out)); toast('Standings exported');
   };
   document.getElementById('expRaces').onclick=()=>{
-    let csv='Race,Track,Type,Playoff,Car,Start,Finish,Points\n';
-    DB.races.forEach((r,i)=>{ if(!r.results) return;
-      r.results.forEach(x=> csv+=`${i+1},"${r.name}",${r.type},${r.phase==='playoff'?'Y':'N'},${x.num},${x.start??''},${x.finish},${pointsForFinish(x.finish)}\n`); });
-    dl('HWRS_AllRaces.csv',csv); toast('Races exported');
+    const out=[['Race','Track','Type','Playoff','Car','Start','Finish','Points','Date','Driver']];
+    DB.races.forEach((r,i)=> (r.results||[]).forEach(x=>{ const po=r.phase==='playoff', pts=(po?s.playoffMetric:s.regularMetric)==='points';
+      out.push([i+1,r.name,r.type,po?'Y':'N',x.num,x.start,x.finish,pts?pointsForFinish(x.finish):'',r.date,carDriver(x.num)]); }));
+    download(file('AllRaces'),csv(out)); toast('Races exported');
   };
-  document.getElementById('expJson').onclick=()=>{ dl('HWRS_backup.json',JSON.stringify(DB_ROOT,null,2),'application/json'); toast('Full backup downloaded (all seasons)'); };
-  document.getElementById('impFile').onchange=e=>{
-    const f=e.target.files[0]; if(!f) return;
-    const rd=new FileReader(); rd.onload=async ()=>{ try{ DB_ROOT=migrateToSeasons(JSON.parse(rd.result)); saveLocal(); conflictState=null; hideConflictBanner(); await pushAllSeasons(true); render(); toast('League restored'); }catch(err){ toast('Invalid backup file'); } };
-    rd.readAsText(f);
+  document.getElementById('expJson').onclick=()=>{ downloadBackup('backup'); toast('Full backup downloaded (all seasons)'); };
+  document.getElementById('impFile').onchange = async e=>{
+    const f=e.target.files[0]; e.target.value=''; if(!f) return;
+    let root;
+    try{ root = parseBackup(await f.text()); }catch(err){ toast(err.message.length<60 ? err.message : 'That file isn\u2019t a league backup'); return; }
+    const sum = r=> r.seasons.map(x=>`${x.label}: ${x.races.filter(y=>y.results).length} of ${x.races.length} races scored, ${x.cars.length} cars, ${(x.teams||[]).length} teams, ${(x.fights||[]).length} fights`).join('\n');
+    if(!guarded('RESTORE', `The file has:\n${sum(root)}\n\nThe league now has:\n${sum(DB_ROOT)}`)) return;
+    // Seasons the file doesn't mention stay as they are.
+    DB_ROOT.seasons.forEach(x=>{ if(!root.seasons.some(y=>y.id===x.id)) root.seasons.push(x); });
+    root.seasons.sort((a,b)=> a.id<b.id?-1:1);
+    replaceLeague(root); toast('League restored');
   };
   document.getElementById('clearResultsBtn').onclick=()=>{
-    if(confirm('Clear every race result? Roster and race fields stay; all finishes are wiped.')){
-      DB.races.forEach(r=> r.results=null);
-      DB.fights=[];
-      saveDB(); render(); toast('All results cleared');
-    }
+    if(!guarded('CLEAR', `This wipes every race result in ${s.label}.`)) return;
+    DB.races.forEach(r=> r.results=null);
+    saveDB(); render(); toast('Results cleared');
   };
-  document.getElementById('resetBtn').onclick=()=>{ if(confirm('Reset ALL seasons to the original seed data (2024 + 2025-26)? This replaces everything.')){ DB_ROOT=seedRoot(); saveDB(); render(); toast('Reset complete'); } };
+  document.getElementById('resetBtn').onclick=()=>{
+    if(!guarded('RESET', 'This puts BOTH seasons back to the original July 2026 data. Every race scored since then, and all teams and fights in Season 2, will be gone.')) return;
+    const root = seedRoot(); root.drivers = {...DB_ROOT.drivers};
+    replaceLeague(root); toast('Reset complete');
+  };
+}
+function replaceLeague(root){
+  root.activeSeason = pickActive(root.seasons);
+  // Names missing from the new copy must be sent as blank, or the cloud keeps the old ones.
+  root.drivers = {...Object.fromEntries(Object.keys(DB_ROOT.drivers||{}).map(n=>[n,''])), ...root.drivers};
+  mirrorDrivers(root);
+  DB_ROOT = root; Object.keys(drafts).forEach(k=>delete drafts[k]); saveDrafts();
+  saveDB(); render();
 }
 
 /* ---------- boot ---------- */
-(async function(){
-  await loadDB();
-  render();
-})();
+boot();
 </script>
 </body>
 </html>

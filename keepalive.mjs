@@ -96,6 +96,10 @@ async function main() {
 
 main().catch((err) => {
   console.error('\nkeepalive FAILED:', err && err.message ? err.message : err);
+  if (/ENOTFOUND|fetch failed/.test(String(err && err.message))) {
+    console.error('  >> The project address does not resolve, which usually means Supabase has paused it.');
+    console.error('  >> Resume it at https://supabase.com/dashboard/project/icbbcnksulieahxyywwh');
+  }
   if (err && err.stack) console.error(err.stack);
   process.exit(1);
 });
