@@ -311,13 +311,13 @@
   .tr-card{position:relative;padding:14px 12px}
   .tr-plot svg{display:block;touch-action:pan-y;outline-offset:2px}
   .tr-plot text{font-family:var(--semi);font-size:12px;fill:#a3abba;font-variant-numeric:tabular-nums}
-  .tr-plot .tr-end{fill:var(--ink);font-weight:600;font-size:13px}
+  .tr-plot .tr-end{stroke:var(--panel);stroke-width:4px;paint-order:stroke;fill:var(--ink);font-weight:600;font-size:13px}
   .tr-plot .tr-cut{stroke:var(--panel);stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
   .tr-plot svg:focus:not(:focus-visible){outline:none}
   .tr-types td .mini{white-space:nowrap}
   .tr-tip{position:absolute;top:20px;margin-left:12px;pointer-events:none;background:var(--bg);border:1px solid var(--line2);border-radius:5px;
-    padding:8px 11px;max-width:230px;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:5}
-  .tr-row{display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap} .tr-row span{color:var(--muted)}
+    padding:8px 11px;max-width:min(300px,86%);box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:5}
+  .tr-row{display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap} .tr-row span{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
   .tr-table{margin-top:10px} .tr-table summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 0}
   button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -1777,6 +1777,7 @@ function recapData(id){
   const top = list=> list.slice(0,16).map(r=>r.num);
   const cut = phase==='regular' && byPoints && before.length>=16;
   return { race, num:hit.num, phase, byPoints, tl, idx, before, after, was, now, results,
+    ran: new Set(results.map(x=>x.num)),
     winners: results.filter(x=>x.finish===1),
     climbers: best>0 ? results.filter(x=>x.gain===best) : [],
     fallers: worst<0 ? results.filter(x=>x.gain===worst) : [],
@@ -1788,6 +1789,8 @@ function move(d, num){
   if(!d.before.length) return {text:'', cls:''};
   if(!d.was[num]) return {text:'new', cls:''};
   const n = d.was[num]-d.now[num];
+  // Not every car runs every race: one that sat out only moved because others did.
+  if(n && !d.ran.has(num)) return {text:(n>0?'▲'+n:'▼'+(-n)), cls:''};
   return n>0 ? {text:'▲'+n, cls:'up'} : n<0 ? {text:'▼'+(-n), cls:'down'} : {text:'–', cls:''};
 }
 const moveTag = (d,num)=>{ const m=move(d,num); return m.text ? `<span class="mv ${m.cls}">${m.text}</span>` : ''; };
@@ -1816,7 +1819,7 @@ function renderRecap(){
     const a=d.after[0].num, b=d.before[0].num;
     notes.push(a!==b ? `${who(a)} takes the standings lead from ${who(b)}.` : `${who(a)} still leads the standings.`);
   }
-  if(d.cutIn.length) notes.push(`Into the top 16: ${d.cutIn.map(n=>carLink(n)).join(', ')}. Out: ${d.cutOut.map(n=>carLink(n)).join(', ')}.`);
+  if(d.cutIn.length) notes.push(`Into the top 16: ${d.cutIn.map(n=>carLink(n)).join(', ')}. Out: ${d.cutOut.map(n=>carLink(n)+(d.ran.has(n)?'':' (sat out)')).join(', ')}.`);
 
   const unit = d.byPoints ? 'Pts' : 'Avg Fin';
   const nav = (x,label)=> x ? `<button class="btn ghost sm" data-race-link="${esc(x.r.id)}">${label}</button>` : '';
@@ -1851,11 +1854,11 @@ function renderRecap(){
       <div>
         <h2 class="sec rc-h">${d.phase==='playoff'?'Playoff standings':'Standings'} after this race</h2>
         <div class="card tight"><table class="data">
-          <thead><tr><th class="l">#</th><th class="l">Car</th><th>${unit}</th><th>Change</th></tr></thead>
+          <thead><tr><th class="l">#</th><th class="l">Car</th><th>Races</th><th>${unit}</th><th>Change</th></tr></thead>
           <tbody>${d.after.slice(0,16).map((r,i)=>`<tr><td class="l pos">${i+1}</td><td class="l">${who(r.num)}</td>
-            <td class="pts">${totalOf(d,r)}</td><td>${moveTag(d,r.num)||'—'}</td></tr>`).join('')}</tbody>
+            <td>${r.races}</td><td class="pts">${totalOf(d,r)}</td><td>${d.ran.has(r.num)?moveTag(d,r.num)||'—':`<span class="mv">sat out${d.was[r.num]!==d.now[r.num]?' '+move(d,r.num).text:''}</span>`}</td></tr>`).join('')}</tbody>
         </table></div>
-        <p class="mini">Top 16 shown. Races count in date order, so changing a date can change these positions.</p>
+        <p class="mini">Top 16 shown. A car that sat out can still move when others score. Races count in date order, so changing a date can change these positions.</p>
       </div>
     </div>
     <h2 class="sec rc-h">Share this race</h2>
@@ -2003,31 +2006,51 @@ const trendPicks = {};        // season id -> six slots, each a car number or nu
 let trendMetric = 'total', trendPhase = 'regular', trackSort = null;
 const TRACK_TYPES = ['long','intermediate','short','road'];
 
-// Standings after every race of a phase. Playoffs on points also get the seeding as a starting point.
-function trendSteps(phase){
-  const tl = raceTimeline(phase), races = tl.map(x=>x.r);
-  const at = n=>{ const m={}; phaseStandings(phase, races.slice(0,n)).forEach((r,i)=> m[r.num]={pos:i+1, pts:r.pts, avg:r.avgFinish}); return m; };
-  const steps = tl.map(({r,num},i)=>({label:String(i+1), name:raceTitle(r,num), race:r, at:at(i+1)}));
-  if(phase==='playoff' && metricFor(phase)==='points' && steps.length) steps.unshift({label:'Seed', name:'Seeding bonus', race:null, at:at(0)});
-  return steps;
+/* What the chart plots. Only part of the roster runs each race, so points and averages
+   follow each car's own races: its 1st, 2nd, 3rd start. Rank only means something at a
+   point in the season, so it stays on the calendar.
+   Gives {labels, names, lines:[{vals, races}]}; races[i] is the race car ran there, or null. */
+const trendKind = byPoints=> trendMetric==='per' && !byPoints ? 'total' : trendMetric;
+function trendData(phase, cars){
+  const tl = raceTimeline(phase), byPoints = metricFor(phase)==='points', kind = trendKind(byPoints);
+  const resOf = (r,num)=> r.results.find(x=>x.num===num);
+  if(kind==='rank'){
+    const pos = tl.map((_,i)=>{ const m={}; phaseStandings(phase, tl.slice(0,i+1).map(x=>x.r)).forEach((r,k)=> m[r.num]=k+1); return m; });
+    return { labels:tl.map((_,i)=>String(i+1)), names:tl.map(({r,num})=>raceTitle(r,num)), links:tl.map(({r})=>r.id),
+      lines:cars.map(c=>({...c, vals:pos.map(m=>m[c.num]??null), races:tl.map(x=> resOf(x.r,c.num) ? x : null)})) };
+  }
+  // Playoff totals start from the seeding bonus.
+  const seeded = kind==='total' && byPoints && phase==='playoff', bonus = {};
+  if(seeded) phaseStandings(phase, []).forEach(r=> bonus[r.num]=r.bonus);
+  const lines = cars.map(c=>{
+    const races = tl.filter(x=>resOf(x.r,c.num));
+    let sum = bonus[c.num]||0;
+    const vals = races.map((x,i)=>{ const f=resOf(x.r,c.num).finish; sum += byPoints ? pointsForFinish(f) : f; return byPoints && kind==='total' ? sum : sum/(i+1); });
+    return seeded ? {...c, vals:[bonus[c.num]||0,...vals], races:[null,...races]} : {...c, vals, races};
+  });
+  const n = Math.max(0,...lines.map(l=>l.vals.length));
+  lines.forEach(l=>{ while(l.vals.length<n){ l.vals.push(null); l.races.push(null); } });
+  const labels = Array.from({length:n},(_,i)=> seeded ? (i?String(i):'Seed') : String(i+1));
+  return { labels, names:labels.map(t=> t==='Seed' ? 'Seeding bonus' : ordinal(+t)+' race for each car'), links:[], lines };
 }
 function trendToggle(byPoints){
-  return `<div class="pill-toggle" role="group" aria-label="Chart shows">
-    <button class="${trendMetric==='total'?'on':''}" data-metric="total">${byPoints?'Points':'Avg finish'}</button>
-    <button class="${trendMetric==='rank'?'on':''}" data-metric="rank">Rank</button></div>`;
+  const kind = trendKind(byPoints), b = (k,t)=>`<button class="${kind===k?'on':''}" data-metric="${k}">${t}</button>`;
+  return `<div class="pill-toggle" role="group" aria-label="Chart shows">${b('total',byPoints?'Points':'Avg finish')}${byPoints?b('per','Per race'):''}${b('rank','Rank')}</div>`;
+}
+function trendLead(byPoints, one){
+  const kind = trendKind(byPoints);
+  return kind==='rank' ? `Standings position after each ${one?'':'league '}race. Dots mark races the car ran; dashes are races it sat out.`
+    : `${kind==='per'?'Average points per race':byPoints?'Total points':'Average finish'}, counted by ${one?'the car’s':'each car’s'} own races${one?'':', so sitting one out doesn’t count against a car'}.`;
 }
 
 let redrawTrend = null;       // redraws the chart on screen when its width changes
 window.addEventListener('resize', ()=>{ if(redrawTrend) redrawTrend(); });
 
-/* Line chart of cars = [{num,color}] over the steps of a phase, with a table twin. */
+/* Line chart of cars = [{num,color}] for a phase, with a table twin. */
 function mountTrend(box, phase, cars){
-  const steps = trendSteps(phase), byPoints = metricFor(phase)==='points';
-  const rank = trendMetric==='rank', lowGood = rank || !byPoints;
-  const value = (st,num)=>{ const r=st.at[num]; return rank ? (r?r.pos:null) : byPoints ? (r?r.pts:0) : (r?r.avg:null); };
-  const show = v=> v==null ? '—' : rank ? ordinal(v) : byPoints ? String(v) : fmt(v);
-  const finishIn = (st,num)=>{ const x = st.race && st.race.results.find(q=>q.num===num); return x ? x.finish : null; };
-  const lines = cars.map(c=>({...c, vals:steps.map(st=>value(st,c.num))}));
+  const {labels, names, links, lines} = trendData(phase, cars), byPoints = metricFor(phase)==='points';
+  const kind = trendKind(byPoints), rank = kind==='rank', lowGood = rank || !byPoints;
+  const show = v=> v==null ? '—' : rank ? ordinal(v) : kind==='per' ? fmt(v,1) : byPoints ? String(v) : fmt(v);
   const all = lines.flatMap(l=>l.vals).filter(v=>v!=null);
   if(!all.length){ box.innerHTML = '<p class="mini">These cars have no scored races here yet.</p>'; redrawTrend=null; return; }
   const cut = rank && byPoints && phase==='regular' && Math.max(...all)>=12 ? 16 : null;
@@ -2042,7 +2065,7 @@ function mountTrend(box, phase, cars){
   box.innerHTML = `<div class="tr-plot"></div><div class="tr-tip" hidden></div>
     <details class="tr-table"><summary>Show as a table</summary><div style="overflow-x:auto"><table class="data">
       <thead><tr><th class="l">Race</th>${cars.map(c=>`<th>#${esc(c.num)}</th>`).join('')}</tr></thead>
-      <tbody>${steps.map((st,i)=>`<tr><td class="l">${st.race?`<a href="#" class="carlink" data-race-link="${esc(st.race.id)}">${esc(st.name)}</a>`:esc(st.name)}</td>${lines.map(l=>`<td>${show(l.vals[i])}</td>`).join('')}</tr>`).join('')}</tbody>
+      <tbody>${names.map((name,i)=>`<tr><td class="l">${links[i]?`<a href="#" class="carlink" data-race-link="${esc(links[i])}">${esc(name)}</a>`:esc(name)}</td>${lines.map(l=>`<td>${show(l.vals[i])}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div></details>`;
   const plot = box.querySelector('.tr-plot'), tip = box.querySelector('.tr-tip');
 
@@ -2051,51 +2074,57 @@ function mountTrend(box, phase, cars){
     tip.hidden = true;
     const W = Math.max(260, plot.clientWidth), H = W<520?270:330;
     const L = 34, R = 18+Math.max(...cars.map(c=>c.num.length+1))*8, T = 14, B = 40;
-    const x = i=> steps.length===1 ? (L+W-R)/2 : L+10+i*(W-L-R-20)/(steps.length-1);
+    const x = i=> labels.length===1 ? (L+W-R)/2 : L+10+i*(W-L-R-20)/(labels.length-1);
     const y = v=>{ const f=(v-lo)/(top-lo); return T+(lowGood?f:1-f)*(H-T-B); };
-    const every = Math.ceil(steps.length/((W-L-R)/30));
+    const every = Math.ceil(labels.length/((W-L-R)/30));
     let g = ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#2b323f"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join('');
-    g += steps.map((st,i)=> i%every ? '' : `<text x="${x(i)}" y="${H-B+18}" text-anchor="middle">${st.label}</text>`).join('');
-    g += `<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">${phase==='playoff'?'Playoff races':'Races'} run, in date order</text>`;
+    g += labels.map((t,i)=> i%every ? '' : `<text x="${x(i)}" y="${H-B+18}" text-anchor="middle">${t}</text>`).join('');
+    g += `<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">${rank?(phase==='playoff'?'Playoff races':'League races')+', in date order':cars.length>1?'Races each car has run':'Races this car has run'}</text>`;
     if(cut) g += `<line x1="${L}" x2="${W-R}" y1="${y(16)}" y2="${y(16)}" stroke="#8b93a3" stroke-width="1.5" stroke-dasharray="6 4"/>`;
     g += `<line class="tr-x" y1="${T}" y2="${H-B}" stroke="#8b93a3" visibility="hidden"/>`;
     const ends = [];
     lines.forEach(l=>{
       const pts = l.vals.map((v,i)=> v==null ? null : [x(i),y(v),i]).filter(Boolean);
       if(!pts.length) return;
-      g += `<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${l.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-      pts.forEach(p=>{ if(finishIn(steps[p[2]],l.num)!=null) g += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${l.color}" stroke="#171b24" stroke-width="2" paint-order="stroke"/>`; });
+      const path = q=> `<path d="${q.map(([a,b])=>`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`).join('')}" fill="none" stroke="${l.color}" stroke-width="2" stroke-linecap="round"`;
+      const legs = pts.slice(1).map((p,i)=>[pts[i],p]), sat = legs.filter(([,b])=>!l.races[b[2]]);
+      g += path(legs.filter(([,b])=>l.races[b[2]]))+'/>';
+      if(sat.length) g += path(sat)+' stroke-dasharray="2 5" opacity=".75"/>';
+      pts.forEach(p=>{ if(l.races[p[2]]) g += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${l.color}" stroke="#171b24" stroke-width="2" paint-order="stroke"/>`; });
       const e = pts[pts.length-1]; ends.push({num:l.num, x:e[0], y:e[1], ly:e[1]});
     });
-    // Keep the end labels apart; a thin line ties a moved label to its own end.
-    ends.sort((a,b)=>a.y-b.y);
-    ends.forEach((e,i)=>{ if(i) e.ly = Math.max(e.ly, ends[i-1].ly+15); });
-    for(let i=ends.length-1, max=H-B+4; i>=0; i--, max-=15) ends[i].ly = Math.min(ends[i].ly, max);
-    ends.forEach(e=>{ g += (Math.abs(e.ly-e.y)>2?`<line x1="${e.x+6}" y1="${e.y}" x2="${W-R+4}" y2="${e.ly}" stroke="#8b93a3"/>`:'')+`<text class="tr-end" x="${W-R+7}" y="${e.ly+4}">#${esc(e.num)}</text>`; });
+    // Lines stop at different places, so each label sits by its own end. Labels at the
+    // same place are kept apart, with a thin line tying a moved label to its end.
+    [...new Set(ends.map(e=>e.x))].forEach(ex=>{
+      const col = ends.filter(e=>e.x===ex).sort((a,b)=>a.y-b.y);
+      col.forEach((e,i)=>{ if(i) e.ly = Math.max(e.ly, col[i-1].ly+15); });
+      for(let i=col.length-1, max=H-B+4; i>=0; i--, max-=15) col[i].ly = Math.min(col[i].ly, max);
+    });
+    ends.forEach(e=>{ g += (Math.abs(e.ly-e.y)>2?`<line x1="${e.x+5}" y1="${e.y}" x2="${e.x+13}" y2="${e.ly}" stroke="#8b93a3"/>`:'')+`<text class="tr-end" x="${e.x+15}" y="${e.ly+4}">#${esc(e.num)}</text>`; });
     // Drawn last, with a halo, so lines passing behind it don't cross the words.
     if(cut) g += `<text class="tr-cut" x="${L+4}" y="${y(16)-6}">Top 16 cutoff</text>`;
-    plot.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${rank?'Rank':byPoints?'Points':'Average finish'} after each race for ${cars.map(c=>'car '+esc(c.num)).join(', ')}. Arrow keys step through races; the table below has every value.">${g}</svg>`;
+    plot.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${rank?'Rank after each league race':(kind==='per'?'Points per race':byPoints?'Total points':'Average finish')+' by races run'} for ${cars.map(c=>'car '+esc(c.num)).join(', ')}. Arrow keys step through races; the table below has every value.">${g}</svg>`;
 
     const svg = plot.firstChild, hair = svg.querySelector('.tr-x');
     let cur = null;
     const point = i=>{
-      cur = i; const st = steps[i];
+      cur = i;
       hair.setAttribute('x1',x(i)); hair.setAttribute('x2',x(i)); hair.setAttribute('visibility','visible');
-      const rows = lines.map(l=>({...l, v:l.vals[i], f:finishIn(st,l.num)})).sort((a,b)=> a.v==null ? 1 : b.v==null ? -1 : (a.v-b.v)*(lowGood?1:-1));
-      tip.innerHTML = `<div class="mini">${esc(st.name)}</div>`+rows.map(r=>`<div class="tr-row"><i style="background:${r.color}"></i><b>${show(r.v)}</b><span>#${esc(r.num)}${r.f!=null?', finished '+ordinal(r.f):''}</span></div>`).join('');
+      const rows = lines.map(l=>({...l, v:l.vals[i], ran:l.races[i]})).filter(l=>l.v!=null).sort((a,b)=> (a.v-b.v)*(lowGood?1:-1));
+      tip.innerHTML = `<div class="mini">${esc(names[i])}</div>`+rows.map(r=>`<div class="tr-row"><i style="background:${r.color}"></i><b>${show(r.v)}</b><span>#${esc(r.num)}${r.ran?`, ${ordinal(r.ran.r.results.find(q=>q.num===r.num).finish)}${rank?'':' at '+esc(r.ran.r.name)}`:rank?', sat out':''}</span></div>`).join('');
       tip.hidden = false;
       const w = tip.offsetWidth, left = x(i)+14+w<=W ? x(i)+14 : x(i)-14-w;
       tip.style.left = Math.max(0, Math.min(left, W-w))+'px';
     };
     const leave = ()=>{ cur=null; tip.hidden=true; hair.setAttribute('visibility','hidden'); };
-    const near = e=>{ const px=e.clientX-svg.getBoundingClientRect().left; let b=0; steps.forEach((_,i)=>{ if(Math.abs(x(i)-px)<Math.abs(x(b)-px)) b=i; }); if(b!==cur) point(b); };
+    const near = e=>{ const px=e.clientX-svg.getBoundingClientRect().left; let b=0; labels.forEach((_,i)=>{ if(Math.abs(x(i)-px)<Math.abs(x(b)-px)) b=i; }); if(b!==cur) point(b); };
     svg.onpointermove = svg.onpointerdown = near;
     svg.onpointerleave = e=>{ if(e.pointerType==='mouse') leave(); };   // a tapped reading stays up
-    svg.onfocus = ()=>{ if(cur==null) point(steps.length-1); };
+    svg.onfocus = ()=>{ if(cur==null) point(labels.length-1); };
     svg.onblur = leave;
     svg.onkeydown = e=>{
       const k = {ArrowLeft:-1,ArrowRight:1}[e.key]; if(!k) return;
-      e.preventDefault(); point(Math.max(0, Math.min(steps.length-1, (cur??steps.length-1)+k)));
+      e.preventDefault(); point(Math.max(0, Math.min(labels.length-1, (cur??labels.length-1)+k)));
     };
   };
   redrawTrend();
@@ -2122,7 +2151,8 @@ function renderTrends(){
   const poOpen = raceTimeline('playoff').length>0;
   if(!poOpen) trendPhase = 'regular';
   const phase = trendPhase, byPoints = metricFor(phase)==='points';
-  const order = phaseStandings(phase).map(r=>r.num);
+  const table = phaseStandings(phase), order = table.map(r=>r.num), ran = {};
+  table.forEach(r=> ran[r.num]=r.races);
   if(!raceTimeline(phase).length){ view.innerHTML = `<h2 class="sec">Trends</h2><div class="empty"><i>🏁</i>Trends start once the first race is scored.</div>`; return; }
   const picks = trendPicks[s.id] = trendPicks[s.id] || TREND_COLORS.map((_,i)=> i<5 && order[i] || null);
   const cars = picks.map((num,i)=> num && {num, color:TREND_COLORS[i]}).filter(Boolean);
@@ -2136,7 +2166,7 @@ function renderTrends(){
   view.innerHTML = `
     <div class="flex-head">
       <div><h2 class="sec">Trends</h2>
-        <p class="lead" style="margin:0">${trendMetric==='rank'?'Standings position':byPoints?'Total points':'Average finish'} after each race. A dot marks a race the car ran.</p></div>
+        <p class="lead" style="margin:0">${trendLead(byPoints)}</p></div>
       <div class="row">
         ${poOpen?`<div class="pill-toggle" role="group" aria-label="Season phase"><button class="${phase==='regular'?'on':''}" data-tphase="regular">Regular season</button><button class="${phase==='playoff'?'on':''}" data-tphase="playoff">Playoffs</button></div>`:''}
         ${trendToggle(byPoints)}
@@ -2144,7 +2174,7 @@ function renderTrends(){
     </div>
     <div class="row tr-cars">
       ${cars.map(c=>`<button class="tr-chip" data-drop="${esc(c.num)}" aria-label="Remove car ${esc(c.num)} from the chart"><i style="background:${c.color}"></i>#${esc(c.num)}${carDriver(c.num)?` <span class="driver-name">${esc(carDriver(c.num))}</span>`:''} ✕</button>`).join('')}
-      ${free>=0?`<select id="trAdd" aria-label="Add a car to the chart"><option value="">Add a car…</option>${order.filter(n=>!picks.includes(n)).map(n=>`<option value="${esc(n)}">#${esc(n)}${carDriver(n)?' '+esc(carDriver(n)):''}</option>`).join('')}</select>`:'<span class="mini">Six cars at most. Remove one to add another.</span>'}
+      ${free>=0?`<select id="trAdd" aria-label="Add a car to the chart"><option value="">Add a car…</option>${order.filter(n=>!picks.includes(n)).map(n=>`<option value="${esc(n)}">#${esc(n)}${carDriver(n)?' '+esc(carDriver(n)):''} (${ran[n]} race${ran[n]===1?'':'s'})</option>`).join('')}</select>`:'<span class="mini">Six cars at most. Remove one to add another.</span>'}
     </div>
     <div class="card tr-card" id="trBox"></div>
     <h2 class="sec rc-h">Record by track type</h2>
@@ -2631,7 +2661,7 @@ function renderDriverDetail(num){
     <h2 class="sec" style="font-size:20px;margin:30px 0 10px">${esc(activeSeasonObj().label)} Results <span class="mini" style="font-style:normal">${esc(activeSeasonObj().year)}</span></h2>
     ${statChips}
     ${results.some(x=>x.phase==='playoff')?'<p class="mini">These figures cover the regular season. The table also lists playoff races.</p>':''}
-    ${s?`<div class="flex-head" style="margin:22px 0 10px"><p class="lead" style="margin:0">${trendMetric==='rank'?'Standings position':seasonByPoints?'Total points':'Average finish'} after each regular-season race. A dot marks a race #${esc(num)} ran.</p>${trendToggle(seasonByPoints)}</div>
+    ${s?`<div class="flex-head" style="margin:22px 0 10px"><p class="lead" style="margin:0">${trendLead(seasonByPoints, true)}</p>${trendToggle(seasonByPoints)}</div>
     <div class="card tr-card" id="trBox"></div>`:''}
     <div style="margin-top:12px"></div>
     ${resultsTable}
