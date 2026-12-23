@@ -284,6 +284,41 @@
   .fp{font-family:var(--disp);font-style:italic;font-weight:700;font-size:16px;min-height:42px;border-radius:5px;cursor:pointer;
     background:var(--bg2);color:var(--muted);border:1.5px solid var(--line2)}
   .fp.on{background:var(--flag);border-color:var(--flag);color:#fff}
+
+  /* Race recaps and trends */
+  .rc-title{overflow-wrap:anywhere;font-size:30px;line-height:1.05}
+  h2.rc-h{font-size:20px;margin:28px 0 10px}
+  .rc-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  .rc-top .card + .card,.rc-share .card{margin-top:0}
+  .rc-card.win{border-left:4px solid var(--gold);background:linear-gradient(100deg,rgba(245,197,24,.13),var(--panel) 60%)}
+  .rc-k{font-family:var(--semi);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .rc-card.win .rc-k{color:var(--gold)}
+  .rc-who{display:flex;align-items:center;gap:12px;margin:8px 0 4px;min-width:0}
+  .rc-num{font-family:var(--disp);font-style:italic;font-weight:800;font-size:30px;line-height:1;color:#fff}
+  .rc-card.win .rc-num{font-size:52px}
+  .rc-notes{margin-top:12px} .rc-notes p{margin:4px 0}
+  .rc-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}
+  .rc-share{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .rc-share img{width:min(270px,100%);height:auto;aspect-ratio:4/5;background:var(--bg2);border:1px solid var(--line2);border-radius:4px}
+  .rc-share > div{flex:1 1 240px}
+  .mv{font-family:var(--semi);font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .mv.up{color:#4ee39a} .mv.down{color:#ff8a83}
+  .tr-cars{gap:8px;margin-bottom:12px}
+  .tr-chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:4px 11px;border-radius:20px;cursor:pointer;
+    background:var(--panel);border:1.5px solid var(--line2);color:var(--ink);font-family:var(--semi);font-size:14px;font-weight:600}
+  .tr-chip:hover{border-color:var(--steel)}
+  .tr-chip i,.tr-row i{width:14px;height:3px;border-radius:2px;flex:none}
+  .tr-card{position:relative;padding:14px 12px}
+  .tr-plot svg{display:block;touch-action:pan-y;outline-offset:2px}
+  .tr-plot text{font-family:var(--semi);font-size:12px;fill:#a3abba;font-variant-numeric:tabular-nums}
+  .tr-plot .tr-end{fill:var(--ink);font-weight:600;font-size:13px}
+  .tr-plot .tr-cut{stroke:var(--panel);stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+  .tr-plot svg:focus:not(:focus-visible){outline:none}
+  .tr-types td .mini{white-space:nowrap}
+  .tr-tip{position:absolute;top:20px;margin-left:12px;pointer-events:none;background:var(--bg);border:1px solid var(--line2);border-radius:5px;
+    padding:8px 11px;max-width:230px;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:5}
+  .tr-row{display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap} .tr-row span{color:var(--muted)}
+  .tr-table{margin-top:10px} .tr-table summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 0}
   button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -300,6 +335,8 @@
     input,select{font-size:16px}              /* stops iOS zooming in on focus */
     button.btn.sm{min-height:38px;min-width:40px}
     .grid-entry{grid-template-columns:1fr}
+    .rc-top{grid-template-columns:1fr 1fr} .rc-card.win{grid-column:1/3} .rc-card{padding:14px}
+    .rc-cols{grid-template-columns:minmax(0,1fr)}
     table.data{font-size:13.5px}
     table.data th{padding:8px 6px;font-size:10px;letter-spacing:.02em} table.data td{padding:9px 6px}
     table.data th.hide-sm,table.data td.hide-sm{display:none}
@@ -344,6 +381,7 @@
 <nav class="tabs" id="tabs">
   <div class="wrap tabrow">
     <button data-tab="standings" class="on">Standings</button>
+    <button data-tab="trends">Trends</button>
     <button data-tab="schedule">Schedule</button>
     <button data-tab="enter">Enter Race</button>
     <button data-tab="cars">Cars</button>
@@ -839,8 +877,10 @@ async function syncOnce(){
 }
 // Swap in a new root without disturbing whatever the user is doing.
 function adoptRoot(root){
-  if(DB_ROOT) root.activeSeason = pickActive(root.seasons);
+  const first = !DB_ROOT;
+  if(!first) root.activeSeason = pickActive(root.seasons);
   DB_ROOT = root;
+  if(first) readRoute();        // a shared link names its season, which only exists now
   requestRender();
 }
 
@@ -1172,8 +1212,9 @@ const byAvgOrder    = (x,y)=> (x.avgFinish??99)-(y.avgFinish??99) || y.wins-x.wi
 
 /* Standings for one phase, in official order.
    Playoff points start from zero plus the seeding bonus (Rule 12), and every
-   qualifier is listed even before their first playoff race. */
-function phaseStandings(phase){
+   qualifier is listed even before their first playoff race.
+   Pass a list of races to get the standings as they stood after just those. */
+function phaseStandings(phase, races){
   const s = activeSeasonObj(), playoff = phase==='playoff';
   const metric = playoff ? s.playoffMetric : s.regularMetric;
   const map = {};
@@ -1181,7 +1222,7 @@ function phaseStandings(phase){
   if(playoff && metric==='points'){
     playoffSeeds().forEach((num,i)=>{ const a=ensure(num); a.seed=i+1; a.bonus=BONUS[i+1]||0; a.pts=a.bonus; });
   }
-  (playoff ? playoffRaces() : regularRaces()).forEach(r=> (r.results||[]).forEach(res=>{
+  (races || (playoff ? playoffRaces() : regularRaces())).forEach(r=> (r.results||[]).forEach(res=>{
     const a = ensure(res.num);
     a.pts += pointsForFinish(res.finish);
     a.races += 1; a.finSum += res.finish;
@@ -1307,11 +1348,12 @@ const view = document.getElementById('view');
 let currentTab = 'standings';
 let sortState = null;         // null = the season's official order
 let driverDetailNum = null;   // when set, show the driver detail page instead of the tab
-const TABS = ['standings','schedule','enter','cars','drivers','teams','fights','rules','data'];
+const TABS = ['standings','trends','schedule','enter','cars','drivers','teams','fights','rules','data'];
 
 /* Every screen has an address (#/S2/enter/r5), so Back and refresh behave. */
 function routeHash(){
-  const part = driverDetailNum!=null ? 'driver/'+encodeURIComponent(driverDetailNum)
+  const part = recapRaceId!=null ? 'race/'+encodeURIComponent(recapRaceId)
+    : driverDetailNum!=null ? 'driver/'+encodeURIComponent(driverDetailNum)
     : currentTab==='enter' && enterTargetId ? 'enter/'+encodeURIComponent(enterTargetId) : currentTab;
   return '#/'+(DB_ROOT ? DB_ROOT.activeSeason : '')+'/'+part;
 }
@@ -1323,22 +1365,24 @@ function readRoute(){
   let val = null;
   try{ val = arg ? decodeURIComponent(arg) : null; }catch(e){}
   driverDetailNum = tab==='driver' ? val : null;
+  recapRaceId = tab==='race' ? val : null;
+  if(recapRaceId!=null) currentTab = 'schedule';
   if(TABS.includes(tab)) currentTab = tab;
   if(tab==='enter') enterTargetId = val;
 }
 window.addEventListener('popstate', ()=>{ closeFieldPicker(); readRoute(); sortState=null; render(); window.scrollTo(0,0); });
 
 function go(tab, opts={}){
-  currentTab = tab; driverDetailNum = null; sortState = null;
+  currentTab = tab; driverDetailNum = null; recapRaceId = null; sortState = null;
   if(tab==='enter') enterTargetId = opts.race || null;
   render(); pushRoute(); window.scrollTo(0,0);
 }
-function openDriver(num){ driverDetailNum = num; render(); pushRoute(); window.scrollTo(0,0); }
+function openDriver(num){ driverDetailNum = num; recapRaceId = null; render(); pushRoute(); window.scrollTo(0,0); }
 function setActiveSeason(id){
   if(!DB_ROOT.seasons.some(s=>s.id===id) || id===DB_ROOT.activeSeason) return;
   DB_ROOT.activeSeason = id;
   try{ localStorage.setItem('hwrs:active', id); }catch(e){}
-  enterTargetId = null; standingsPhase = 'regular'; sortState = null; driverDetailNum = null;
+  enterTargetId = null; standingsPhase = 'regular'; sortState = null; driverDetailNum = null; recapRaceId = null; trendPhase = 'regular';
   saveLocal(); render(); pushRoute();
 }
 
@@ -1368,6 +1412,9 @@ function carLink(num, cls='carno'){
 function bindCarLinks(){
   view.querySelectorAll('a.carlink[data-driver-link]').forEach(a=>{
     a.onclick=(e)=>{ e.preventDefault(); openDriver(a.dataset.driverLink); };
+  });
+  view.querySelectorAll('[data-race-link]').forEach(a=>{
+    a.onclick=(e)=>{ e.preventDefault(); openRace(a.dataset.raceLink); };
   });
 }
 
@@ -1423,8 +1470,10 @@ function render(){
   const reg = regularRaces();
   document.getElementById('tagline').textContent =
     `${DB.cars.filter(c=>c.active).length} cars · ${reg.filter(r=>r.results).length} of ${reg.length} races scored` + (s.regularMetric==='points' ? ' · top 16 make the playoffs' : '');
-  if(driverDetailNum!=null) renderDriverDetail(driverDetailNum);
-  else ({standings:renderStandings, schedule:renderSchedule, enter:renderEnter,
+  redrawTrend = null;
+  if(recapRaceId!=null) renderRecap();
+  else if(driverDetailNum!=null) renderDriverDetail(driverDetailNum);
+  else ({standings:renderStandings, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
     cars:renderCars, drivers:renderDrivers, teams:renderTeams, fights:renderFights, rules:renderRules, data:renderData}[currentTab])();
   bindCarLinks();
   const on = document.querySelector('#tabs button.on');
@@ -1564,11 +1613,13 @@ function renderStandings(){
     ? (seeded ? 'Points reset for the playoffs. Each total is the seeding bonus plus playoff race points. Ties broken by differential.' : 'Ranked by points. Ties broken by differential.')
     : 'Ranked by average finish (lowest wins) — this season used no points.';
 
+  const latest = raceTimeline(standingsPhase).pop();
   view.innerHTML = `
     <div class="flex-head">
       <div>
         <h2 class="sec">Standings</h2>
         <p class="lead" style="margin:0">${metricNote}${standingsPhase==='playoff'&&!byPoints?' Playoff champion = lowest average across the playoff races.':''}</p>
+        ${latest?`<p class="mini" style="margin:6px 0 0">Latest race: <a href="#" data-race-link="${esc(latest.r.id)}">${esc(raceTitle(latest.r,latest.num))} recap</a></p>`:''}
       </div>
       ${phaseToggle}
     </div>
@@ -1614,6 +1665,7 @@ function renderSchedule(){
       <td class="l"><label class="mini tap"><input type="checkbox" data-f="phase" data-id="${id}" ${r.phase==='playoff'?'checked':''}> Playoff</label></td>
       <td class="l">${scored? (winners.length?`<span class="chip">${winners.map(w=>carLink(w,'carlink')).join(', ')} won</span>`:'<span class="chip">scored</span>') : `<span class="mini">not run</span>`}</td>
       <td class="l c-act">
+        ${scored?`<button class="btn sm" data-race-link="${id}">Recap</button>`:''}
         <button class="btn ghost sm" data-goto="${id}">${scored?'Edit':'Enter'}</button>
         <button class="btn ghost sm" data-del="${id}" title="Remove race" aria-label="Remove race">✕</button>
       </td>
@@ -1688,6 +1740,443 @@ function renderSchedule(){
     PLAYOFF_TRACKS.forEach((t,i)=> DB.races.push({id:newRaceId()+i, name:`Playoff ${i+1}`, type:t, date:'', phase:'playoff', entries:field.slice(), results:null}));
     saveDB(); render(); toast('Playoff races added');
   };
+}
+
+/* ===== RACE RECAPS ===== */
+let recapRaceId = null;       // when set, show that race's recap instead of the tab
+function openRace(id){ recapRaceId = id; driverDetailNum = null; currentTab = 'schedule'; render(); pushRoute(); window.scrollTo(0,0); }
+
+const ordinal = n=> n+(n%100>10 && n%100<14 ? 'th' : ({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+const placesWord = n=> n+' place'+(n===1?'':'s');
+function niceDate(iso){
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||''); if(!m) return iso||'';
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]+' '+(+m[3])+', '+m[1];
+}
+// Scored races of one phase in the order they count: by date, undated last.
+function raceTimeline(phase){
+  return sortedRaces().filter(({r})=> r.results && (r.phase==='playoff')===(phase==='playoff'));
+}
+const metricFor = phase=> activeSeasonObj()[phase==='playoff'?'playoffMetric':'regularMetric'];
+
+// Everything a recap says, worked out from the results so it never goes stale.
+function recapData(id){
+  const hit = racesWithNumbers().find(({r})=>r.id===id);
+  if(!hit || !hit.r.results) return null;
+  const race = hit.r, phase = race.phase==='playoff' ? 'playoff' : 'regular';
+  const tl = raceTimeline(phase), idx = tl.findIndex(({r})=>r===race);
+  const before = phaseStandings(phase, tl.slice(0,idx).map(x=>x.r));
+  const after  = phaseStandings(phase, tl.slice(0,idx+1).map(x=>x.r));
+  const was = {}, now = {};
+  before.forEach((r,i)=> was[r.num]=i+1);
+  after.forEach((r,i)=> now[r.num]=i+1);
+  const results = race.results.map(x=>({num:x.num, start:x.start??null, finish:x.finish, pts:pointsForFinish(x.finish),
+      gain: x.start!=null ? x.start-x.finish : null})).sort((a,b)=> a.finish-b.finish || byCarNum(a.num,b.num));
+  const gains = results.map(x=>x.gain).filter(g=>g!=null);
+  const best = Math.max(0,...gains), worst = Math.min(0,...gains);
+  const byPoints = metricFor(phase)==='points';
+  const top = list=> list.slice(0,16).map(r=>r.num);
+  const cut = phase==='regular' && byPoints && before.length>=16;
+  return { race, num:hit.num, phase, byPoints, tl, idx, before, after, was, now, results,
+    winners: results.filter(x=>x.finish===1),
+    climbers: best>0 ? results.filter(x=>x.gain===best) : [],
+    fallers: worst<0 ? results.filter(x=>x.gain===worst) : [],
+    cutIn:  cut ? top(after).filter(n=>!top(before).includes(n)) : [],
+    cutOut: cut ? top(before).filter(n=>!top(after).includes(n)) : [] };
+}
+// Change in standings position: ▲3, ▼2, –, or "new" for a car's first race.
+function move(d, num){
+  if(!d.before.length) return {text:'', cls:''};
+  if(!d.was[num]) return {text:'new', cls:''};
+  const n = d.was[num]-d.now[num];
+  return n>0 ? {text:'▲'+n, cls:'up'} : n<0 ? {text:'▼'+(-n), cls:'down'} : {text:'–', cls:''};
+}
+const moveTag = (d,num)=>{ const m=move(d,num); return m.text ? `<span class="mv ${m.cls}">${m.text}</span>` : ''; };
+const totalOf = (d,row)=> d.byPoints ? row.pts : fmt(row.avgFinish);
+
+function renderRecap(){
+  const d = recapData(recapRaceId);
+  const back = `<button class="dd-back" id="rcBack">← Back to schedule</button>`;
+  if(!d){
+    const exists = DB.races.some(r=>r.id===recapRaceId);
+    view.innerHTML = back+`<div class="empty">${exists?'This race has no result yet, so there is nothing to recap.<br><br><button class="btn flag" id="rcEnter">Enter the result</button>':'That race isn’t in this season.'}</div>`;
+    document.getElementById('rcBack').onclick = ()=>go('schedule');
+    const b = document.getElementById('rcEnter'); if(b) b.onclick = ()=>go('enter',{race:recapRaceId});
+    return;
+  }
+  const {race} = d;
+  const who = num=> `${carLink(num)}${carDriver(num)?` <span class="driver-name">${esc(carDriver(num))}</span>`:''}`;
+  const card = (k,list,line,cls='')=> !list.length ? '' : `
+    <div class="card rc-card ${cls}"><div class="rc-k">${k}</div>
+      ${list.map(x=>`<div class="rc-who">${logoImg(x.num,cls?48:30)}<div>${carLink(x.num,'rc-num')}<div class="driver-name">${esc(carDriver(x.num)||'Unnamed driver')}</div></div></div>
+      <div class="mini">${line(x)}</div>`).join('')}</div>`;
+  const trip = x=> `${ordinal(x.start)} to ${ordinal(x.finish)}`;
+
+  const notes = [];
+  if(d.before.length && d.after.length){
+    const a=d.after[0].num, b=d.before[0].num;
+    notes.push(a!==b ? `${who(a)} takes the standings lead from ${who(b)}.` : `${who(a)} still leads the standings.`);
+  }
+  if(d.cutIn.length) notes.push(`Into the top 16: ${d.cutIn.map(n=>carLink(n)).join(', ')}. Out: ${d.cutOut.map(n=>carLink(n)).join(', ')}.`);
+
+  const unit = d.byPoints ? 'Pts' : 'Avg Fin';
+  const nav = (x,label)=> x ? `<button class="btn ghost sm" data-race-link="${esc(x.r.id)}">${label}</button>` : '';
+  view.innerHTML = `
+    ${back}
+    <div class="flex-head" style="margin-top:6px">
+      <div>
+        <h2 class="sec rc-title">${esc(raceTitle(race,d.num))}</h2>
+        <div class="row" style="gap:8px;margin-top:6px">${seasonHasTypes(activeSeasonObj())?typeChip(race.type):''}${d.phase==='playoff'?'<span class="chip playoff">Playoff</span>':''}
+          <span class="mini">${race.date?esc(niceDate(race.date))+' · ':''}${esc(activeSeasonObj().label)} · ${d.results.length} cars</span></div>
+      </div>
+      <div class="row">${nav(d.tl[d.idx-1],'← Previous race')}${nav(d.tl[d.idx+1],'Next race →')}<button class="btn ghost sm" id="rcEdit">Edit result</button></div>
+    </div>
+    <div class="rc-top">
+      ${card(d.winners.length>1?'Winners':'Winner', d.winners, x=>[x.start!=null?'Started '+ordinal(x.start):'', d.byPoints?x.pts+' points':''].filter(Boolean).join(' · '), 'win')}
+      ${card('Biggest mover', d.climbers, x=>`Up ${placesWord(x.gain)}, ${trip(x)}`)}
+      ${card('Biggest drop', d.fallers, x=>`Down ${placesWord(-x.gain)}, ${trip(x)}`)}
+    </div>
+    ${notes.length?`<div class="card rc-notes">${notes.map(n=>`<p>${n}</p>`).join('')}</div>`:''}
+    <div class="rc-cols">
+      <div>
+        <h2 class="sec rc-h">Results</h2>
+        <div class="card tight"><table class="data">
+          <thead><tr><th class="l">Fin</th><th class="l">Car</th><th>Start</th><th>+/−</th>${d.byPoints?'<th>Pts</th>':''}<th>Rank after</th></tr></thead>
+          <tbody>${d.results.map(x=>`<tr><td class="l pos">${x.finish}</td>
+            <td class="l"><span class="carno-cell">${logoImg(x.num)}<span>${carLink(x.num)}${carDriver(x.num)?`<br><span class="driver-name">${esc(carDriver(x.num))}</span>`:''}</span></span></td>
+            <td>${x.start??'—'}</td><td>${x.gain==null?'—':signed(x.gain)}</td>
+            ${d.byPoints?`<td class="pts">${x.pts}</td>`:''}
+            <td>${d.now[x.num]}${d.was[x.num]===d.now[x.num]?'':' '+moveTag(d,x.num)}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+      <div>
+        <h2 class="sec rc-h">${d.phase==='playoff'?'Playoff standings':'Standings'} after this race</h2>
+        <div class="card tight"><table class="data">
+          <thead><tr><th class="l">#</th><th class="l">Car</th><th>${unit}</th><th>Change</th></tr></thead>
+          <tbody>${d.after.slice(0,16).map((r,i)=>`<tr><td class="l pos">${i+1}</td><td class="l">${who(r.num)}</td>
+            <td class="pts">${totalOf(d,r)}</td><td>${moveTag(d,r.num)||'—'}</td></tr>`).join('')}</tbody>
+        </table></div>
+        <p class="mini">Top 16 shown. Races count in date order, so changing a date can change these positions.</p>
+      </div>
+    </div>
+    <h2 class="sec rc-h">Share this race</h2>
+    <div class="card rc-share">
+      <img id="rcImg" width="1080" height="1350" alt="Recap card for ${esc(race.name)}">
+      <div><p class="lead">A picture with the winner, biggest mover, top five and standings.</p>
+        <div class="row"><button class="btn flag" id="rcShare" disabled>Share image</button><button class="btn" id="rcSave" disabled>Save image</button></div></div>
+    </div>`;
+
+  document.getElementById('rcBack').onclick = ()=>go('schedule');
+  document.getElementById('rcEdit').onclick = ()=>go('enter',{race:race.id});
+  prepareRecapImage(d);
+}
+
+// The picture is drawn before anyone taps Share: iPhones only allow sharing
+// straight from a tap, not after waiting for something to load.
+let recapImage = null;        // {key, blob, url}
+async function prepareRecapImage(d){
+  const id = d.race.id, labels = d.results.concat(d.after.slice(0,5)).map(x=>[x.num, carDriver(x.num), carTeamLogo(x.num)]);
+  const key = JSON.stringify([DB_ROOT.activeSeason, d.num, d.race.name, d.race.date, d.race.type, d.phase, d.results, d.after.slice(0,5), d.was, labels]);
+  if(!recapImage || recapImage.key!==key){
+    let blob = null;
+    try{
+      const canvas = await drawRecap(d);
+      blob = await new Promise(res=> canvas.toBlob(res,'image/png'));
+    }catch(e){ console.error(e); }
+    if(recapRaceId!==id) return;            // moved to another page meanwhile
+    if(!blob){ toast('Could not draw the recap image'); return; }
+    if(recapImage) URL.revokeObjectURL(recapImage.url);
+    recapImage = {key, blob, url:URL.createObjectURL(blob)};
+  }
+  const img = document.getElementById('rcImg'), share = document.getElementById('rcShare'), save = document.getElementById('rcSave');
+  if(!img) return;
+  img.src = recapImage.url;
+  const name = `HWRS_${d.race.name.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'race'}.png`;
+  const file = new File([recapImage.blob], name, {type:'image/png'});
+  save.disabled = false;
+  save.onclick = ()=> download(name, file, 'image/png');
+  // Browsers that can't share files get Save only.
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    share.disabled = false;
+    share.onclick = ()=> navigator.share({files:[file]}).catch(e=>{ if(e.name!=='AbortError') toast('Sharing failed. Use Save image instead'); });
+  }else share.hidden = true;
+}
+
+async function drawRecap(d){
+  const W=1080, H=1350, M=64;
+  const DISP='"Saira Condensed","Barlow Semi Condensed",sans-serif', SEMI='"Barlow Semi Condensed",sans-serif';
+  // Offline or slow fonts must not block the picture; the fallbacks still read fine.
+  await Promise.race([
+    Promise.all([`800 40px ${DISP}`,`700 40px ${DISP}`,`500 40px ${SEMI}`,`600 40px ${SEMI}`].map(f=>document.fonts.load(f))).catch(()=>{}),
+    new Promise(r=>setTimeout(r,2500))
+  ]);
+  const cv = document.createElement('canvas'); cv.width=W; cv.height=H;
+  const c = cv.getContext('2d');
+  const disp = (px,w=800)=>`italic ${w} ${px}px ${DISP}`, semi = (px,w=500)=>`${w} ${px}px ${SEMI}`;
+  const INK='#eef1f6', MUTED='#a3abba', GOLD='#f5c518', RED='#e2231a';
+  // Draw text no wider than max: shrink it a little, then cut it short.
+  function text(s, x, y, font, color, max=1e4, align='left', minScale=.6){
+    c.fillStyle=color; c.textAlign=align;
+    const px = +/(\d+)px/.exec(font)[1]; let size=px; c.font=font;
+    while(c.measureText(s).width>max && size>px*minScale) c.font = font.replace(px+'px', (--size)+'px');
+    if(c.measureText(s).width>max){ while(s && c.measureText(s+'…').width>max) s=s.slice(0,-1); s=s.trimEnd()+'…'; }
+    c.fillText(s,x,y);
+    return c.measureText(s).width;
+  }
+  const panel = (x,y,w,h,bar)=>{ c.fillStyle='#171b24'; c.fillRect(x,y,w,h); if(bar){ c.fillStyle=bar; c.fillRect(x,y,8,h); } };
+  const names = list=> list.map(x=>'#'+x.num).join(' & ');
+
+  c.fillStyle='#0d0f14'; c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(238,241,246,.07)';
+  for(let i=0;i<8;i++) for(let j=0;j<8;j++) if((i+j)%2) c.fillRect(W-8*32+i*32, 18+j*32, 32, 32);
+  [[RED,.25],[GOLD,.25],['#c7ced9',.5]].reduce((x,[col,f])=>{ c.fillStyle=col; c.fillRect(x,0,W*f,18); return x+W*f; },0);
+
+  const s = activeSeasonObj();
+  text(`HOT WHEELS RACING SERIES  ·  ${s.label.toUpperCase()}`, M, 92, semi(30,600), RED, W-2*M);
+  // Race name on one line if it fits at a good size, otherwise two.
+  const name = d.race.name.toUpperCase(); let lines=[name];
+  c.font = disp(92);
+  if(c.measureText(name).width>W-2*M){
+    const words=name.split(' '); let bestSplit=null;
+    for(let i=1;i<words.length;i++){
+      const pair=[words.slice(0,i).join(' '),words.slice(i).join(' ')], w=Math.max(...pair.map(t=>c.measureText(t).width));
+      if(!bestSplit || w<bestSplit.w) bestSplit={pair,w};
+    }
+    if(bestSplit) lines=bestSplit.pair;
+  }
+  if(lines.length===1) text(name, M, 214, disp(112), INK, W-2*M);
+  else lines.forEach((t,i)=> text(t, M, 176+i*82, disp(88), INK, W-2*M));
+  const sub = [d.phase==='playoff'?'Playoff race':'', seasonHasTypes(s) ? d.race.type[0].toUpperCase()+d.race.type.slice(1)+(d.race.type==='road'?' course':' track') : '', niceDate(d.race.date)].filter(Boolean).join('  ·  ');
+  text(sub, M, 312, semi(34), MUTED, W-2*M);
+
+  // Winner
+  const win = d.winners, one = win.length===1 ? win[0] : null;
+  panel(M,350,W-2*M,300,GOLD);
+  text(win.length>1?'WINNERS':'WINNER', M+40, 404, semi(30,600), GOLD);
+  const logo = one && carTeamLogo(one.num);
+  let room = W-2*M-80;
+  if(logo){
+    const im = new Image(); im.src = logo;
+    try{ await im.decode(); const k=Math.min(190/im.width,190/im.height), w=im.width*k, h=im.height*k;
+      c.fillStyle='#fff'; c.fillRect(W-M-240,405,190,190); c.drawImage(im, W-M-240+(190-w)/2, 405+(190-h)/2, w, h); room -= 230;
+    }catch(e){}
+  }
+  text(win.length?names(win):'—', M+40, 548, disp(170), '#fff', room);
+  if(one) text([carDriver(one.num), one.start!=null?'started '+ordinal(one.start):'', d.byPoints?one.pts+' points':''].filter(Boolean).join('  ·  '), M+40, 612, semi(36,600), INK, room);
+
+  // Biggest mover (skipped when nobody has a recorded start or nobody gained)
+  let y = 674;
+  if(d.climbers.length){
+    const m=d.climbers, solo=m.length===1?m[0]:null;
+    panel(M,y,W-2*M,126,'#25c274');
+    text('BIGGEST MOVER', M+40, y+44, semi(26,600), '#4ee39a');
+    const up = text(`▲ ${placesWord(m[0].gain)}`, W-M-36, y+80, disp(52), INK, 340, 'right');
+    text(names(m)+(solo&&carDriver(solo.num)?'  '+carDriver(solo.num):''), M+40, y+100, disp(52,700), INK, W-2*M-110-up);
+    y += 150;
+  }
+
+  // Top five and standings
+  const gap=24, cw=(W-2*M-gap)/2, ph=H-M-y, rowH=Math.min(100,(ph-84)/5);
+  const col = (x,title,list)=>{
+    panel(x,y,cw,ph);
+    text(title, x+28, y+52, semi(28,600), MUTED, cw-56);
+    list.forEach((r,i)=>{
+      const by = y+76+rowH*i+rowH*.62;
+      text(r.pos, x+28, by, semi(32), MUTED);
+      const right = text(r.val, x+cw-28-(r.mv!=null?62:0), by, disp(40,700), INK, 150, 'right');
+      if(r.mv) text(r.mv.text, x+cw-24, by-2, semi(26,600), r.mv.cls==='up'?'#4ee39a':r.mv.cls==='down'?'#ff8a83':MUTED, 70, 'right');
+      const nw = text('#'+r.num, x+76, by, disp(42), '#fff', 130);
+      const left = cw-76-nw-14-28-(r.mv!=null?62:0)-right-14;
+      if(carDriver(r.num) && left>50) text(carDriver(r.num), x+76+nw+14, by-1, semi(26), MUTED, left, 'left', .7);
+    });
+  };
+  col(M, 'TOP FIVE', d.results.slice(0,5).map(x=>({pos:x.finish, num:x.num, val:d.byPoints?x.pts+' pts':x.start!=null?signed(x.gain):''})));
+  const moved = d.before.length>0;
+  col(M+cw+gap, d.phase==='playoff'?'PLAYOFF STANDINGS':d.byPoints?'STANDINGS':'AVERAGE FINISH', d.after.slice(0,5).map((r,i)=>({pos:i+1, num:r.num, val:String(totalOf(d,r)), mv:moved?move(d,r.num):null})));
+  return cv;
+}
+
+/* ===== TRENDS ===== */
+// Six lines at most, in colours checked for colour-blind readers against the panel.
+// A car keeps its colour until it is taken off the chart.
+const TREND_COLORS = ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23'];
+const trendPicks = {};        // season id -> six slots, each a car number or null
+let trendMetric = 'total', trendPhase = 'regular', trackSort = null;
+const TRACK_TYPES = ['long','intermediate','short','road'];
+
+// Standings after every race of a phase. Playoffs on points also get the seeding as a starting point.
+function trendSteps(phase){
+  const tl = raceTimeline(phase), races = tl.map(x=>x.r);
+  const at = n=>{ const m={}; phaseStandings(phase, races.slice(0,n)).forEach((r,i)=> m[r.num]={pos:i+1, pts:r.pts, avg:r.avgFinish}); return m; };
+  const steps = tl.map(({r,num},i)=>({label:String(i+1), name:raceTitle(r,num), race:r, at:at(i+1)}));
+  if(phase==='playoff' && metricFor(phase)==='points' && steps.length) steps.unshift({label:'Seed', name:'Seeding bonus', race:null, at:at(0)});
+  return steps;
+}
+function trendToggle(byPoints){
+  return `<div class="pill-toggle" role="group" aria-label="Chart shows">
+    <button class="${trendMetric==='total'?'on':''}" data-metric="total">${byPoints?'Points':'Avg finish'}</button>
+    <button class="${trendMetric==='rank'?'on':''}" data-metric="rank">Rank</button></div>`;
+}
+
+let redrawTrend = null;       // redraws the chart on screen when its width changes
+window.addEventListener('resize', ()=>{ if(redrawTrend) redrawTrend(); });
+
+/* Line chart of cars = [{num,color}] over the steps of a phase, with a table twin. */
+function mountTrend(box, phase, cars){
+  const steps = trendSteps(phase), byPoints = metricFor(phase)==='points';
+  const rank = trendMetric==='rank', lowGood = rank || !byPoints;
+  const value = (st,num)=>{ const r=st.at[num]; return rank ? (r?r.pos:null) : byPoints ? (r?r.pts:0) : (r?r.avg:null); };
+  const show = v=> v==null ? '—' : rank ? ordinal(v) : byPoints ? String(v) : fmt(v);
+  const finishIn = (st,num)=>{ const x = st.race && st.race.results.find(q=>q.num===num); return x ? x.finish : null; };
+  const lines = cars.map(c=>({...c, vals:steps.map(st=>value(st,c.num))}));
+  const all = lines.flatMap(l=>l.vals).filter(v=>v!=null);
+  if(!all.length){ box.innerHTML = '<p class="mini">These cars have no scored races here yet.</p>'; redrawTrend=null; return; }
+  const cut = rank && byPoints && phase==='regular' && Math.max(...all)>=12 ? 16 : null;
+
+  const lo = rank ? 1 : byPoints ? 0 : Math.floor(Math.min(...all));
+  const hi = Math.max(lo+(rank?4:1), Math.ceil(Math.max(...all)), cut||0);
+  const step = [1,2,5,10,20,25,50,100,200,500].find(s=>(hi-lo)/s<=6) || 1000;
+  const top = rank ? hi : lo + Math.ceil((hi-lo)/step)*step;
+  const ticks = rank ? [1] : [];
+  for(let t=rank?step:lo; t<=top; t+=step) if(!ticks.includes(t) && !(rank && step>1 && t===2)) ticks.push(t);
+
+  box.innerHTML = `<div class="tr-plot"></div><div class="tr-tip" hidden></div>
+    <details class="tr-table"><summary>Show as a table</summary><div style="overflow-x:auto"><table class="data">
+      <thead><tr><th class="l">Race</th>${cars.map(c=>`<th>#${esc(c.num)}</th>`).join('')}</tr></thead>
+      <tbody>${steps.map((st,i)=>`<tr><td class="l">${st.race?`<a href="#" class="carlink" data-race-link="${esc(st.race.id)}">${esc(st.name)}</a>`:esc(st.name)}</td>${lines.map(l=>`<td>${show(l.vals[i])}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div></details>`;
+  const plot = box.querySelector('.tr-plot'), tip = box.querySelector('.tr-tip');
+
+  redrawTrend = ()=>{
+    if(!plot.isConnected){ redrawTrend=null; return; }
+    tip.hidden = true;
+    const W = Math.max(260, plot.clientWidth), H = W<520?270:330;
+    const L = 34, R = 18+Math.max(...cars.map(c=>c.num.length+1))*8, T = 14, B = 40;
+    const x = i=> steps.length===1 ? (L+W-R)/2 : L+10+i*(W-L-R-20)/(steps.length-1);
+    const y = v=>{ const f=(v-lo)/(top-lo); return T+(lowGood?f:1-f)*(H-T-B); };
+    const every = Math.ceil(steps.length/((W-L-R)/30));
+    let g = ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#2b323f"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join('');
+    g += steps.map((st,i)=> i%every ? '' : `<text x="${x(i)}" y="${H-B+18}" text-anchor="middle">${st.label}</text>`).join('');
+    g += `<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">${phase==='playoff'?'Playoff races':'Races'} run, in date order</text>`;
+    if(cut) g += `<line x1="${L}" x2="${W-R}" y1="${y(16)}" y2="${y(16)}" stroke="#8b93a3" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    g += `<line class="tr-x" y1="${T}" y2="${H-B}" stroke="#8b93a3" visibility="hidden"/>`;
+    const ends = [];
+    lines.forEach(l=>{
+      const pts = l.vals.map((v,i)=> v==null ? null : [x(i),y(v),i]).filter(Boolean);
+      if(!pts.length) return;
+      g += `<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${l.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      pts.forEach(p=>{ if(finishIn(steps[p[2]],l.num)!=null) g += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${l.color}" stroke="#171b24" stroke-width="2" paint-order="stroke"/>`; });
+      const e = pts[pts.length-1]; ends.push({num:l.num, x:e[0], y:e[1], ly:e[1]});
+    });
+    // Keep the end labels apart; a thin line ties a moved label to its own end.
+    ends.sort((a,b)=>a.y-b.y);
+    ends.forEach((e,i)=>{ if(i) e.ly = Math.max(e.ly, ends[i-1].ly+15); });
+    for(let i=ends.length-1, max=H-B+4; i>=0; i--, max-=15) ends[i].ly = Math.min(ends[i].ly, max);
+    ends.forEach(e=>{ g += (Math.abs(e.ly-e.y)>2?`<line x1="${e.x+6}" y1="${e.y}" x2="${W-R+4}" y2="${e.ly}" stroke="#8b93a3"/>`:'')+`<text class="tr-end" x="${W-R+7}" y="${e.ly+4}">#${esc(e.num)}</text>`; });
+    // Drawn last, with a halo, so lines passing behind it don't cross the words.
+    if(cut) g += `<text class="tr-cut" x="${L+4}" y="${y(16)-6}">Top 16 cutoff</text>`;
+    plot.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${rank?'Rank':byPoints?'Points':'Average finish'} after each race for ${cars.map(c=>'car '+esc(c.num)).join(', ')}. Arrow keys step through races; the table below has every value.">${g}</svg>`;
+
+    const svg = plot.firstChild, hair = svg.querySelector('.tr-x');
+    let cur = null;
+    const point = i=>{
+      cur = i; const st = steps[i];
+      hair.setAttribute('x1',x(i)); hair.setAttribute('x2',x(i)); hair.setAttribute('visibility','visible');
+      const rows = lines.map(l=>({...l, v:l.vals[i], f:finishIn(st,l.num)})).sort((a,b)=> a.v==null ? 1 : b.v==null ? -1 : (a.v-b.v)*(lowGood?1:-1));
+      tip.innerHTML = `<div class="mini">${esc(st.name)}</div>`+rows.map(r=>`<div class="tr-row"><i style="background:${r.color}"></i><b>${show(r.v)}</b><span>#${esc(r.num)}${r.f!=null?', finished '+ordinal(r.f):''}</span></div>`).join('');
+      tip.hidden = false;
+      const w = tip.offsetWidth, left = x(i)+14+w<=W ? x(i)+14 : x(i)-14-w;
+      tip.style.left = Math.max(0, Math.min(left, W-w))+'px';
+    };
+    const leave = ()=>{ cur=null; tip.hidden=true; hair.setAttribute('visibility','hidden'); };
+    const near = e=>{ const px=e.clientX-svg.getBoundingClientRect().left; let b=0; steps.forEach((_,i)=>{ if(Math.abs(x(i)-px)<Math.abs(x(b)-px)) b=i; }); if(b!==cur) point(b); };
+    svg.onpointermove = svg.onpointerdown = near;
+    svg.onpointerleave = e=>{ if(e.pointerType==='mouse') leave(); };   // a tapped reading stays up
+    svg.onfocus = ()=>{ if(cur==null) point(steps.length-1); };
+    svg.onblur = leave;
+    svg.onkeydown = e=>{
+      const k = {ArrowLeft:-1,ArrowRight:1}[e.key]; if(!k) return;
+      e.preventDefault(); point(Math.max(0, Math.min(steps.length-1, (cur??steps.length-1)+k)));
+    };
+  };
+  redrawTrend();
+}
+
+// A season whose races all carry the same type never had its types filled in
+// (Season 1 is all "short"), so it can't say anything about track types.
+const seasonHasTypes = s=> new Set(s.races.map(r=>r.type)).size>1;
+function trackRecords(num, seasons){
+  const out = {};
+  seasons.filter(seasonHasTypes).forEach(s=> s.races.forEach(r=>{
+    const x = (r.results||[]).find(q=>q.num===num); if(!x) return;
+    const t = out[r.type] = out[r.type] || {races:0, wins:0, top5:0, finSum:0, best:99};
+    t.races++; t.finSum+=x.finish; t.best=Math.min(t.best,x.finish);
+    if(x.finish===1) t.wins++;
+    if(x.finish<=5) t.top5++;
+  }));
+  Object.values(out).forEach(t=> t.avg=t.finSum/t.races);
+  return out;
+}
+
+function renderTrends(){
+  const s = activeSeasonObj();
+  const poOpen = raceTimeline('playoff').length>0;
+  if(!poOpen) trendPhase = 'regular';
+  const phase = trendPhase, byPoints = metricFor(phase)==='points';
+  const order = phaseStandings(phase).map(r=>r.num);
+  if(!raceTimeline(phase).length){ view.innerHTML = `<h2 class="sec">Trends</h2><div class="empty"><i>🏁</i>Trends start once the first race is scored.</div>`; return; }
+  const picks = trendPicks[s.id] = trendPicks[s.id] || TREND_COLORS.map((_,i)=> i<5 && order[i] || null);
+  const cars = picks.map((num,i)=> num && {num, color:TREND_COLORS[i]}).filter(Boolean);
+  const free = picks.indexOf(null);
+
+  const typed = seasonHasTypes(s);
+  const everyone = [...new Set([...phaseStandings('regular').map(r=>r.num), ...order])];
+  const recs = everyone.map(num=>({num, t:trackRecords(num,[s])}));
+  if(typed && trackSort) recs.sort((a,b)=>{ const p=a.t[trackSort], q=b.t[trackSort]; return !p||!q ? (p?-1:q?1:0) : p.avg-q.avg || q.races-p.races; });
+
+  view.innerHTML = `
+    <div class="flex-head">
+      <div><h2 class="sec">Trends</h2>
+        <p class="lead" style="margin:0">${trendMetric==='rank'?'Standings position':byPoints?'Total points':'Average finish'} after each race. A dot marks a race the car ran.</p></div>
+      <div class="row">
+        ${poOpen?`<div class="pill-toggle" role="group" aria-label="Season phase"><button class="${phase==='regular'?'on':''}" data-tphase="regular">Regular season</button><button class="${phase==='playoff'?'on':''}" data-tphase="playoff">Playoffs</button></div>`:''}
+        ${trendToggle(byPoints)}
+      </div>
+    </div>
+    <div class="row tr-cars">
+      ${cars.map(c=>`<button class="tr-chip" data-drop="${esc(c.num)}" aria-label="Remove car ${esc(c.num)} from the chart"><i style="background:${c.color}"></i>#${esc(c.num)}${carDriver(c.num)?` <span class="driver-name">${esc(carDriver(c.num))}</span>`:''} ✕</button>`).join('')}
+      ${free>=0?`<select id="trAdd" aria-label="Add a car to the chart"><option value="">Add a car…</option>${order.filter(n=>!picks.includes(n)).map(n=>`<option value="${esc(n)}">#${esc(n)}${carDriver(n)?' '+esc(carDriver(n)):''}</option>`).join('')}</select>`:'<span class="mini">Six cars at most. Remove one to add another.</span>'}
+    </div>
+    <div class="card tr-card" id="trBox"></div>
+    <h2 class="sec rc-h">Record by track type</h2>
+    ${typed?`<p class="lead">Average finish on each type, with races run below. Tap a type to sort by it. Most cars have only a race or two on each, so this is history more than form.</p>
+    <div class="card tight"><table class="data tr-types">
+      <thead><tr><th class="l">Car</th>${TRACK_TYPES.map(t=>`<th class="sortable" data-ttype="${t}">${t}${trackSort===t?' <span class="ar">▲</span>':''}</th>`).join('')}</tr></thead>
+      <tbody>${recs.map(({num,t})=>`<tr><td class="l">${carLink(num)}${carDriver(num)?`<br><span class="driver-name">${esc(carDriver(num))}</span>`:''}</td>
+        ${TRACK_TYPES.map(k=>t[k]?`<td>${fmt(t[k].avg,1).replace(/\.0$/,'')}${t[k].wins?` <span class="win-badge">${t[k].wins}W</span>`:''}<br><span class="mini">${t[k].races} race${t[k].races===1?'':'s'}</span></td>`:'<td class="mini">—</td>').join('')}</tr>`).join('')}</tbody>
+    </table></div>`:`<p class="lead">Every ${esc(s.label)} race is marked “${esc((s.races[0]||{}).type||'')}”, so there is nothing to compare. Set the real types on the Schedule tab and the records appear here.</p>`}`;
+
+  mountTrend(document.getElementById('trBox'), phase, cars);
+  bindMetric(renderTrends);
+  view.querySelectorAll('[data-tphase]').forEach(b=> b.onclick=()=>{ trendPhase=b.dataset.tphase; renderTrends(); });
+  view.querySelectorAll('[data-drop]').forEach(b=> b.onclick=()=>{ picks[picks.indexOf(b.dataset.drop)]=null; renderTrends(); });
+  view.querySelectorAll('[data-ttype]').forEach(h=> h.onclick=()=>{ trackSort = trackSort===h.dataset.ttype ? null : h.dataset.ttype; renderTrends(); });
+  const add = document.getElementById('trAdd'); if(add) add.onchange = ()=>{ if(add.value){ picks[free]=add.value; renderTrends(); } };
+  bindCarLinks();
+}
+function bindMetric(redraw){
+  view.querySelectorAll('[data-metric]').forEach(b=> b.onclick=()=>{ trendMetric=b.dataset.metric; redraw(); });
+}
+// Track-type table for one car's page, across every season that recorded types.
+function trackRecordCard(num){
+  const seasons = DB_ROOT.seasons.filter(seasonHasTypes), t = trackRecords(num, seasons);
+  if(!Object.keys(t).length) return '';
+  return `
+    <h2 class="sec rc-h">Record by track type</h2>
+    <div class="card tight"><table class="data">
+      <thead><tr><th class="l">Type</th><th>Races</th><th>Wins</th><th>Top 5</th><th>Avg Fin</th><th>Best</th></tr></thead>
+      <tbody>${TRACK_TYPES.filter(k=>t[k]).map(k=>`<tr><td class="l">${typeChip(k)}</td><td>${t[k].races}</td><td>${t[k].wins}</td><td>${t[k].top5}</td><td>${fmt(t[k].avg)}</td><td>${t[k].best}</td></tr>`).join('')}</tbody>
+    </table></div>
+    ${seasons.length<DB_ROOT.seasons.length?`<p class="mini">Covers ${seasons.map(s=>esc(s.label)).join(', ')}. Track types weren’t filled in for ${DB_ROOT.seasons.filter(s=>!seasons.includes(s)).map(s=>esc(s.label)).join(', ')}.</p>`:''}`;
 }
 
 /* ===== ENTER RACE ===== */
@@ -1858,7 +2347,7 @@ function renderEnter(){
     dropDraft(raceId); saveDB();
     toast(`${race.name} saved`);
     standingsPhase = race.phase==='playoff' ? 'playoff' : 'regular';
-    go('standings');
+    openRace(raceId);
   };
   const cb=document.getElementById('clearBtn');
   if(cb) cb.onclick=()=>{
@@ -2042,7 +2531,7 @@ function renderDriverDetail(num){
   ordered.forEach(({r,num:rn})=>{
     if(r.results){
       const res = r.results.find(x=>x.num===num);
-      if(res) results.push({phase:r.phase, raceNum:rn, name:r.name, type:r.type, date:r.date, start:res.start, lap1:res.lap1, lap2:res.lap2, finish:res.finish, pts:pointsForFinish(res.finish)});
+      if(res) results.push({id:r.id, phase:r.phase, raceNum:rn, name:r.name, type:r.type, date:r.date, start:res.start, lap1:res.lap1, lap2:res.lap2, finish:res.finish, pts:pointsForFinish(res.finish)});
     } else if(r.entries && r.entries.includes(num)){
       upcoming.push({raceNum:rn, name:r.name, type:r.type, date:r.date});
     }
@@ -2068,7 +2557,7 @@ function renderDriverDetail(num){
         <thead><tr><th class="l">Rd</th><th class="l">Race</th><th class="l hide-sm">Type</th><th>Start</th>${hasLaps?'<th>Lap 1</th><th>Lap 2</th>':''}<th>Finish</th>${seasonByPoints?'<th>Pts</th>':''}</tr></thead>
         <tbody>${results.map(x=>`<tr>
           <td class="l pos">${x.raceNum}</td>
-          <td class="l">${esc(x.name)}${x.phase==='playoff'?' <span class="chip playoff">Playoff</span>':''}${x.date?`<br><span class="mini">${esc(x.date)}</span>`:''}</td>
+          <td class="l"><a href="#" class="carlink" data-race-link="${esc(x.id)}">${esc(x.name)}</a>${x.phase==='playoff'?' <span class="chip playoff">Playoff</span>':''}${x.date?`<br><span class="mini">${esc(x.date)}</span>`:''}</td>
           <td class="l hide-sm">${typeChip(x.type)}</td>
           <td>${x.start??'—'}</td>
           ${hasLaps?`<td>${x.lap1??'—'}</td><td>${x.lap2??'—'}</td>`:''}
@@ -2138,9 +2627,12 @@ function renderDriverDetail(num){
       </div>
     </div>
     ${careerSection}
+    ${trackRecordCard(num)}
     <h2 class="sec" style="font-size:20px;margin:30px 0 10px">${esc(activeSeasonObj().label)} Results <span class="mini" style="font-style:normal">${esc(activeSeasonObj().year)}</span></h2>
     ${statChips}
     ${results.some(x=>x.phase==='playoff')?'<p class="mini">These figures cover the regular season. The table also lists playoff races.</p>':''}
+    ${s?`<div class="flex-head" style="margin:22px 0 10px"><p class="lead" style="margin:0">${trendMetric==='rank'?'Standings position':seasonByPoints?'Total points':'Average finish'} after each regular-season race. A dot marks a race #${esc(num)} ran.</p>${trendToggle(seasonByPoints)}</div>
+    <div class="card tr-card" id="trBox"></div>`:''}
     <div style="margin-top:12px"></div>
     ${resultsTable}
     ${activeSeasonObj().races.some(r=>!r.results && r.entries && r.entries.includes(num)) ? `
@@ -2151,6 +2643,11 @@ function renderDriverDetail(num){
   document.getElementById('ddBack').onclick=()=>{
     go('drivers');
   };
+  if(s){
+    mountTrend(document.getElementById('trBox'), 'regular', [{num, color:TREND_COLORS[0]}]);
+    bindMetric(()=>{ const y=window.scrollY; renderDriverDetail(num); window.scrollTo(0,y); });
+  }
+  bindCarLinks();
 }
 
 /* ===== TEAMS ===== */
