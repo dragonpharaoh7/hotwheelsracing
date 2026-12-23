@@ -296,13 +296,13 @@
   .rc-who{display:flex;align-items:center;gap:12px;margin:8px 0 4px;min-width:0}
   .rc-num{font-family:var(--disp);font-style:italic;font-weight:800;font-size:30px;line-height:1;color:#fff}
   .rc-card.win .rc-num{font-size:52px}
-  .rc-notes{margin-top:12px} .rc-notes p{margin:4px 0}
-  .rc-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}
+  .rc-story{font-size:16px;margin:18px 0;max-width:72ch}
+  .rc-full{margin-top:14px}
   .rc-share{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
   .rc-share img{width:min(270px,100%);height:auto;aspect-ratio:4/5;background:var(--bg2);border:1px solid var(--line2);border-radius:4px}
   .rc-share > div{flex:1 1 240px}
-  .mv{font-family:var(--semi);font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
-  .mv.up{color:#4ee39a} .mv.down{color:#ff8a83}
+  table.data td.mv{color:var(--muted);white-space:nowrap}
+  .mv b{color:var(--ink);font-weight:600} .mv b.up{color:#4ee39a} .mv b.down{color:#ff8a83}
   .tr-cars{gap:8px;margin-bottom:12px}
   .tr-chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:4px 11px;border-radius:20px;cursor:pointer;
     background:var(--panel);border:1.5px solid var(--line2);color:var(--ink);font-family:var(--semi);font-size:14px;font-weight:600}
@@ -336,7 +336,6 @@
     button.btn.sm{min-height:38px;min-width:40px}
     .grid-entry{grid-template-columns:1fr}
     .rc-top{grid-template-columns:1fr 1fr} .rc-card.win{grid-column:1/3} .rc-card{padding:14px}
-    .rc-cols{grid-template-columns:minmax(0,1fr)}
     table.data{font-size:13.5px}
     table.data th{padding:8px 6px;font-size:10px;letter-spacing:.02em} table.data td{padding:9px 6px}
     table.data th.hide-sm,table.data td.hide-sm{display:none}
@@ -1777,23 +1776,19 @@ function recapData(id){
   const top = list=> list.slice(0,16).map(r=>r.num);
   const cut = phase==='regular' && byPoints && before.length>=16;
   return { race, num:hit.num, phase, byPoints, tl, idx, before, after, was, now, results,
-    ran: new Set(results.map(x=>x.num)),
     winners: results.filter(x=>x.finish===1),
     climbers: best>0 ? results.filter(x=>x.gain===best) : [],
     fallers: worst<0 ? results.filter(x=>x.gain===worst) : [],
     cutIn:  cut ? top(after).filter(n=>!top(before).includes(n)) : [],
     cutOut: cut ? top(before).filter(n=>!top(after).includes(n)) : [] };
 }
-// Change in standings position: ▲3, ▼2, –, or "new" for a car's first race.
-function move(d, num){
-  if(!d.before.length) return {text:'', cls:''};
-  if(!d.was[num]) return {text:'new', cls:''};
-  const n = d.was[num]-d.now[num];
-  // Not every car runs every race: one that sat out only moved because others did.
-  if(n && !d.ran.has(num)) return {text:(n>0?'▲'+n:'▼'+(-n)), cls:''};
-  return n>0 ? {text:'▲'+n, cls:'up'} : n<0 ? {text:'▼'+(-n), cls:'down'} : {text:'–', cls:''};
+// How a car's race moved it in the standings: 42nd → 11th. A recap only shows this for
+// cars that ran; the rest of the roster shifts around them and that isn't news.
+function standingMove(d, num){
+  const was = d.was[num], now = d.now[num];
+  return {from: was && was!==now ? ordinal(was) : '', to: ordinal(now), cls: !was || was===now ? '' : now<was ? 'up' : 'down'};
 }
-const moveTag = (d,num)=>{ const m=move(d,num); return m.text ? `<span class="mv ${m.cls}">${m.text}</span>` : ''; };
+const listNames = (list,f)=> list.length<2 ? list.map(f).join('') : list.slice(0,-1).map(f).join(', ')+' and '+f(list[list.length-1]);
 const totalOf = (d,row)=> d.byPoints ? row.pts : fmt(row.avgFinish);
 
 function renderRecap(){
@@ -1814,12 +1809,12 @@ function renderRecap(){
       <div class="mini">${line(x)}</div>`).join('')}</div>`;
   const trip = x=> `${ordinal(x.start)} to ${ordinal(x.finish)}`;
 
-  const notes = [];
-  if(d.before.length && d.after.length){
-    const a=d.after[0].num, b=d.before[0].num;
-    notes.push(a!==b ? `${who(a)} takes the standings lead from ${who(b)}.` : `${who(a)} still leads the standings.`);
-  }
-  if(d.cutIn.length) notes.push(`Into the top 16: ${d.cutIn.map(n=>carLink(n)).join(', ')}. Out: ${d.cutOut.map(n=>carLink(n)+(d.ran.has(n)?'':' (sat out)')).join(', ')}.`);
+  // One or two sentences on what the race did to the season.
+  const lead = d.after[0], prev = d.before[0], notes = [];
+  if(d.cutIn.length) notes.push(`${listNames(d.cutIn,n=>carLink(n))} move${d.cutIn.length===1?'s':''} into the top 16, bumping ${listNames(d.cutOut,n=>carLink(n))}.`);
+  const total = d.byPoints ? `with ${lead.pts} points` : `with an average finish of ${fmt(lead.avgFinish)}`;
+  notes.push(prev && prev.num!==lead.num ? `${who(lead.num)} takes the ${d.phase==='playoff'?'playoff':'standings'} lead from ${who(prev.num)}, ${total}.`
+    : `${who(lead.num)} ${prev?'still leads':'leads'} the ${d.phase==='playoff'?'playoffs':'standings'} ${total}.`);
 
   const unit = d.byPoints ? 'Pts' : 'Avg Fin';
   const nav = (x,label)=> x ? `<button class="btn ghost sm" data-race-link="${esc(x.r.id)}">${label}</button>` : '';
@@ -1838,33 +1833,24 @@ function renderRecap(){
       ${card('Biggest mover', d.climbers, x=>`Up ${placesWord(x.gain)}, ${trip(x)}`)}
       ${card('Biggest drop', d.fallers, x=>`Down ${placesWord(-x.gain)}, ${trip(x)}`)}
     </div>
-    ${notes.length?`<div class="card rc-notes">${notes.map(n=>`<p>${n}</p>`).join('')}</div>`:''}
-    <div class="rc-cols">
-      <div>
-        <h2 class="sec rc-h">Results</h2>
-        <div class="card tight"><table class="data">
-          <thead><tr><th class="l">Fin</th><th class="l">Car</th><th>Start</th><th>+/−</th>${d.byPoints?'<th>Pts</th>':''}<th>Rank after</th></tr></thead>
-          <tbody>${d.results.map(x=>`<tr><td class="l pos">${x.finish}</td>
-            <td class="l"><span class="carno-cell">${logoImg(x.num)}<span>${carLink(x.num)}${carDriver(x.num)?`<br><span class="driver-name">${esc(carDriver(x.num))}</span>`:''}</span></span></td>
-            <td>${x.start??'—'}</td><td>${x.gain==null?'—':signed(x.gain)}</td>
-            ${d.byPoints?`<td class="pts">${x.pts}</td>`:''}
-            <td>${d.now[x.num]}${d.was[x.num]===d.now[x.num]?'':' '+moveTag(d,x.num)}</td></tr>`).join('')}</tbody>
-        </table></div>
-      </div>
-      <div>
-        <h2 class="sec rc-h">${d.phase==='playoff'?'Playoff standings':'Standings'} after this race</h2>
-        <div class="card tight"><table class="data">
-          <thead><tr><th class="l">#</th><th class="l">Car</th><th>Races</th><th>${unit}</th><th>Change</th></tr></thead>
-          <tbody>${d.after.slice(0,16).map((r,i)=>`<tr><td class="l pos">${i+1}</td><td class="l">${who(r.num)}</td>
-            <td>${r.races}</td><td class="pts">${totalOf(d,r)}</td><td>${d.ran.has(r.num)?moveTag(d,r.num)||'—':`<span class="mv">sat out${d.was[r.num]!==d.now[r.num]?' '+move(d,r.num).text:''}</span>`}</td></tr>`).join('')}</tbody>
-        </table></div>
-        <p class="mini">Top 16 shown. A car that sat out can still move when others score. Races count in date order, so changing a date can change these positions.</p>
-      </div>
-    </div>
+    <p class="rc-story">${notes.join(' ')}</p>
+    <div class="card tight"><table class="data">
+      <thead><tr><th class="l">Fin</th><th class="l">Car</th><th>Start</th><th class="hide-sm">+/−</th>${d.byPoints?'<th>Pts</th>':''}<th class="hide-sm">${d.byPoints?'Season pts':'Avg Fin'}</th><th>${d.phase==='playoff'?'Playoff rank':'Standing'}</th></tr></thead>
+      <tbody>${d.results.map(x=>{ const m=standingMove(d,x.num); return `<tr><td class="l pos">${x.finish}</td>
+        <td class="l"><span class="carno-cell">${logoImg(x.num)}<span>${carLink(x.num)}${carDriver(x.num)?`<br><span class="driver-name">${esc(carDriver(x.num))}</span>`:''}</span></span></td>
+        <td>${x.start??'—'}</td><td class="hide-sm">${x.gain==null?'—':signed(x.gain)}</td>
+        ${d.byPoints?`<td class="pts">${x.pts}</td>`:''}
+        <td class="hide-sm">${totalOf(d,d.after[d.now[x.num]-1])}</td>
+        <td class="mv">${m.from?m.from+' → ':''}<b class="${m.cls}">${m.to}</b></td></tr>`; }).join('')}</tbody>
+    </table></div>
+    <details class="rulebox rc-full"><summary>Full standings after this race</summary><div class="body">
+      <table class="data"><thead><tr><th class="l">#</th><th class="l">Car</th><th>Races</th><th>${unit}</th></tr></thead>
+        <tbody>${d.after.map((r,i)=>`<tr><td class="l pos">${i+1}</td><td class="l">${who(r.num)}</td><td>${r.races}</td><td class="pts">${totalOf(d,r)}</td></tr>`).join('')}</tbody></table>
+      <p class="mini">Races count in date order, so changing a race’s date can change these positions.</p></div></details>
     <h2 class="sec rc-h">Share this race</h2>
     <div class="card rc-share">
       <img id="rcImg" width="1080" height="1350" alt="Recap card for ${esc(race.name)}">
-      <div><p class="lead">A picture with the winner, biggest mover, top five and standings.</p>
+      <div><p class="lead">A picture with the winner, biggest mover, top five and where they stand.</p>
         <div class="row"><button class="btn flag" id="rcShare" disabled>Share image</button><button class="btn" id="rcSave" disabled>Save image</button></div></div>
     </div>`;
 
@@ -1877,8 +1863,8 @@ function renderRecap(){
 // straight from a tap, not after waiting for something to load.
 let recapImage = null;        // {key, blob, url}
 async function prepareRecapImage(d){
-  const id = d.race.id, labels = d.results.concat(d.after.slice(0,5)).map(x=>[x.num, carDriver(x.num), carTeamLogo(x.num)]);
-  const key = JSON.stringify([DB_ROOT.activeSeason, d.num, d.race.name, d.race.date, d.race.type, d.phase, d.results, d.after.slice(0,5), d.was, labels]);
+  const id = d.race.id, labels = d.results.concat(d.after.slice(0,1)).map(x=>[x.num, carDriver(x.num), carTeamLogo(x.num)]);
+  const key = JSON.stringify([DB_ROOT.activeSeason, d.num, d.race.name, d.race.date, d.race.type, d.phase, d.results, d.after[0], d.was, d.now, labels]);
   if(!recapImage || recapImage.key!==key){
     let blob = null;
     try{
@@ -1977,24 +1963,22 @@ async function drawRecap(d){
     y += 150;
   }
 
-  // Top five and standings
-  const gap=24, cw=(W-2*M-gap)/2, ph=H-M-y, rowH=Math.min(100,(ph-84)/5);
-  const col = (x,title,list)=>{
-    panel(x,y,cw,ph);
-    text(title, x+28, y+52, semi(28,600), MUTED, cw-56);
-    list.forEach((r,i)=>{
-      const by = y+76+rowH*i+rowH*.62;
-      text(r.pos, x+28, by, semi(32), MUTED);
-      const right = text(r.val, x+cw-28-(r.mv!=null?62:0), by, disp(40,700), INK, 150, 'right');
-      if(r.mv) text(r.mv.text, x+cw-24, by-2, semi(26,600), r.mv.cls==='up'?'#4ee39a':r.mv.cls==='down'?'#ff8a83':MUTED, 70, 'right');
-      const nw = text('#'+r.num, x+76, by, disp(42), '#fff', 130);
-      const left = cw-76-nw-14-28-(r.mv!=null?62:0)-right-14;
-      if(carDriver(r.num) && left>50) text(carDriver(r.num), x+76+nw+14, by-1, semi(26), MUTED, left, 'left', .7);
-    });
-  };
-  col(M, 'TOP FIVE', d.results.slice(0,5).map(x=>({pos:x.finish, num:x.num, val:d.byPoints?x.pts+' pts':x.start!=null?signed(x.gain):''})));
-  const moved = d.before.length>0;
-  col(M+cw+gap, d.phase==='playoff'?'PLAYOFF STANDINGS':d.byPoints?'STANDINGS':'AVERAGE FINISH', d.after.slice(0,5).map((r,i)=>({pos:i+1, num:r.num, val:String(totalOf(d,r)), mv:moved?move(d,r.num):null})));
+  // Top five, with where each one now stands. The season leader gets the last line.
+  const ph = H-M-y-58, rowH = Math.min(104,(ph-76)/5), right = W-M-32;
+  panel(M,y,W-2*M,ph);
+  text('TOP FIVE', M+40, y+52, semi(28,600), MUTED);
+  text(d.phase==='playoff'?'PLAYOFF RANK':'STANDING', right, y+52, semi(28,600), MUTED, 400, 'right');
+  d.results.slice(0,5).forEach((x,i)=>{
+    const by = y+66+rowH*i+rowH*.62, m = standingMove(d,x.num);
+    text(x.finish, M+40, by, semi(34), MUTED);
+    const nw = text('#'+x.num, M+92, by, disp(48), '#fff', 170);
+    const to = text(m.to, right, by, disp(42,700), m.cls==='up'?'#4ee39a':m.cls==='down'?'#ff8a83':INK, 200, 'right');
+    if(m.from) text(m.from+' →', right-to-14, by-1, semi(30), MUTED, 200, 'right');
+    if(d.byPoints) text(x.pts+' pts', right-270, by, disp(38,700), INK, 150, 'right');
+    if(carDriver(x.num)) text(carDriver(x.num), M+92+nw+18, by-1, semi(32), MUTED, right-(d.byPoints?410:280)-(M+92+nw+18), 'left', .7);
+  });
+  const lead = d.after[0];
+  text(`${d.phase==='playoff'?'Playoff':'Season'} leader: #${lead.num}${carDriver(lead.num)?' '+carDriver(lead.num):''}, ${d.byPoints?lead.pts+' points':'average finish '+fmt(lead.avgFinish)}`, M, H-M+4, semi(30), MUTED, W-2*M);
   return cv;
 }
 
