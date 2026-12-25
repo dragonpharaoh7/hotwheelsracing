@@ -1,7 +1,7 @@
-"""Builds the car-number font from designs.py and puts it into ../index.html.
+"""Builds the two car-number fonts (white shapes and full color) from designs.py and puts them into ../index.html.
 
     pip install fonttools brotli shapely
-    python3 car-numbers/build.py            (or: build.py OUT.woff2 to only write the font)
+    python3 car-numbers/build.py
 
 To change one car, edit its line in designs.py and run this again. A number with no
 design keeps the site's own lettering.
@@ -15,7 +15,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.colorLib.builder import buildCOLR,buildCPAL
-from designs import D
+from designs import D,BAR
 CAP=720; SIDE=14
 def rnd(pts):
     # polygon with rounded corners, x,y[,radius]
@@ -79,36 +79,51 @@ def glyph(p):
         for r in [g.exterior,*g.interiors]:
             c=[(round(x),round(y)) for x,y in r.coords[:-1]];pen.moveTo(c[0]);[pen.lineTo(q) for q in c[1:]];pen.closePath()
     return pen.glyph()
-def main(out):
+WIDE={1:.56,2:.92,3:1.28,4:1.35}   # usual width by digit count, in ems
+def plain(d,digits):
+    """The bare shape for lists: one height, and wide or narrow numbers pulled toward the usual width."""
+    f=face(d);y0,y1=f.bounds[1],f.bounds[3];s=CAP/(y1-y0);f=affinity.scale(affinity.translate(f,0,-y0),s,s,origin=(0,0))
+    x0,x1=f.bounds[0],f.bounds[2];k=(WIDE[digits]*1000/(x1-x0))**.6
+    f=affinity.scale(affinity.translate(f,-x0,0),k,1,origin=(0,0)).simplify(.8)
+    return affinity.translate(f,45,0),round((x1-x0)*k+90)
+def main(out,color):
     G={'.notdef':TTGlyphPen(None).glyph()};A={'.notdef':(400,0)};cmap={};order=['.notdef']
     names={**{str(i):f'd{i}' for i in range(10)},' ':'space','/':'slash'}
     for ch,n in names.items(): order.append(n);G[n]=TTGlyphPen(None).glyph();A[n]=(300,0);cmap[ord(ch)]=n
     pal=[];colr={};subs=[]
     for num,d in D.items():
-        n='n'+re.sub(r'\W','_',num);L,w=layers(d);rec=[]
-        for i,(c,p) in enumerate(L):
-            g=f'{n}.{i}';order.append(g);G[g]=glyph(p);A[g]=(w,0)
-            if c not in pal: pal.append(c)
-            rec.append((g,pal.index(c)))
-        order.append(n);G[n]=glyph(L[0][1]);A[n]=(w,0);colr[n]=rec
+        n='n'+re.sub(r'\W','_',num)
+        if color:
+            L,w=layers(d);rec=[]
+            for i,(c,p) in enumerate(L):
+                g=f'{n}.{i}';order.append(g);G[g]=glyph(p);A[g]=(w,0)
+                if c not in pal: pal.append(c)
+                rec.append((g,pal.index(c)))
+            shape=L[0][1];colr[n]=rec
+        else: shape,w=plain(d,2 if '/' in num else len(num))
+        order.append(n);G[n]=glyph(shape);A[n]=(w,0)
         subs.append((len(num),f"sub {' '.join(names[c] for c in num)} by {n};"))
     fb=FontBuilder(1000,isTTF=True);fb.setupGlyphOrder(order);fb.setupCharacterMap(cmap);fb.setupGlyf(G)
     gl=fb.font['glyf'];A={g:(w,getattr(gl[g],'xMin',0) or 0) for g,(w,_) in A.items()}
     fb.setupHorizontalMetrics(A);fb.setupHorizontalHeader(ascent=860,descent=-140)
-    fb.setupNameTable({'familyName':'HWRS Car Numbers','styleName':'Regular'})
-    fb.setupOS2(sTypoAscender=860,sTypoDescender=-140,sTypoLineGap=0,usWinAscent=860,usWinDescent=200,version=4,fsSelection=0x40|0x80);fb.setupPost()
+    fb.setupNameTable({'familyName':'HWRS Car Numbers'+(' Color' if color else ''),'styleName':'Regular'})
+    fb.setupOS2(version=4,sTypoAscender=860,sTypoDescender=-140,sTypoLineGap=0,usWinAscent=860,usWinDescent=200,fsSelection=0x40|0x80);fb.setupPost()
     f=fb.font
+    # Whole numbers become one drawing each; longest first, so 300 wins over 3.
     one=[s for l,s in subs if l==1];many=[s for l,s in sorted(subs,key=lambda z:-z[0]) if l>1]
     addOpenTypeFeaturesFromString(f,'languagesystem DFLT dflt;languagesystem latn dflt;\nfeature ccmp {\n lookup A {'+'\n'.join(many)+'} A;\n lookup B {'+'\n'.join(one)+'} B;\n} ccmp;')
-    f['COLR']=buildCOLR(colr,version=0);f['CPAL']=buildCPAL([[tuple(int(c[i:i+2],16)/255 for i in(1,3,5))+(1,) for c in pal]])
+    if color: f['COLR']=buildCOLR(colr,version=0);f['CPAL']=buildCPAL([[tuple(int(c[i:i+2],16)/255 for i in(1,3,5))+(1,) for c in pal]])
     f.flavor='woff2';f.save(out)
-    print(len(D),'numbers',len(order),'glyphs',os.path.getsize(out),'bytes')
+    print(len(D),'numbers',os.path.getsize(out),'bytes')
 def embed():
     page=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html');h=open(page,encoding='utf-8').read()
+    css=''
     with tempfile.TemporaryDirectory() as t:
-        f=os.path.join(t,'n.woff2');main(f);b=base64.b64encode(open(f,'rb').read()).decode()
-    h,a=re.subn(r'(/\*CN-FONT\*/).*?(/\*END\*/)',lambda m:m[1]+"@font-face{font-family:'Car Numbers';src:url(data:font/woff2;base64,"+b+") format('woff2')}"+m[2],h)
-    h,c=re.subn(r'(/\*CN-SET\*/).*?(/\*END\*/)',lambda m:m[1]+json.dumps(list(D))+m[2],h)
+        for color,name in ((0,'Car Numbers'),(1,'Car Numbers Color')):
+            f=os.path.join(t,'n.woff2');main(f,color);b=base64.b64encode(open(f,'rb').read()).decode()
+            css+=f"@font-face{{font-family:'{name}';src:url(data:font/woff2;base64,{b}) format('woff2')}}\n"
+    h,a=re.subn(r'(/\*CN-FONT\*/).*?(/\*END\*/)',lambda m:m[1]+css+m[2],h,flags=re.S)
+    h,c=re.subn(r'(/\*CN-SET\*/).*?(/\*END\*/)',lambda m:m[1]+json.dumps(BAR)+m[2],h,flags=re.S)
     assert a==1 and c==1,'markers missing from index.html'
     open(page,'w',encoding='utf-8').write(h)
-if __name__=='__main__': main(sys.argv[1]) if len(sys.argv)>1 else embed()
+if __name__=='__main__': embed()
