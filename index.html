@@ -389,6 +389,20 @@
   table.data.mid td,table.data.mid th{text-align:center} table.data.mid td.up{color:var(--gold);font-weight:700}
   .pair{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer;text-align:left;font-family:var(--body);font-size:14px}
   .pair:last-child{border-bottom:0} .pair:hover{background:var(--hi)} .pair b{font-family:var(--disp);font-style:italic;font-size:19px;white-space:nowrap} .pair > span:last-child{margin-left:auto;text-align:right;color:#a3abba}
+  .ft-head{align-items:start} .ft-head > .vs{margin-top:16px} .ft-head > div{display:flex;flex-direction:column;align-items:center} .ft-head select{margin-top:auto}
+  .ft-head .driver-name{margin-top:6px;font-size:14px} .ft-rec{font-family:var(--semi);font-weight:600;font-size:15px;color:var(--gold);margin:2px 0 10px}
+  .ft-none{font-family:var(--disp);font-style:italic;font-weight:800;font-size:40px;line-height:1.1;color:#566074;margin-bottom:12px}
+  .ft-hint{margin:14px 0 12px;text-align:center;font-size:15px;color:var(--steel)}
+  .ft-go{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px} .ft-go .btn{min-height:50px;font-size:16px;padding:6px 14px} .ft-go .btn:disabled{opacity:.4;cursor:default}
+  .ft-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)} .ft-row:last-child{border-bottom:0}
+  .ft-who{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap} .ft-who .cn,.ft-open .cn{font-size:27px} .ft-who .cn.site,.ft-open .cn.site{font-size:22px}
+  .ft-who .driver-name,.ft-open .driver-name{font-size:14px;color:#a3abba}
+  .ft-tot{text-align:right} .ft-tot b{font-family:var(--disp);font-style:italic;font-weight:800;font-size:24px;line-height:1;color:#fff;display:block} .ft-tot span{font-size:13px;color:#a3abba}
+  .ft-bar{grid-column:2/4;display:flex;gap:2px;height:6px;margin-top:4px} .ft-bar i{display:block;border-radius:1px} .ft-key{margin-bottom:12px} .ft-more{width:100%;min-height:46px;margin-top:12px}
+  .ft-log{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)} .ft-log:last-child{border-bottom:0}
+  .ft-open{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:8px;align-items:center;min-height:62px;padding:8px 2px;background:none;border:0;color:var(--ink);font-family:var(--body);text-align:left;cursor:pointer}
+  .ft-open:hover{background:var(--hi)} .ft-open > span{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0} .ft-open .lost .cn{color:#a3abba}
+  .ft-open .ft-res{align-items:center;font-family:var(--disp);font-style:italic;font-weight:700;font-size:16px;text-transform:uppercase;color:var(--gold)} .ft-open .ft-res.tie{color:var(--steel)}
   .champ{border-color:var(--gold);display:flex;gap:18px;align-items:center} .champ svg{width:76px;height:76px;flex:none} .champ .rc-num{font-size:46px;margin:6px 0}
   .champ-k2{font-family:var(--disp);font-style:italic;font-weight:700;text-transform:uppercase;font-size:16px;color:var(--gold)}
   .champs .card + .card{margin-top:0} .champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
@@ -2462,16 +2476,9 @@ function allRuns(){
   return DB_ROOT.seasons.flatMap(s=> inSeason(s.id, ()=>
     [...raceTimeline('regular'), ...raceTimeline('playoff')].map(({r})=>({s, r, n:r.results.length}))));
 }
-// Season 2's fight log opens with a full copy of Season 1's. Records that span seasons
-// skip a copy like that so the same fight isn't counted twice; the logs are left alone.
+// Every fight, oldest first. src is the stored fight, for removing it.
 function allFights(){
-  return DB_ROOT.seasons.flatMap(s=> (s.fights||[]).slice(copiedFights(s)).map(f=>({...f, s})));
-}
-// How many fights at the top of a season's log are a full copy of the season before it.
-function copiedFights(s){
-  const before = DB_ROOT.seasons[DB_ROOT.seasons.indexOf(s)-1], prev = before && before.fights || [], list = s.fights||[];
-  const same = (a,b)=> a && b && a.winner===b.winner && a.loser===b.loser && !!a.tie===!!b.tie;
-  return prev.length>2 && prev.every((f,i)=>same(f,list[i])) ? prev.length : 0;
+  return DB_ROOT.seasons.flatMap(s=> (s.fights||[]).map(f=>({...f, s, src:f})));
 }
 const plural = (n,w,many)=> n+' '+(n===1?w:many||w+'s');
 const carsEver = ()=> [...new Set(DB_ROOT.seasons.flatMap(s=>s.cars.map(c=>c.num)))].sort(byCarNum);
@@ -2636,7 +2643,7 @@ function renderRivalries(){
         <tr><td>${avg('x')}</td><td>Average finish</td><td>${avg('y')}</td></tr><tr><td>${met.filter(m=>m.x.finish===1).length}</td><td>Wins</td><td>${met.filter(m=>m.y.finish===1).length}</td></tr>
         <tr><td>${met.filter(m=>m.x.finish<=5).length}</td><td>Top 5s</td><td>${met.filter(m=>m.y.finish<=5).length}</td></tr><tr><td>${fw(a)}</td><td>Fights won</td><td>${fw(b)}</td></tr></tbody></table>`:''}`}</div>
     ${met.length&&a!==b?`<h2 class="sec rc-h">Every meeting</h2><div class="card tight"><table class="data mid"><thead><tr><th>${carNo(a)}</th><th>Race</th><th>${carNo(b)}</th></tr></thead><tbody>${met.map(m=>`<tr><td class="${m.x.finish<m.y.finish?'up':''}">${ordinal(m.x.finish)}</td><td>${raceLink(m.run)}<br><span class="mini">${esc(m.run.s.label)}</span></td><td class="${m.y.finish<m.x.finish?'up':''}">${ordinal(m.y.finish)}</td></tr>`).join('')}</tbody></table></div>`:''}
-    ${bouts.length&&a!==b?`<h2 class="sec rc-h">Fights</h2><div class="card fightlist" style="margin-top:0">${bouts.map(f=>`<div class="fightrow" style="grid-template-columns:1fr auto 1fr auto"><span class="w">${carNoLink(f.winner,'bar')}</span><span class="vs">${f.tie?'TIE':'beat'}</span><span class="${f.tie?'w':'l'}" style="text-align:left">${carNoLink(f.loser,'bar')}</span><span class="mini">${esc(f.s.label)}</span></div>`).join('')}</div>`:''}
+    ${bouts.length&&a!==b?`<h2 class="sec rc-h">Fights</h2><div class="card fightlist" style="margin-top:0">${bouts.map(f=>`<div class="fightrow" style="grid-template-columns:1fr auto 1fr"><span class="w">${carNoLink(f.winner,'bar')}</span><span class="vs">${f.tie?'TIE':'beat'}</span><span class="${f.tie?'w':'l'}" style="text-align:left">${carNoLink(f.loser,'bar')}</span></div>`).join('')}</div>`:''}
     <h2 class="sec rc-h">Biggest rivalries</h2><div class="card" style="padding:4px 14px">${pairs.slice(0,8).map(p=>`<button class="pair" data-pair="${esc(p.pair.join('|'))}"><b>${carNo(p.pair[0])}</b><span class="vs">vs</span><b>${carNo(p.pair[1])}</b><span>${p.met?`${p.ahead[0]} to ${p.ahead[1]}`:'No races together'}${p.fights?`, ${plural(p.fights,'fight')}`:''}</span></button>`).join('')}</div>
     <p class="note">Ranked by how often two cars meet, how even they are, and any fights.</p>`;
   view.querySelectorAll('[data-rival]').forEach(x=> x.onchange=()=>{ const r=[a,b]; r[x.dataset.rival]=x.value; openRivals(...r); });
@@ -3386,74 +3393,75 @@ function renderTeams(){
 }
 
 /* ===== FIGHTS ===== */
-function renderFights(){
-  const season = activeSeasonObj(), copies = copiedFights(season), copyFrom = copies ? DB_ROOT.seasons[DB_ROOT.seasons.indexOf(season)-1].label : '';
-  const cars = [...DB.cars].sort((a,b)=>byCarNum(a.num,b.num));
-  const opts = `<option value="">Pick a car</option>` + cars.map(c=>`<option value="${esc(c.num)}">#${esc(c.num)}${carDriver(c.num)?' '+esc(carDriver(c.num)):''}</option>`).join('');
-  // tally records
-  const rec={};
-  DB.fights.forEach(f=>{
-    if(f.tie){ [f.winner,f.loser].forEach(n=>{ rec[n]=rec[n]||{w:0,l:0,t:0}; rec[n].t++; }); }
-    else{ rec[f.winner]=rec[f.winner]||{w:0,l:0,t:0}; rec[f.winner].w++;
-          rec[f.loser]=rec[f.loser]||{w:0,l:0,t:0}; rec[f.loser].l++; }
+/* Fights belong to the league, not to a season: the page shows one all-time log whichever
+   season is open. The database files each fight under a season, so new ones go to the latest. */
+let fightPick = ['',''], fightCar = '', fightAll = false, fightBoard = false, fightEdit = false;
+function fightRecords(fights){
+  const rec = {}, of = n=> rec[n] = rec[n] || {num:n, w:0, l:0, t:0, run:''};
+  fights.forEach(f=>{
+    [[f.winner,f.tie?'t':'w'],[f.loser,f.tie?'t':'l']].forEach(([n,k])=>{ const r=of(n); r[k]++; r.run = r.run[0]===k ? r.run+k : k; });
   });
-  const recRows = Object.entries(rec).sort((a,b)=>b[1].w-a[1].w || a[1].l-b[1].l || byCarNum(a[0],b[0])).map(([n,r])=>
-    `<tr>${carTd(n)}<td>${r.w}</td><td>${r.l}</td><td>${r.t}</td></tr>`).join('');
-
-  // Newest first.
-  const list = DB.fights.map((f,i)=>({f,i})).reverse().map(({f,i})=>`
-    <div class="fightrow">
-      <span class="w">${carNoLink(f.winner,'bar')}</span>
-      <span class="vs">${f.tie?'TIE':'beat'}</span>
-      <span class="${f.tie?'w':'l'}" style="text-align:left">${carNoLink(f.loser,'bar')}</span>
-      <button class="btn ghost sm" data-delfight="${i}" aria-label="Remove fight">✕</button>
-    </div>`).join('');
-
+  return Object.values(rec).sort((a,b)=> b.w-a.w || a.l-b.l || b.t-a.t || byCarNum(a.num,b.num));
+}
+function renderFights(){
+  const fights = allFights(), recs = fightRecords(fights), cars = carsEver(), rec = n=> recs.find(r=>r.num===n);
+  const wlt = r=> r ? `${r.w}-${r.l}${r.t?'-'+r.t:''}` : '0-0', [a,b] = fightPick, ready = a && b && a!==b;
+  const past = ready ? fights.filter(f=>[f.winner,f.loser].includes(a) && [f.winner,f.loser].includes(b)) : [];
+  const won = n=> past.filter(f=>!f.tie && f.winner===n).length;
+  const corner = (n,k)=>`<div>${n?`<span class="rc-num">${carNo(n)}</span><div class="driver-name">${esc(nameOf(n)||'Unnamed driver')}</div><div class="ft-rec">${wlt(rec(n))}</div>`
+      :'<div class="ft-none">?</div>'}<select data-corner="${k}" aria-label="${k?'Second':'First'} car"><option value="">Pick a car</option>${cars.map(c=>carOption(c,n)).join('')}</select></div>`;
+  const hint = !a || !b ? 'Pick both cars, then tap who won.' : a===b ? 'Pick two different cars.'
+    : !past.length ? 'First fight between these two.' : won(a)===won(b) ? `They have fought ${plural(past.length,'time')} and it’s even.`
+    : `They have fought ${plural(past.length,'time')}. No. ${esc(won(a)>won(b)?a:b)} leads ${Math.max(won(a),won(b))} to ${Math.min(won(a),won(b))}.`;
+  // A filter for a car whose last fight was removed would leave an empty page.
+  if(fightCar && !rec(fightCar)) fightCar = '';
+  const log = fights.map((f,i)=>({f,i})).reverse().filter(({f})=> !fightCar || f.winner===fightCar || f.loser===fightCar);
+  const shown = fightAll ? log : log.slice(0,10), board = fightBoard ? recs : recs.slice(0,5);
+  const streakText = r=> r.run.length<2 ? '' : `${r.run.length} ${{w:'wins',l:'losses',t:'ties'}[r.run[0]]} in a row`;
+  const max = Math.max(1,...recs.map(r=>r.w+r.l+r.t));
   view.innerHTML = `
     ${subnav()}
     <h2 class="sec">Fights</h2>
-    <p class="lead">Head-to-head battles on the track. Log a winner and loser (or mark a tie); records tally automatically.</p>
-    ${copies?`<div class="card" style="border-color:var(--gold);margin-bottom:16px"><p style="margin:0 0 12px">The oldest ${copies} fights here are a copy of ${esc(copyFrom)}’s fight log.</p>
-      <button class="btn flag" id="dropCopies">Remove ${copies} copied fights</button></div>`:''}
-    <div class="card">
-      <div class="h2h">
-        <select id="fW">${opts}</select>
-        <span class="vs">vs</span>
-        <select id="fL">${opts}</select>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn flag" id="addFight">Log fight (left car won)</button>
-        <button class="btn ghost" id="addTie">Log as tie</button>
-      </div>
-      <div class="fightlist">${list||'<span class="mini">No fights logged yet.</span>'}</div>
-    </div>
-    ${recRows?`<div class="card"><strong class="cardhead">Records</strong>
-      <table class="data" style="margin-top:8px"><thead><tr><th class="l">Car</th><th>W</th><th>L</th><th>T</th></tr></thead>
-      <tbody>${recRows}</tbody></table></div>`:''}
-  `;
-  const drop = document.getElementById('dropCopies');
-  if(drop) drop.onclick=()=>{
-    // Count again at the tap: a sync may have changed the log since this was drawn.
-    const s = activeSeasonObj(), n = copiedFights(s);
-    if(!n){ render(); return; }
-    if(!confirm(`Remove the ${n} fights copied from ${copyFrom}? ${s.label} keeps its other ${s.fights.length-n}, and ${copyFrom} is not touched.`)) return;
-    DB.fights = s.fights.slice(n); saveDB(); render(); toast(n+' copied fights removed');
-  };
-  document.getElementById('addFight').onclick=()=>{
-    const w=document.getElementById('fW').value, l=document.getElementById('fL').value;
-    if(!w || !l || w===l){ toast('Pick two different cars'); return; }
-    DB.fights.push({winner:w,loser:l,tie:false}); saveDB(); render(); toast('Fight logged');
-  };
-  document.getElementById('addTie').onclick=()=>{
-    const w=document.getElementById('fW').value, l=document.getElementById('fL').value;
-    if(!w || !l || w===l){ toast('Pick two different cars'); return; }
-    DB.fights.push({winner:w,loser:l,tie:true}); saveDB(); render(); toast('Tie logged');
-  };
-  view.querySelectorAll('[data-delfight]').forEach(b=> b.onclick=()=>{
-    const f=DB.fights[Number(b.dataset.delfight)];
-    if(!f || !confirm(`Remove this fight: #${f.winner} ${f.tie?'tied':'beat'} #${f.loser}?`)) return;
-    DB.fights = DB.fights.filter(x=>x!==f); saveDB(); render(); toast('Fight removed');
+    <p class="lead">Every fight in league history. All seasons count together.</p>
+    <div class="card"><div class="rc-k" style="margin-bottom:12px">Log a fight</div>
+      <div class="rv-head ft-head">${corner(a,0)}<span class="vs" style="font-size:24px">vs</span>${corner(b,1)}</div>
+      <p class="ft-hint">${hint}</p>
+      <div class="ft-go">${[['a',a?`No. ${esc(a)} won`:'Left won'],['t','Tie'],['b',b?`No. ${esc(b)} won`:'Right won']].map(([k,t])=>`<button class="btn ${k==='t'?'ghost':'flag'}" data-log="${k}"${ready?'':' disabled'}>${t}</button>`).join('')}</div></div>
+    ${recs.length?`<h2 class="sec rc-h">Best fighters</h2>
+    <div class="card" style="padding:4px 16px">${board.map(r=>`<div class="ft-row"><span class="pos">${1+recs.filter(q=>q.w>r.w || q.w===r.w && q.l<r.l).length}</span>
+        <div class="ft-who">${carNoLink(r.num,'bar')}<span class="driver-name">${esc(nameOf(r.num))}</span></div>
+        <div class="ft-tot"><b>${wlt(r)}</b><span>${streakText(r)}</span></div>
+        <div class="ft-bar" aria-hidden="true" style="width:${(r.w+r.l+r.t)/max*100}%"><i style="flex:${r.w};background:var(--gold)"></i>${r.t?`<i style="flex:${r.t};background:#c7ced9"></i>`:''}<i style="flex:${r.l};background:#566074"></i></div></div>`).join('')}</div>
+    <div class="key ft-key"><span><i style="background:var(--gold)"></i>Won</span><span><i style="background:#c7ced9"></i>Tied</span><span><i style="background:#566074"></i>Lost</span></div>
+    ${recs.length>5?`<button class="btn ghost ft-more" id="ftBoard">${fightBoard?'Show top 5':`Show all ${recs.length} fighters`}</button>`:''}
+    <div class="flex-head" style="margin:28px 0 10px"><h2 class="sec" style="font-size:20px;margin:0">Fight log</h2>
+      <div class="row"><select id="ftCar" aria-label="Show fights for"><option value="">All cars</option>${recs.map(r=>r.num).sort(byCarNum).map(n=>carOption(n,fightCar)).join('')}</select>
+      <button class="btn ghost" id="ftEdit" aria-pressed="${fightEdit}">${fightEdit?'Done':'Edit'}</button></div></div>
+    <div class="card" style="padding:4px 12px">${shown.map(({f,i})=>`<div class="ft-log"><button class="ft-open" data-open="${i}" aria-label="No. ${esc(f.winner)} ${f.tie?'tied':'beat'} No. ${esc(f.loser)}. See the rivalry">
+        <span>${carNo(f.winner)}${nameOf(f.winner)?`<span class="driver-name">${esc(nameOf(f.winner))}</span>`:''}</span><span class="ft-res${f.tie?' tie':''}">${f.tie?'tied':'beat'}</span><span class="${f.tie?'':'lost'}">${carNo(f.loser)}${nameOf(f.loser)?`<span class="driver-name">${esc(nameOf(f.loser))}</span>`:''}</span></button>
+        ${fightEdit?`<button class="btn ghost sm" data-delfight="${i}" aria-label="Remove this fight">✕</button>`:''}</div>`).join('')}</div>
+    <p class="note">${plural(log.length,'fight')}${fightCar?` for No. ${esc(fightCar)}`:''}, newest first. ${fightEdit?'Tap ✕ to remove one.':'Tap a fight to see the full rivalry.'}</p>
+    ${log.length>10?`<button class="btn ghost ft-more" id="ftAll">${fightAll?'Show the latest 10':`Show all ${log.length} fights`}</button>`:''}`
+    :'<div class="empty">No fights logged yet.</div>'}`;
+  const redo = ()=>{ const y=window.scrollY; renderFights(); window.scrollTo(0,y); };
+  const on = (id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=()=>{ fn(); redo(); }; };
+  on('ftBoard',()=>{ fightBoard=!fightBoard; }); on('ftAll',()=>{ fightAll=!fightAll; }); on('ftEdit',()=>{ fightEdit=!fightEdit; });
+  const pick = document.getElementById('ftCar'); if(pick) pick.onchange=()=>{ fightCar=pick.value; fightAll=false; redo(); };
+  view.querySelectorAll('[data-corner]').forEach(s=> s.onchange=()=>{ fightPick[s.dataset.corner]=s.value; redo(); });
+  view.querySelectorAll('[data-log]').forEach(btn=> btn.onclick=()=>{
+    const [x,y] = fightPick, k = btn.dataset.log; if(!x || !y || x===y) return;
+    const home = DB_ROOT.seasons[DB_ROOT.seasons.length-1];
+    (home.fights = home.fights||[]).push(k==='b' ? {winner:y,loser:x,tie:false} : {winner:x,loser:y,tie:k==='t'});
+    fightPick = ['','']; fightCar = ''; saveDB(); redo();
+    toast(k==='t' ? `No. ${x} and No. ${y} tied` : `No. ${k==='a'?x:y} beat No. ${k==='a'?y:x}`);
   });
+  view.querySelectorAll('[data-open]').forEach(el=> el.onclick=()=>{ const f=fights[el.dataset.open]; openRivals(f.winner,f.loser); });
+  view.querySelectorAll('[data-delfight]').forEach(el=> el.onclick=()=>{
+    const f = fights[el.dataset.delfight];
+    if(!confirm(`Remove this fight: No. ${f.winner} ${f.tie?'tied':'beat'} No. ${f.loser}?`)) return;
+    f.s.fights = f.s.fights.filter(q=>q!==f.src); saveDB(); redo(); toast('Fight removed');
+  });
+  bindCarLinks();
 }
 
 /* ===== RULES ===== */
