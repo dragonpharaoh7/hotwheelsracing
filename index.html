@@ -2412,13 +2412,13 @@ function allRuns(){
 // Season 2's fight log opens with a full copy of Season 1's. Records that span seasons
 // skip a copy like that so the same fight isn't counted twice; the logs are left alone.
 function allFights(){
-  let prev = [];
-  return DB_ROOT.seasons.flatMap(s=>{
-    const list = s.fights||[], same = (a,b)=> a && b && a.winner===b.winner && a.loser===b.loser && !!a.tie===!!b.tie;
-    const copied = prev.length>2 && prev.every((f,i)=>same(f,list[i])) ? prev.length : 0;
-    prev = list;
-    return list.slice(copied).map(f=>({...f, s}));
-  });
+  return DB_ROOT.seasons.flatMap(s=> (s.fights||[]).slice(copiedFights(s)).map(f=>({...f, s})));
+}
+// How many fights at the top of a season's log are a full copy of the season before it.
+function copiedFights(s){
+  const before = DB_ROOT.seasons[DB_ROOT.seasons.indexOf(s)-1], prev = before && before.fights || [], list = s.fights||[];
+  const same = (a,b)=> a && b && a.winner===b.winner && a.loser===b.loser && !!a.tie===!!b.tie;
+  return prev.length>2 && prev.every((f,i)=>same(f,list[i])) ? prev.length : 0;
 }
 const plural = (n,w,many)=> n+' '+(n===1?w:many||w+'s');
 const carsEver = ()=> [...new Set(DB_ROOT.seasons.flatMap(s=>s.cars.map(c=>c.num)))].sort(byCarNum);
@@ -3334,6 +3334,7 @@ function renderTeams(){
 
 /* ===== FIGHTS ===== */
 function renderFights(){
+  const season = activeSeasonObj(), copies = copiedFights(season), copyFrom = copies ? DB_ROOT.seasons[DB_ROOT.seasons.indexOf(season)-1].label : '';
   const cars = [...DB.cars].sort((a,b)=>byCarNum(a.num,b.num));
   const opts = `<option value="">Pick a car</option>` + cars.map(c=>`<option value="${esc(c.num)}">#${esc(c.num)}${carDriver(c.num)?' '+esc(carDriver(c.num)):''}</option>`).join('');
   // tally records
@@ -3359,6 +3360,8 @@ function renderFights(){
     ${subnav()}
     <h2 class="sec">Fights</h2>
     <p class="lead">Head-to-head battles on the track. Log a winner and loser (or mark a tie); records tally automatically.</p>
+    ${copies?`<div class="card" style="border-color:var(--gold);margin-bottom:16px"><p style="margin:0 0 12px">The oldest ${copies} fights here are a copy of ${esc(copyFrom)}’s fight log.</p>
+      <button class="btn flag" id="dropCopies">Remove ${copies} copied fights</button></div>`:''}
     <div class="card">
       <div class="h2h">
         <select id="fW">${opts}</select>
@@ -3375,6 +3378,14 @@ function renderFights(){
       <table class="data" style="margin-top:8px"><thead><tr><th class="l">Car</th><th>W</th><th>L</th><th>T</th></tr></thead>
       <tbody>${recRows}</tbody></table></div>`:''}
   `;
+  const drop = document.getElementById('dropCopies');
+  if(drop) drop.onclick=()=>{
+    // Count again at the tap: a sync may have changed the log since this was drawn.
+    const s = activeSeasonObj(), n = copiedFights(s);
+    if(!n){ render(); return; }
+    if(!confirm(`Remove the ${n} fights copied from ${copyFrom}? ${s.label} keeps its other ${s.fights.length-n}, and ${copyFrom} is not touched.`)) return;
+    DB.fights = s.fights.slice(n); saveDB(); render(); toast(n+' copied fights removed');
+  };
   document.getElementById('addFight').onclick=()=>{
     const w=document.getElementById('fW').value, l=document.getElementById('fL').value;
     if(!w || !l || w===l){ toast('Pick two different cars'); return; }
