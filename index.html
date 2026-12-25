@@ -232,6 +232,9 @@
   details.rulebox[open] summary::before{content:'\2013'}
   details.rulebox .body{padding:0 16px 16px;font-size:14px;color:#c3c9d4}
   details.rulebox .body p{margin:8px 0}
+  details.rulebox .body ol,details.rulebox .body ul{margin:8px 0;padding-left:20px} details.rulebox .body li{margin:5px 0}
+  .ruling{border-left:3px solid var(--gold);background:var(--panel);border-radius:0 5px 5px 0;padding:11px 16px;margin-bottom:10px;font-size:14px}
+  .ruling .mini,.ruling strong{display:block} .ruling strong{margin-top:3px} .ruling p{margin:5px 0 0;color:#c3c9d4}
 
   .flex-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px;flex-wrap:wrap}
 
@@ -3390,34 +3393,57 @@ function renderFights(){
 }
 
 /* ===== RULES ===== */
+// Questions the league has not settled: [rule number, question, suggested ruling].
+// Once one is decided, move it into its rule below and delete it here.
+const OPEN_RULINGS = [
+  [1,'What if several passes happen at once?','The car furthest ahead activates first.'],
+  [2,'How is the ruler placed on curves?','Measure along the center of the lane in short straight segments.'],
+  [7,'How far does a push go, and how many cars outside a locked line can be pushed?','The pusher’s remaining inches, one car per activation.'],
+  [7,'What does a car roll to avoid a crash ahead of it in its line?','The rule 6 check: 2d6 against the inches the line had left to move. Equal or less means damage (rule 5).'],
+  [7,'Does every car behind in the line make an avoidance roll, or only those within 4 inches of the crash?','Only those within 4 inches, as in rule 6.'],
+  [8,'When a car leaves the draft, in what order do the others choose a line?','Front to back, starting with the car directly behind the one that left.'],
+  [8,'How far do staying cars move up, and does it use their turn?','To the next open spot in the old line, as a free move.'],
+  [8,'Do cars that follow the new line lock on to it?','Yes, each locks on to the back of the new line.'],
+  [8,'How often can a car be pulled in one turn?','No limit: it is pulled each time a car ahead of it in the locked line moves.'],
+  [9,'Which road-course turns allow drafting?','Mark them on the track before the race.'],
+  [13,'In what order do drivers pick lanes?','Running order, leader first.'],
+  [13,'On a three-lane track, can drivers pick the middle lane on a restart?','No, restarts line up two wide, inside and outside, as rule 13 says now.'],
+];
 function renderRules(){
   const rule=(t,b)=>`<details class="rulebox"><summary>${t}</summary><div class="body">${b}</div></details>`;
   view.innerHTML = `
     <h2 class="sec">Rulebook</h2>
     <p class="lead">The 2025–26 official rules. Points and bonus tables below drive the standings math.</p>
-    ${rule('1 · Turn Order','<p>Cars activate in order from first place to last. Timing updates are instantaneous — pass a car via drafting before activating and you take your turn immediately.</p>')}
-    ${rule('2 · Movement','<p>Roll 2d6 and subtract current speed penalties. Doubles: roll again and add, for as long as you keep rolling doubles. Advance that many inches with a ruler.</p>')}
-    ${rule('3 · Braking','<p>After rolling, before moving, you may halve your movement, rounding up.</p>')}
-    ${rule('4 · Contact','<p>Touch another car\'s bumper with inches remaining → attempt a crash check (§5).</p>')}
-    ${rule('5 · Crash Checks & Damage','<p>Finish moving to point of contact, end activation. Roll 2d6; if ≤ inches remaining at first contact, a crash occurs. Each involved car rolls 1d6 — higher roller is affected; on a tie, both cars are. Damage on 1d12: 1–2 none · 3–6 −1 · 7–9 −2 · 10–11 −3 · 12 out. Penalties stack; −4 speed eliminates.</p>')}
-    ${rule('6 · Multi-Car Collisions','<p>Cars within 4" of a fresh crash finish up to that space, then roll a crash check against remaining inches. Collisions chain behind, not ahead.</p>')}
-    ${rule('7 · Pushing','<p>End flush against another car and you may push instead of crashing — both move together, no crash roll. Chain contact passes damage down the line.</p>')}
-    ${rule('8 · Drafting','<p>Depends on track type (§9). Trailing car is pulled by the lead; activations chain in draft order.</p>')}
-    ${rule('9 · Track Types & Drafting', `<table class="data"><thead><tr><th class="l">Type</th><th class="l">Drafting</th></tr></thead><tbody>
+    ${rule('1 · Turn Order','<p>Cars activate in order from first place to last.</p><p>Position changes count immediately. If you pass a car by drafting and have not yet activated, you take your turn right away, even if you started the turn behind that car.</p>')}
+    ${rule('2 · Movement','<ol><li>Roll 2d6 and subtract your current speed penalty.</li><li>If you rolled doubles, roll again and add that result. Doubles stack: keep rolling and adding for as long as you roll doubles.</li><li>Advance your car that many inches, measured with a ruler.</li></ol><p><strong>Example.</strong> A car at −2 rolls 4 and 4: 8 − 2 = 6. Doubles earn another roll. 3 and 3 adds 6 and earns one more. 2 and 3 adds 5, so the car moves 17 inches.</p>')}
+    ${rule('3 · Braking','<p>After you roll, and before you move, you may halve your movement. Round a half inch up, so 7 inches becomes 4.</p>')}
+    ${rule('4 · Contact','<p>If you touch another car’s bumper during your move and still have inches remaining, you must attempt a crash check (rule 5). The only exception is a car you were locked to at the start of your turn (rule 7).</p>')}
+    ${rule('5 · Crash Checks & Damage','<p><strong>Crash check.</strong> Move to the point of contact and end your activation. Roll 2d6. If the roll is equal to or less than the inches you had remaining at first contact, a crash occurs. If there is no crash, you may push the car (rule 7).</p><p><strong>Who crashes.</strong> Roll 1d6 for each car in the contact. The higher roller is affected. If the rolls tie, both cars crash and each one rolls for damage.</p><p><strong>Damage.</strong> The affected car rolls 1d12.</p><table class="data"><thead><tr><th class="l">1d12</th><th class="l">Damage</th></tr></thead><tbody><tr><td class="l">1–2</td><td class="l">None</td></tr><tr><td class="l">3–6</td><td class="l">−1 speed</td></tr><tr><td class="l">7–9</td><td class="l">−2 speed</td></tr><tr><td class="l">10–11</td><td class="l">−3 speed</td></tr><tr><td class="l">12</td><td class="l">Out of the race</td></tr></tbody></table><p>Speed penalties stack. A car whose penalties reach −4 is eliminated.</p>')}
+    ${rule('6 · Multi-Car Collisions','<p>A crash blocks the track within 4 inches of where it happened. This applies to any car that starts in that space or tries to move through it.</p><ol><li>Finish your activation up to that space.</li><li>Immediately roll a crash check: 2d6 against the inches you have left to move.</li><li>If the roll is equal to or less than those inches, roll for damage (rule 5).</li></ol><p>Collisions chain to cars behind the crash, never to cars ahead of it.</p>')}
+    ${rule('7 · Pushing','<p>You can push on any track type. Whether a push needs a crash roll depends on how your turn started.</p><ul><li><strong>Bumpers locked at the start of your turn:</strong> push with no crash roll.</li><li><strong>Not locked:</strong> if you come up on a car and want to push it, roll a crash check first (rule 5). If there is no crash, you may push.</li></ul><p>Cars in a push move together. If the pushed car contacts a third car that it is not locked to, the third car must roll for collision damage.</p><p><strong>Locked lines.</strong> A car moving straight ahead pushes the whole locked line in front of it, however many cars that is. Cars locked together never roll crash checks against each other. If the line hits a car it was not locked to, make a crash check (rule 5).</p><p>In a crash, only the cars that touched take damage. Each car behind them makes its own avoidance roll.</p>')}
+    ${rule('8 · Drafting','<p>Cars start the race with bumpers locked. When a car moves, it pulls the cars locked in line behind it, and only those. Middle cars pull the draft too, not just the lead car.</p><p>Activations chain in draft order. If the draft line breaks, each car may choose its lane.</p><p>When a car moves out of the draft, the other cars in the draft choose one by one: follow the new line, or stay with the old line. Cars that stay move up to close the old line. This applies from the first pull-out of the race.</p><p>The track type decides where drafting is allowed (rule 9).</p>')}
+    ${rule('9 · Track Types & Drafting', `<p>Most tracks have three lanes.</p><table class="data"><thead><tr><th class="l">Type</th><th class="l">Drafting</th></tr></thead><tbody>
       <tr><td class="l">${typeChip('short')}</td><td class="l">No</td></tr>
       <tr><td class="l">${typeChip('intermediate')}</td><td class="l">Straights only</td></tr>
       <tr><td class="l">${typeChip('long')}</td><td class="l">Everywhere</td></tr>
-      <tr><td class="l">${typeChip('road')}</td><td class="l">Turns only (TBD)</td></tr></tbody></table>`)}
+      <tr><td class="l">${typeChip('road')}</td><td class="l">Turns only, left and right</td></tr></tbody></table><p>Drafting on road courses is provisional until the league settles it.</p>`)}
     ${rule('10 · Points System', `<table class="data"><thead><tr><th class="l">Finish</th><th>Points</th></tr></thead><tbody>
       ${Object.entries(POINTS).slice(0,12).map(([p,v])=>`<tr><td class="l">${p==1?'1st':p==2?'2nd':p==3?'3rd':p+'th'}</td><td class="pts">${v}</td></tr>`).join('')}
       <tr><td class="l">13th–16th</td><td class="pts">1</td></tr>
       <tr><td class="l">17th+</td><td class="pts">1</td></tr></tbody></table>`)}
-    ${rule('11 · Season & Playoffs',`<p>${activeSeasonObj().id==='S2' ? DB.regularCount : 28} regular races, then 4 playoff races (one of each track type); top 16 drivers qualify. Points reset at playoff start, except the top-16 bonus below.</p>`)}
-    ${rule('12 · Top-16 Bonus', `<p>Before the playoff reset, regular-season finishers 1st–16th carry bonus points into their playoff total. Ties broken by best average finish.</p>
+    ${rule('11 · Season & Playoffs',`<ol><li>The regular season is ${activeSeasonObj().id==='S2' ? DB.regularCount : 28} races.</li>
+      <li>The top 16 drivers in the standings qualify for the playoffs.</li><li>The playoffs are four races, one on each track type.</li>
+      <li>Points reset to zero before the playoffs. Qualifiers then receive their seeding bonus (rule 12).</li>
+      <li>The driver with the most playoff points, bonus included, is the champion.</li></ol>
+      <p><strong>Ties in the standings</strong> are broken in this order: best finish differential (total starting positions minus total finishing positions), most wins, best average finish.</p>`)}
+    ${rule('12 · Playoff Seeding Bonus', `<p>Each qualifier starts the playoffs with bonus points set by their final regular-season position.</p>
       <table class="data"><thead><tr><th class="l">Standing</th><th>Bonus</th></tr></thead><tbody>
       ${Object.entries(BONUS).map(([p,v])=>`<tr><td class="l">${p}</td><td class="pts">+${v}</td></tr>`).join('')}
       <tr><td class="l">11th–16th</td><td class="pts">+0</td></tr></tbody></table>`)}
-    ${rule('13 · NASCAR "Choose Cone"','<p>On restarts, drivers select inside or outside lane when lining up.</p>')}
+    ${rule('13 · Restarts: The Choose Cone','<p>On a restart, each driver picks the inside or outside lane when lining up.</p>')}
+    <h2 class="sec" style="margin-top:28px">Open rulings</h2>
+    <p class="lead">The rules do not answer these yet. The suggestions are proposals, not rules in force.</p>
+    ${OPEN_RULINGS.map(([n,q,a])=>`<div class="ruling"><span class="mini">Rule ${n}</span><strong>${q}</strong><p>Suggested: ${a}</p></div>`).join('')}
   `;
 }
 
