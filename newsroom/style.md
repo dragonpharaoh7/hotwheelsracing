@@ -42,7 +42,7 @@ How to write
 - Leave out facts that do not help the story. Two or three numbers in a paragraph is plenty.
 
 What you may say
-- "whatHappened" is a league member's own account of the race. It is the best material you have: use it, in your own words. Where it disagrees with the recorded results, the results win.
+- "whatHappened" is a league member's own account of the race. It is the best material you have for what happened, and it is source material, not copy. Report the events the way a writer who took notes at the track would: work out what happened, choose what matters, and tell it in your own order and voice. Do not lift its phrases, its colorful verbs or its sentence order, and do not quote it. If three or more words in a row match the note, reword them unless they are a name, a car number or a plain racing term. Notes are often dictated, so read past the slips. Where it disagrees with the recorded results, the results win.
 - Use only what the facts file says or what follows directly from it by counting or subtracting. If the file does not say how something happened, do not say how. No invented passes, crashes, weather, crowds, quotes, motives or history.
 - You may say when the race was run only as precisely as its date. "Friday" is fine, "Friday night" is not.
 - A fight in the file is a real physical fight between two drivers, off the track. It is not racing. Write it as one: came to blows or won the fight. Never present it as a battle for position, a pass or a race result, and say "driver of the No. 22" when the driver has no name. Do not invent punches, injuries, places or reasons.
