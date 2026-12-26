@@ -133,7 +133,7 @@ export function facts(root, s, id){
   }
   const met = [];
   field.forEach((a,i)=> field.slice(i+1).forEach(b=>{
-    const f = root.seasons.slice(0,root.seasons.indexOf(s)+1).flatMap(o=>(o.fights||[]).filter(x=>[x.winner,x.loser].includes(a)&&[x.winner,x.loser].includes(b)).map(x=> `${o.label}: ${x.tie?`${who(x.winner)} and ${who(x.loser)} fought to a tie`:`${who(x.winner)} beat ${who(x.loser)}`}`));
+    const f = root.seasons.slice(0,root.seasons.indexOf(s)+1).flatMap(o=>(o.fights||[]).filter(x=>[x.winner,x.loser].includes(a)&&[x.winner,x.loser].includes(b)).map(x=> `${o.label}: ${x.tie?`${who(x.winner)} and ${who(x.loser)} came to blows, no winner`:`${who(x.winner)} won a physical fight with ${who(x.loser)}`}`));
     if(f.length) met.push(...f);
   }));
   const there = isPlaceholder(race) ? [] : history.filter(h=>trackKey(h.r.name)===trackKey(race.name));
@@ -145,7 +145,7 @@ export function facts(root, s, id){
     ...(done && noteOf(race) ? {whatHappened:noteOf(race)} : {}),
     cars, ...(done?{notable}:{}),
     earlierRacesAtThisTrack: there.map(h=>`${name(h)}: won by ${h.r.results.filter(x=>x.finish===1).map(x=>`${who(x.num)} from ${x.start==null?'an unrecorded start':ordinal(x.start)}`).join(' and ')}`),
-    fightsBetweenCarsInThisField: met,
+    physicalFightsOffTheTrackBetweenTheseDrivers: met,
     ...(done ? {standingsBefore:lines(was).slice(0,5), standingsAfter:lines(now)} : {standings:lines(was)}),
     ...(latest && next ? {nextRace:{title:next.r.name, date:next.r.date||null, cars:next.r.entries}} : {})
   };
@@ -188,7 +188,7 @@ export function seasonFacts(root, s, ids){
       results:[...r.results].sort((a,b)=>a.finish-b.finish).map(x=>`${ordinal(x.finish)} No. ${x.num}, started ${x.start==null?'unrecorded':ordinal(x.start)}`)})),
     standings:reg.map(line), ...(po?{playoffStandings:po.map(x=>`${who(x.num)}: ${s.playoffMetric==='points'?x.pts+' points':'average finish '+x.avg.toFixed(2)}`)}:{}),
     ...(usesPoints?{teamPoints:Object.values(teams).sort((a,b)=>b.points-a.points)}:{}),
-    fights:root.seasons.slice(0,root.seasons.indexOf(s)+1).flatMap(o=>(o.fights||[]).map(f=>`${o.label}: ${f.tie?`${who(f.winner)} and ${who(f.loser)} fought to a tie`:`${who(f.winner)} beat ${who(f.loser)}`}`)),
+    physicalFightsOffTheTrack:root.seasons.slice(0,root.seasons.indexOf(s)+1).flatMap(o=>(o.fights||[]).map(f=>`${o.label}: ${f.tie?`${who(f.winner)} and ${who(f.loser)} came to blows, no winner`:`${who(f.winner)} won a physical fight with ${who(f.loser)}`}`)),
     ...(next ? {nextRace:{title:next.r.name, date:next.r.date||null, cars:next.r.entries}} : {})
   };
 }
