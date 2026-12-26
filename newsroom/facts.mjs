@@ -61,6 +61,12 @@ export function tracks(root){
   return map;
 }
 export const trackStamp = runs=> digest(runs.map(({s,r})=>stamp(s,r)).join());
+// For a column about the season: the races it was written after. index.html has the same sum in featureOk.
+export const featureStamp = (s, ids)=> digest(ids.map(id=> stamp(s, s.races.find(r=>r.id===id))).join());
+// What someone typed under "What happened". A new or changed note means the race needs a new report,
+// but the old one is still true, so this is kept apart from the stamp that hides stories.
+const noteOf = r=> (r.note||'').trim().slice(0,1500);
+export const noteStamp = r=> noteOf(r) ? digest(noteOf(r)) : '';
 
 export function facts(root, s, id){
   const {r:race, num} = racesOf(s).find(x=>x.r.id===id), playoff = race.phase==='playoff', done = !!race.results;
@@ -136,6 +142,7 @@ export function facts(root, s, id){
   return {
     race:{title:race.name, numberOnTheSchedule:num, date:race.date||null, season:s.label, ...(isPlaceholder(race)?{track:'not named yet'}:{track:TYPES[race.type]||race.type}),
       playoffRace:playoff, carsInField:field.length, racesRunThisSeasonBeforeIt:before.length, racesOnTheRegularSchedule:s.races.filter(r=>r.phase!=='playoff').length},
+    ...(done && noteOf(race) ? {whatHappened:noteOf(race)} : {}),
     cars, ...(done?{notable}:{}),
     earlierRacesAtThisTrack: there.map(h=>`${name(h)}: won by ${h.r.results.filter(x=>x.finish===1).map(x=>`${who(x.num)} from ${x.start==null?'an unrecorded start':ordinal(x.start)}`).join(' and ')}`),
     fightsBetweenCarsInThisField: met,
@@ -154,5 +161,34 @@ export function trackFacts(root, key){
     races:runs.map(({s,r})=>({season:s.label, date:r.date||null, results:[...r.results].sort((a,b)=>a.finish-b.finish).map(x=>`${ordinal(x.finish)}: ${who(x.num)}, started ${x.start==null?'unrecorded':ordinal(x.start)}`)})),
     averageFinishOfTheFirstFourStarters:mean(front(runs)),
     sameNumberAtOtherTracks:Object.entries(all).filter(([k])=>k!==key).map(([,l])=>({track:l[0].r.name, averageFinishOfTheFirstFourStarters:mean(front(l)), winnersStarted:l.flatMap(({r})=>r.results.filter(x=>x.finish===1).map(x=>x.start))}))
+  };
+}
+
+// The whole season so far, for a column. `ids` are the races it may draw on.
+export function seasonFacts(root, s, ids){
+  const runs = seasonRuns(s).filter(x=>ids.includes(x.r.id)), at = x=> x.r.phase==='playoff';
+  const car = n=> s.cars.find(c=>c.num===n) || {}, who = n=> `No. ${n}${root.drivers[n]?` (${root.drivers[n]})`:''}`;
+  const reg = table(s,false,runs.filter(x=>!at(x)).map(x=>x.r)), po = runs.some(at) ? table(s,true,runs.filter(at).map(x=>x.r)) : null;
+  const usesPoints = s.regularMetric==='points', teams = {};
+  const older = root.seasons.slice(0,root.seasons.indexOf(s));
+  if(usesPoints) reg.forEach(x=>{ const t = car(x.num).team; if(t){ teams[t] ??= {team:t, points:0, starts:0, wins:0, cars:[]}; teams[t].points += x.pts; teams[t].starts += x.races; teams[t].wins += x.wins; teams[t].cars.push(x.num); } });
+  const mean = l=> l.length ? +(l.reduce((a,b)=>a+b,0)/l.length).toFixed(1) : null;
+  const line = x=>{
+    const log = runs.flatMap(h=> h.r.results.filter(q=>q.num===x.num).map(q=>({...q,h}))), started = log.filter(q=>q.start!=null);
+    return {car:x.num, driver:root.drivers[x.num]||null, team:car(x.num).team||null, ...(usesPoints?{points:x.pts}:{}), races:x.races, wins:x.wins,
+      averageFinish:+x.avg.toFixed(1), averageStart:mean(started.map(q=>q.start)), placesGainedInAll:x.diff,
+      winsInEarlierSeasons:older.flatMap(o=>seasonRuns(o)).filter(h=>h.r.results.some(q=>q.num===x.num && q.finish===1)).length,
+      raceByRace:log.map(q=>`${q.h.r.name}: ${q.start==null?'start not recorded':ordinal(q.start)} to ${ordinal(q.finish)}`)};
+  };
+  const next = nextRace(s);
+  return {
+    season:s.label, racesRun:runs.length, racesOnTheRegularSchedule:s.races.filter(r=>r.phase!=='playoff').length, playoffPlaces:16,
+    notes:'Cars do not all run every race. The tables are in championship order.',
+    races:runs.map(({r})=>({name:r.name, date:r.date||null, track:isPlaceholder(r)?'not named':TYPES[r.type]||r.type, ...(noteOf(r)?{whatHappened:noteOf(r)}:{}),
+      results:[...r.results].sort((a,b)=>a.finish-b.finish).map(x=>`${ordinal(x.finish)} No. ${x.num}, started ${x.start==null?'unrecorded':ordinal(x.start)}`)})),
+    standings:reg.map(line), ...(po?{playoffStandings:po.map(x=>`${who(x.num)}: ${s.playoffMetric==='points'?x.pts+' points':'average finish '+x.avg.toFixed(2)}`)}:{}),
+    ...(usesPoints?{teamPoints:Object.values(teams).sort((a,b)=>b.points-a.points)}:{}),
+    fights:root.seasons.slice(0,root.seasons.indexOf(s)+1).flatMap(o=>(o.fights||[]).map(f=>`${o.label}: ${f.tie?`${who(f.winner)} and ${who(f.loser)} fought to a tie`:`${who(f.winner)} beat ${who(f.loser)}`}`)),
+    ...(next ? {nextRace:{title:next.r.name, date:next.r.date||null, cars:next.r.entries}} : {})
   };
 }

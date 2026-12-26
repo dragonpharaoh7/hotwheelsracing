@@ -182,12 +182,12 @@
   button.btn.sm{padding:5px 10px;font-size:12px;border-radius:5px}
   button.btn:disabled{opacity:.4;cursor:not-allowed}
 
-  input,select{
+  input,select,textarea{
     font-family:var(--body);font-size:14px;color:var(--ink);background:var(--bg2);
     border:1.5px solid var(--line);border-radius:5px;padding:8px 10px;
   }
   input::placeholder{color:#5c6472}
-  input:focus,select:focus{outline:none;border-color:var(--flag);box-shadow:0 0 0 3px rgba(226,35,26,.22)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--flag);box-shadow:0 0 0 3px rgba(226,35,26,.22)}
   input.num{width:66px;text-align:center;font-family:var(--mono)}
   select option{background:var(--panel);color:var(--ink)}
   label.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
@@ -344,6 +344,8 @@
   .rc-story{font-size:16px;margin:18px 0;max-width:72ch}
   .story{max-width:68ch;margin:18px 0 22px;font-size:17px;line-height:1.6} .story p{margin:0 0 14px} .story p:last-child{margin-bottom:0}
   .story h3{margin:0 0 8px;font:italic 800 34px/1.08 var(--disp);color:#fff;text-wrap:balance} .story .dek{font-size:19px;line-height:1.4;color:var(--steel);margin-bottom:16px}
+  .story .by{margin:0 0 16px;font-size:14px;color:var(--steel)} .story .by b{color:var(--ink)} .rumor,.story .rumor{color:var(--gold);font:700 15px/1.3 var(--semi);margin:0 0 8px} .news-item .rumor{font-size:inherit;color:var(--gold);font-style:normal}
+  .news-by{margin-top:auto} .what{display:block;margin-bottom:16px} .what .mini{display:block;margin:4px 0 8px} .what textarea{width:100%;box-sizing:border-box;min-height:104px;resize:vertical;line-height:1.45}
   .news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px} .news .card,.tk-list .card{margin:0}
   .news-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
   .news-item:hover,.tk-item:hover{background:var(--hi)} .news-item b{font:italic 800 24px/1.1 var(--disp);color:#fff;text-wrap:balance} .news-dek{color:var(--steel);line-height:1.45}
@@ -870,7 +872,7 @@ function seasonPayload(s){
     teams:(s.teams||[]).map(t=>({name:t.name, color:t.color||null, ...(t.logo?{logo:t.logo}:{})})),
     races:(s.races||[]).map(r=>({
       id:r.id, name:r.name, type:r.type||'short', date:r.date||'', phase:r.phase||'regular',
-      entries:r.entries||[],
+      entries:r.entries||[], note:r.note||'',
       results: r.results && r.results.length ? r.results.map(x=>({num:x.num, start:x.start??null, lap1:x.lap1??null, lap2:x.lap2??null, finish:x.finish}))
         .sort((a,b)=> a.finish-b.finish || (a.num<b.num?-1:1)) : null
     })),
@@ -954,7 +956,7 @@ async function loadFromTables(){
       teams: teams.filter(mine).map(t=>({name:t.name, color:t.color, ...(t.logo?{logo:t.logo}:{})})),
       races: races.filter(mine).map(r=>({
         id:r.id, name:r.name, type:r.type||'short', date:r.race_date||'',
-        phase:r.phase||'regular', entries:r.entries||[], results:resByRace[r.id]||null
+        phase:r.phase||'regular', entries:r.entries||[], note:r.note||'', results:resByRace[r.id]||null
       })),
       fights: fights.filter(mine).map(f=>({winner:f.winner, loser:f.loser, tie:!!f.tie}))
     };
@@ -1602,6 +1604,7 @@ function routeHash(){
     : driverDetailNum!=null ? 'driver/'+encodeURIComponent(driverDetailNum)
     : currentTab==='enter' && enterTargetId ? 'enter/'+encodeURIComponent(enterTargetId)
     : currentTab==='tracks' && trackOpen ? 'tracks/'+encodeURIComponent(trackOpen)
+    : currentTab==='news' && newsOpen ? 'news/'+encodeURIComponent(newsOpen)
     : currentTab==='rivalries' && rivals ? 'rivalries/'+encodeURIComponent(rivals.join('|'))
     : currentTab==='trophies' && cabinetCar ? 'trophies/'+encodeURIComponent(cabinetCar) : currentTab;
   return '#/'+(DB_ROOT ? DB_ROOT.activeSeason : '')+'/'+part;
@@ -1629,6 +1632,7 @@ function readRoute(){
   if(TABS.includes(tab)) currentTab = tab;
   if(tab==='enter') enterTargetId = val;
   if(tab==='tracks') trackOpen = val;
+  if(tab==='news') newsOpen = val;
   if(tab==='rivalries') rivals = val && val.split('|').length===2 ? val.split('|') : null;
   if(tab==='trophies' && val) cabinetCar = canonNum(val);
 }
@@ -1643,6 +1647,7 @@ function go(tab, opts={}){
   currentTab = tab; driverDetailNum = null; recapRaceId = null; sortState = null;
   if(tab==='enter') enterTargetId = opts.race || null;
   if(tab==='tracks') trackOpen = opts.track || null;
+  if(tab==='news') newsOpen = opts.story || null;
   render(); pushRoute(); window.scrollTo(0,0);
 }
 function openDriver(num){ driverDetailNum = num; recapRaceId = null; render(); pushRoute(); window.scrollTo(0,0); }
@@ -1657,7 +1662,7 @@ function setActiveSeason(id){
 /* Redraws that the user didn't ask for (sync, or a field losing focus) wait until
    they are not typing in a field and not halfway through a tap. */
 let renderQueued = false, pointerIsDown = false;
-const isEditing = ()=>{ const a=document.activeElement; return !!a && view.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName) && !/^(checkbox|file)$/.test(a.type); };
+const isEditing = ()=>{ const a=document.activeElement; return !!a && view.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|file)$/.test(a.type); };
 function requestRender(){ renderQueued = true; setTimeout(flushRender, 0); }
 function flushRender(){
   if(!renderQueued || pointerIsDown || isEditing() || document.getElementById('fieldPicker')) return;
@@ -1665,7 +1670,7 @@ function flushRender(){
   const sig = el=> el.tagName+el.id+JSON.stringify(el.dataset), a = document.activeElement;
   const was = a && view.contains(a) ? sig(a) : null;
   render();
-  if(was){ const el=[...view.querySelectorAll('input,select,button,a')].find(x=>sig(x)===was); if(el) el.focus({preventScroll:true}); }
+  if(was){ const el=[...view.querySelectorAll('input,select,textarea,button,a')].find(x=>sig(x)===was); if(el) el.focus({preventScroll:true}); }
 }
 view.addEventListener('focusout', ()=> setTimeout(flushRender, 60));
 document.addEventListener('pointerdown', ()=>{ pointerIsDown = true; }, true);
@@ -1700,6 +1705,7 @@ function bindCarLinks(){
     a.onclick=(e)=>{ e.preventDefault(); if(a.dataset.raceSeason) setActiveSeason(a.dataset.raceSeason); openRace(a.dataset.raceLink); };
   });
   view.querySelectorAll('[data-go]').forEach(b=> b.onclick=()=> go(b.dataset.go));
+  view.querySelectorAll('[data-story]').forEach(b=> b.onclick=()=> go('news',{story:b.dataset.story}));
   view.querySelectorAll('[data-track]').forEach(b=> b.onclick=e=>{ e.preventDefault(); go('tracks',{track:b.dataset.track}); });
   view.querySelectorAll('[data-car]').forEach(b=> b.onclick=()=> openDriver(b.dataset.car));
 }
@@ -2119,7 +2125,7 @@ function renderRecap(){
         <div class="row" style="gap:8px;margin-top:6px">${seasonHasTypes(activeSeasonObj())?typeChip(race.type):''}${d.phase==='playoff'?'<span class="chip playoff">Playoff</span>':''}
           <span class="mini">${race.date?esc(niceDate(race.date))+' · ':''}${esc(activeSeasonObj().label)} · ${d.results.length} cars</span>${trackLink(race)}</div>
       </div>
-      <div class="row">${nav(d.tl[d.idx-1],'← Previous race')}${nav(d.tl[d.idx+1],'Next race →')}<button class="btn ghost sm" id="rcEdit">Edit result</button></div>
+      <div class="row">${nav(d.tl[d.idx-1],'← Previous race')}${nav(d.tl[d.idx+1],'Next race →')}<button class="btn ghost sm" id="rcEdit">Edit result</button><button class="btn ghost sm" id="rcNote">${race.note?'Edit':'Add'} what happened</button></div>
     </div>
     ${storyBlock(storyOf('report',race))}
     <div class="rc-top">
@@ -2153,6 +2159,7 @@ function renderRecap(){
 
   document.getElementById('rcBack').onclick = ()=>go('schedule');
   document.getElementById('rcEdit').onclick = ()=>go('enter',{race:race.id});
+  document.getElementById('rcNote').onclick = ()=>{ go('enter',{race:race.id}); const b=document.getElementById('raceNote'); b.focus({preventScroll:true}); b.closest('label').scrollIntoView({block:'center'}); };
   prepareRecapImage(d);
 }
 
@@ -2163,8 +2170,16 @@ function renderRecap(){
 const NEWS_URL = 'https://raw.githubusercontent.com/dragonpharaoh7/hotwheelsracing/news/stories.json';
 let news = [], newsAt = 0;
 try{ news = readNews(JSON.parse(localStorage.getItem('hwrs:news'))); }catch(e){}
+// The writers are characters. style.md says how each one writes.
+const WRITERS = {
+  facts:  {name:'Ruth Calloway', job:'Race reporter'},
+  data:   {name:'Desmond Fipps', job:'By the numbers'},
+  opinion:{name:'Gil Brannock',  job:'Opinion'},
+  rumor:  {name:'The Pit Rat',   job:'The Dirt Sheet'}
+};
+const writerOf = x=> x.kind==='feature' ? x.writer : x.kind==='track' ? 'data' : 'facts';
 function readNews(file){
-  return (file && Array.isArray(file.stories) ? file.stories : []).filter(x=> x && typeof x.headline==='string' && Array.isArray(x.body) && x.body.every(p=>typeof p==='string'));
+  return (file && Array.isArray(file.stories) ? file.stories : []).filter(x=> x && (x.kind!=='feature' || typeof x.id==='string' && typeof x.date==='string' && Array.isArray(x.races) && Object.hasOwn(WRITERS,x.writer)) && typeof x.headline==='string' && Array.isArray(x.body) && x.body.every(p=>typeof p==='string'));
 }
 async function loadNews(){
   if(Date.now()-newsAt < 300000) return;       // GitHub serves the same copy for five minutes anyway
@@ -2193,22 +2208,46 @@ function storyOf(kind, race){
   return x && x.stamp===raceStamp(s,race) ? x : null;
 }
 const copy = t=> esc(t||'').replace(/\bNo\. (?=\d)/g,'No.\u00a0');      // keep "No. 46" on one line
-const storyBlock = x=> !x ? '' : `<article class="story"><h3>${copy(x.headline)}</h3>${x.dek?`<p class="dek">${copy(x.dek)}</p>`:''}${x.body.map(p=>`<p>${copy(p)}</p>`).join('')}</article>`;
+const RUMOR = 'Rumor, made up for fun';
+const storyBlock = x=>{ if(!x) return ''; const w = WRITERS[writerOf(x)];
+  return `<article class="story">${writerOf(x)==='rumor'?`<p class="rumor">${RUMOR}</p>`:''}<h3>${copy(x.headline)}</h3>${x.dek?`<p class="dek">${copy(x.dek)}</p>`:''}<p class="by"><b>${w.name}</b> ${w.job}</p>${x.body.map(p=>`<p>${copy(p)}</p>`).join('')}</article>`; };
+// Columns on other topics. Each lists the races it was written after, and is hidden while any of them has changed since.
+function featureOk(x){
+  const s = activeSeasonObj();
+  if(x.kind!=='feature' || x.season!==s.id) return false;
+  const races = x.races.map(id=> s.races.find(r=>r.id===id && r.results));
+  return races.every(Boolean) && x.stamp===digest(races.map(r=>raceStamp(s,r)).join());
+}
 // This season's stories, newest first, with the next race's preview on top.
 function seasonNews(){
   const runs = [...raceTimeline('regular'), ...raceTimeline('playoff')].reverse(), open = sortedRaces().filter(({r})=>!r.results);
-  return [...open.map(x=>({...x, x:storyOf('preview',x.r)})), ...runs.map(x=>({...x, x:storyOf('report',x.r)}))].filter(o=>o.x);
+  const out = runs.map(x=>({...x, x:storyOf('report',x.r)})).filter(o=>o.x);
+  news.filter(featureOk).sort((a,b)=> a.date.localeCompare(b.date)).forEach(x=>{
+    const i = out.findIndex(o=> (o.r ? o.r.date||'9' : o.x.date) <= x.date);
+    out.splice(i<0 ? out.length : i, 0, {x});
+  });
+  return [...open.map(x=>({...x, x:storyOf('preview',x.r)})).filter(o=>o.x), ...out];
 }
-const storyMeta = ({r,num,x})=> [x.kind==='preview'?'Up next':'', esc(raceTitle(r,num)), r.date?esc(niceDate(r.date)):''].filter(Boolean).join(' · ');
+const storyMeta = ({r,num,x})=> (r ? [x.kind==='preview'?'Up next':'', esc(raceTitle(r,num)), r.date?esc(niceDate(r.date)):'']
+  : [x.writer==='rumor' ? `<b class="rumor">${RUMOR}</b>` : WRITERS[x.writer].job, esc(niceDate(x.date))]).filter(Boolean).join(' · ');
+const storyTo = o=> o.r ? `data-race-link="${esc(o.r.id)}"` : `data-story="${esc(o.x.id)}"`;
 function newsCard(){
-  const o = seasonNews().find(o=>o.x.kind==='report'); if(!o) return '';
-  return `<div class="ph-card"><h2>News</h2><button class="news-lead" data-race-link="${esc(o.r.id)}"><b>${copy(o.x.headline)}</b><span>${copy(o.x.dek||'')}</span></button><button class="btn" data-go="news">All stories</button></div>`;
+  const o = seasonNews().find(o=>o.x.kind!=='preview'); if(!o) return '';
+  return `<div class="ph-card"><h2>News</h2><button class="news-lead" ${storyTo(o)}><span class="mini">${storyMeta(o)}</span><b>${copy(o.x.headline)}</b><span>${copy(o.x.dek||'')}</span></button><button class="btn" data-go="news">All stories</button></div>`;
 }
+let newsOpen = null;          // the id of the column being read, or null for the list
 function renderNews(){
-  const list = seasonNews();
+  const list = seasonNews(), open = newsOpen && list.find(o=>o.x.id===newsOpen);
+  if(open){
+    view.innerHTML = `<button class="dd-back" id="newsBack">← All stories</button><p class="mini" style="margin:14px 0 0">${esc(niceDate(open.x.date))}</p>${storyBlock(open.x)}
+      ${open.x.writer==='rumor'?'<p class="mini">The Dirt Sheet is invented gossip about toy cars. The results and standings on this site are the real ones.</p>':''}`;
+    document.getElementById('newsBack').onclick = ()=>go('news');
+    return;
+  }
   view.innerHTML = `<h2 class="sec">News</h2>
-    ${list.length ? `<div class="news">${list.map((o,i)=>{ const won = o.r.results ? o.r.results.filter(x=>x.finish===1).map(x=>x.num) : [];
-      return `<button class="card news-item${i?'':' first'}" data-race-link="${esc(o.r.id)}"><span class="mini">${storyMeta(o)}</span>${won.length?`<span class="news-no">${won.map(n=>carNo(n,'big')).join('')}</span>`:''}<b>${copy(o.x.headline)}</b><span class="news-dek">${copy(o.x.dek||'')}</span></button>`; }).join('')}</div>`
+    ${list.length ? `<div class="news">${list.map((o,i)=>{ const won = o.r && o.r.results ? o.r.results.filter(x=>x.finish===1).map(x=>x.num) : [];
+      return `<button class="card news-item${i?'':' first'}" ${storyTo(o)}><span class="mini">${storyMeta(o)}</span>${won.length?`<span class="news-no">${won.map(n=>carNo(n,'big')).join('')}</span>`:''}<b>${copy(o.x.headline)}</b><span class="news-dek">${copy(o.x.dek||'')}</span><span class="mini news-by">${WRITERS[writerOf(o.x)].name}</span></button>`; }).join('')}</div>
+      <p class="mini" style="margin-top:16px">Claude writes these stories from the league’s results. The writers are characters.</p>`
       : `<div class="empty">No stories for ${esc(activeSeasonObj().label)} yet. They are written after each race.</div>`}`;
 }
 
@@ -3093,6 +3132,8 @@ let enterTargetId = null;
 // Typed but unsaved positions, kept per race so nothing wipes them: not a sync,
 // a tab change, a different race, or a reload.
 const drafts = (()=>{ try{ return JSON.parse(localStorage.getItem('hwrs:drafts')||'{}') || {}; }catch(e){ return {}; } })();
+// The "What happened" text sits in the same draft as the positions, under a key no car can have.
+const NOTE_KEY = '~note', NOTE_MAX = 1500;
 function saveDrafts(){ try{ localStorage.setItem('hwrs:drafts', JSON.stringify(drafts)); }catch(e){} }
 function dropDraft(id){ delete drafts[id]; saveDrafts(); }
 
@@ -3158,10 +3199,13 @@ function renderEnter(){
         <div class="row" style="gap:8px">${race.results?'':`<button class="btn sm" data-race-link="${esc(raceId)}">Race intro</button>`}<button class="btn ghost sm" id="editFieldBtn">Edit entered cars</button></div>
       </div>
       <div class="divider"></div>
-      ${draft?`<div class="draftbar mini"><span>These are unsaved positions, kept on this device.</span><button class="btn ghost sm" id="dropDraft">Discard</button></div>`:''}
+      ${draft?`<div class="draftbar mini"><span>These are unsaved changes, kept on this device.</span><button class="btn ghost sm" id="dropDraft">Discard</button></div>`:''}
       <div class="grid-entry" id="entryGrid">${entryRows}</div>
       ${legend? `<div class="divider"></div><div class="row" style="gap:12px">${legend}</div>`:''}
       <div class="divider"></div>
+      <label class="what" for="raceNote"><b>What happened (optional)</b>
+        <span class="mini">Crashes, big passes, how it was won. The news stories use this, and anyone with the site link can read it.</span>
+        <textarea id="raceNote" rows="4" maxlength="${NOTE_MAX}">${esc(draft && draft[NOTE_KEY]!=null ? draft[NOTE_KEY] : race.note||'')}</textarea></label>
       <div class="savebar">
         <div class="mini" id="entryHint" role="status"></div>
         <div class="row" style="gap:10px">
@@ -3225,8 +3269,11 @@ function renderEnter(){
       </div>`;
     bindCarLinks();
   }
+  const noteBox = document.getElementById('raceNote');
+  const keepDraft = ()=>{ drafts[raceId] = {...buffer(), [NOTE_KEY]:noteBox.value}; saveDrafts(); };
+  noteBox.oninput = keepDraft;
   inputs.forEach((inp,i)=>{
-    inp.oninput = ()=>{ drafts[raceId] = buffer(); saveDrafts(); refresh(); };
+    inp.oninput = ()=>{ keepDraft(); refresh(); };
     inp.onkeydown = e=>{
       if(e.key!=='Enter') return;
       e.preventDefault();
@@ -3252,6 +3299,7 @@ function renderEnter(){
     if(c.warn.length && !confirm('Please check:\n\n• '+c.warn.join('\n• ')+'\n\nSave anyway?')) return;
     // Season 1 rows also carry lap positions, which this screen doesn't show.
     race.results = c.rows.map(r=>({...(old[r.num]||{}), ...r}));
+    race.note = noteBox.value.trim();
     dropDraft(raceId); saveDB(); pad.race = null;
     toast(`${race.name} saved`);
     standingsPhase = race.phase==='playoff' ? 'playoff' : 'regular';
@@ -3313,7 +3361,7 @@ function openFieldPicker(raceId){
     picked.forEach(n=>{ if(!DB.cars.some(c=>c.num===n)) DB.cars.push({num:n, team:'', active:true, driver:DB_ROOT.drivers[n]||''}); });
     r.entries = picked.slice();
     if(cut.length){ r.results = r.results.filter(x=>picked.includes(x.num)); if(!r.results.length) r.results=null; }
-    if(drafts[raceId]){ Object.keys(drafts[raceId]).forEach(n=>{ if(!picked.includes(n)) delete drafts[raceId][n]; }); saveDrafts(); }
+    if(drafts[raceId]){ Object.keys(drafts[raceId]).forEach(n=>{ if(n!==NOTE_KEY && !picked.includes(n)) delete drafts[raceId][n]; }); saveDrafts(); }
     saveDB(); d.close(); render(); toast(`Field set to ${picked.length} cars`);
   };
   paint(); d.showModal();

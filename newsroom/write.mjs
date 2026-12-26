@@ -12,9 +12,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { facts, trackFacts, nextRace, stamp, tracks, trackStamp } from './facts.mjs';
+import { facts, trackFacts, seasonFacts, nextRace, stamp, noteStamp, featureStamp, tracks, trackStamp } from './facts.mjs';
 
 const MODEL = 'claude-opus-5-6', MAX_PER_RUN = 6, MAX_PER_DAY = 12;
+const COLUMN_DAYS = 3;         // columns on other topics are only written within this many days of a race
+const COLUMNISTS = ['data','opinion','rumor'];      // race reports are the race reporter's, see style.md
 const QUIET_MINUTES = 10;      // wait for whoever is entering a race to finish fixing it
 
 export async function loadLeague(sb){
@@ -40,7 +42,7 @@ export async function loadLeague(sb){
         cars: cars.filter(mine).map(c=>({num:num(c.car_num), team:c.team||''})),
         races: races.filter(mine).map(r=>{
           const res = results.filter(x=>x.race_id===r.id).map(x=>({num:num(x.car_num), start:x.start_pos, lap1:x.lap1, lap2:x.lap2, finish:x.finish}));
-          return { id:r.id, name:r.name, type:r.type||'short', date:r.race_date||'', phase:r.phase||'regular', entries:(r.entries||[]).map(num), results:res.length?res:null };
+          return { id:r.id, name:r.name, type:r.type||'short', date:r.race_date||'', phase:r.phase||'regular', entries:(r.entries||[]).map(num), note:r.note||'', results:res.length?res:null };
         }),
         fights: fights.filter(mine).map(f=>({winner:num(f.winner), loser:num(f.loser), tie:!!f.tie})) };
     })
@@ -48,19 +50,38 @@ export async function loadLeague(sb){
   return root;
 }
 
-// What should have a story: every finished race of the newest season, the race up next, and every named track.
-export function wanted(root){
+// Race dates are the league's local dates.
+const localDay = t=> new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(t);
+const daysBetween = (a,b)=> Math.round((Date.parse(b)-Date.parse(a))/864e5);
+
+// What should have a story: every finished race of the newest season, the race up next, every named track,
+// and one column a day for a few days after a race, from whichever columnist has waited longest.
+export function wanted(root, stories=[], now=new Date()){
   const s = root.seasons.at(-1), out = [];
   if(s){
     s.races.filter(r=>r.results).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'))
-      .forEach(r=> out.push({kind:'report', season:s.id, race:r.id, date:r.date, stamp:stamp(s,r), facts:()=>facts(root,s,r.id)}));
+      .forEach(r=> out.push({kind:'report', season:s.id, race:r.id, date:r.date, stamp:stamp(s,r), ...(noteStamp(r)?{note:noteStamp(r)}:{}), facts:()=>facts(root,s,r.id)}));
     const next = nextRace(s);
     if(next?.r.entries.length) out.push({kind:'preview', season:s.id, race:next.r.id, date:next.r.date, stamp:stamp(s,next.r), facts:()=>facts(root,s,next.r.id)});
   }
   Object.entries(tracks(root)).forEach(([key,runs])=> out.push({kind:'track', track:key, stamp:trackStamp(runs), facts:()=>trackFacts(root,key)}));
+  if(s){
+    const run = s.races.filter(r=>r.results), today = localDay(now), mine = stories.filter(x=>x.kind==='feature' && x.season===s.id);
+    const column = (id,writer,date,races)=>({kind:'feature', season:s.id, id, writer, date, races, stamp:featureStamp(s,races), facts:()=>seasonFacts(root,s,races)});
+    // A corrected result hides the columns written after that race, so check those again.
+    mine.forEach(x=>{ const races = x.races.filter(id=>run.some(r=>r.id===id)); if(races.length) out.push(column(x.id, x.writer, x.date, races)); });
+    const fresh = run.some(r=>{ const d = r.date ? daysBetween(r.date,today) : -1; return d>=0 && d<=COLUMN_DAYS; });
+    if(fresh && !mine.some(x=>x.date===today)){
+      const last = w=> mine.filter(x=>x.writer===w).map(x=>x.date).sort().at(-1) || '';
+      const writer = COLUMNISTS.reduce((a,b)=> last(b)<last(a) ? b : a);
+      out.push(column(`${today}-${writer}`, writer, today, run.map(r=>r.id)));
+    }
+  }
   return out;
 }
-const slot = x=> [x.kind, x.season||'', x.race||x.track].join('/');
+const slot = x=> [x.kind, x.season||'', x.race||x.track||x.id].join('/');
+const version = x=> x && x.stamp+'~'+(x.note||'');
+const WRITER = {report:'facts', preview:'facts', track:'data'};
 
 const FORMAT = {type:'json_schema', schema:{type:'object', additionalProperties:false, required:['headline','dek','body'], properties:{
   headline:{type:'string'}, dek:{type:'string', description:'One sentence under the headline. Empty for a track.'}, body:{type:'array', items:{type:'string'}, description:'The paragraphs.'}}}};
@@ -77,19 +98,21 @@ async function ask(client, system, content){
 }
 
 export async function writeStory(client, style, item, stories){
-  const recent = stories.filter(x=>(x.kind==='track')===(item.kind==='track')).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const desk = x=> x.kind==='feature' ? 'column' : x.kind==='track' ? 'track' : 'race';
+  const recent = stories.filter(x=>desk(x)===desk(item) && slot(x)!==slot(item)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const show = x=> [x.headline, x.dek, ...x.body].filter(Boolean).join('\n');
   const file = JSON.stringify(item.facts(), null, 1);
-  const brief = `Write a ${item.kind}.\n\n<facts>\n${file}\n</facts>\n\n<recent_stories>\n${recent.slice(0,4).map(show).join('\n\n---\n\n')}\n</recent_stories>\n\n<older_headlines>\n${recent.slice(4,30).map(x=>x.headline).join('\n')}\n</older_headlines>`;
+  const writer = `You are writing as the "${item.writer||WRITER[item.kind]}" writer.`;
+  const brief = `Write a ${item.kind}. ${writer}\n\n<facts>\n${file}\n</facts>\n\n<recent_stories>\n${recent.slice(0,4).map(show).join('\n\n---\n\n')}\n</recent_stories>\n\n<older_headlines>\n${recent.slice(4,30).map(x=>x.headline).join('\n')}\n</older_headlines>`;
   const draft = await ask(client, style, brief);
-  return ask(client, style, `Check this ${item.kind} before it runs.\n\n<facts>\n${file}\n</facts>\n\n<draft>\n${JSON.stringify(draft)}\n</draft>\n\nGo through every claim: numbers, places, names, who raced, who did not, firsts, streaks and comparisons. Fix anything the facts do not support, with as little rewriting as you can. Return the story. If nothing is wrong, return it unchanged.`);
+  return ask(client, style, `Check this ${item.kind} before it runs. ${writer}\n\n<facts>\n${file}\n</facts>\n\n<draft>\n${JSON.stringify(draft)}\n</draft>\n\nGo through every claim: numbers, places, names, who raced, who did not, firsts, streaks and comparisons. Fix anything the facts do not support, with as little rewriting as you can. In a rumor column, invented gossip is allowed within the rumor writer's rules; anything it says about a result, a standing or a fight must still be true. Return the story. If nothing is wrong, return it unchanged.`);
 }
 
 export async function run({root, dir, client, now=new Date(), log=console.log}){
   const at = path.join(dir,'stories.json'), todoAt = path.join(dir,'todo.json');
   const file = fs.existsSync(at) ? JSON.parse(fs.readFileSync(at,'utf8')) : {v:1, stories:[]};
   const have = Object.fromEntries(file.stories.map(x=>[slot(x),x]));
-  const missing = wanted(root).filter(x=> have[slot(x)]?.stamp!==x.stamp);
+  const missing = wanted(root, file.stories, now).filter(x=> version(have[slot(x)])!==version(x));
   const todo = list=> fs.writeFileSync(todoAt, JSON.stringify({v:1, todo:list.map(x=>({...x, facts:x.facts()}))}, null, 1)+'\n');
   if(!missing.length){ log('Every story is up to date.'); todo([]); return 0; }
   log('To write:', missing.map(slot).join(', '));
@@ -113,8 +136,8 @@ export async function run({root, dir, client, now=new Date(), log=console.log}){
       if([401,402,403].includes(e.status)) break;      // a bad key or no credit will fail for the rest too
     }
   }
-  const done = new Set(file.stories.map(x=>slot(x)+x.stamp));
-  todo(missing.filter(x=>!done.has(slot(x)+x.stamp)));
+  const done = new Set(file.stories.map(x=>slot(x)+version(x)));
+  todo(missing.filter(x=>!done.has(slot(x)+version(x))));
   return failed;
 }
 
