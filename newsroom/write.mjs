@@ -93,8 +93,8 @@ export async function run({root, dir, client, now=new Date(), log=console.log}){
   const todo = list=> fs.writeFileSync(todoAt, JSON.stringify({v:1, todo:list.map(x=>({...x, facts:x.facts()}))}, null, 1)+'\n');
   if(!missing.length){ log('Every story is up to date.'); todo([]); return 0; }
   log('To write:', missing.map(slot).join(', '));
-  if(root.savedAt && now-new Date(root.savedAt) < QUIET_MINUTES*60000){ log('The league was edited a moment ago. Next run.'); return 0; }
   if(!client){ todo(missing); log('No ANTHROPIC_API_KEY, so the facts are in todo.json.'); return 0; }
+  if(root.savedAt && now-new Date(root.savedAt) < QUIET_MINUTES*60000){ log('The league was edited a moment ago. Next run.'); return 0; }
 
   const today = file.stories.filter(x=> x.at && now-new Date(x.at) < 864e5).length;
   const batch = missing.slice(0, Math.max(0, Math.min(MAX_PER_RUN, MAX_PER_DAY-today)));
