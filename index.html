@@ -342,6 +342,17 @@
   .rc-num{font-family:var(--disp);font-style:italic;font-weight:800;font-size:30px;line-height:1;color:#fff}
   .rc-card.win .rc-num{font-size:52px}
   .rc-story{font-size:16px;margin:18px 0;max-width:72ch}
+  .story{max-width:68ch;margin:18px 0 22px;font-size:17px;line-height:1.6} .story p{margin:0 0 14px} .story p:last-child{margin-bottom:0}
+  .story h3{margin:0 0 8px;font:italic 800 34px/1.08 var(--disp);color:#fff;text-wrap:balance} .story .dek{font-size:19px;line-height:1.4;color:var(--steel);margin-bottom:16px}
+  .news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px} .news .card,.tk-list .card{margin:0}
+  .news-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+  .news-item:hover,.tk-item:hover{background:var(--hi)} .news-item b{font:italic 800 24px/1.1 var(--disp);color:#fff;text-wrap:balance} .news-dek{color:var(--steel);line-height:1.45}
+  .news-item.first{grid-column:1/-1;border-top:4px solid var(--flag)} .news-item.first b{font-size:34px} .news-no{display:flex;gap:10px;font-size:38px;line-height:1}
+  .tk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px} .tk-item{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+  .tk-item b,.tk-item .mini,.tk-row .mini{display:block} .tk-item .mini,.tk-row .mini{margin-top:3px} .tk-item .cn{flex:none;font-size:26px;min-width:62px} .tk-item > span:first-child{min-width:0}
+  .tk-rows{padding:4px 16px} .tk-row{display:flex;align-items:center;gap:14px;min-height:58px;border-bottom:1px solid var(--line)} .tk-row:last-child{border-bottom:0} .tk-row .carlink{flex:none;min-width:70px} .tk-row .cn{font-size:26px}
+  .tk-stats{grid-template-columns:repeat(3,minmax(0,1fr))} .tk-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font:600 15px var(--semi)}
+  .news-lead{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:500 16px/1.4 var(--semi)} .news-lead b{font:italic 800 25px/1.1 var(--disp);color:#fff} .news-lead span{color:var(--steel)}
   .rc-full{margin-top:14px}
   .rc-share{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
   .rc-share img{width:min(270px,100%);height:auto;aspect-ratio:4/5;background:var(--bg2);border:1px solid var(--line2);border-radius:4px}
@@ -439,6 +450,7 @@
     .grid-entry{grid-template-columns:1fr}
     .in-hero{padding:18px 14px} .in-cars{grid-template-columns:repeat(4,minmax(0,1fr))} .in-stats{grid-template-columns:1fr 1fr} .in-stats .card:last-child:nth-child(odd){grid-column:1/3} .in-hero .btn{flex:1 1 auto}
     .two{grid-template-columns:minmax(0,1fr)} .badges{grid-template-columns:1fr 1fr} .champ{gap:14px} .champ svg{width:60px;height:60px} .pill-toggle button{padding:9px 12px}
+    .news,.tk-list{grid-template-columns:1fr} .story h3,.news-item.first b{font-size:29px}
     .rc-top{grid-template-columns:1fr 1fr} .rc-card.win{grid-column:1/3} .rc-card{padding:14px}
     table.data{font-size:13.5px}
     table.data th{padding:8px 6px;font-size:10px;letter-spacing:.02em} table.data td{padding:9px 6px}
@@ -595,6 +607,7 @@
 <nav class="tabs" id="tabs">
   <div class="wrap tabrow">
     <button data-tab="standings" class="on">Standings</button>
+    <button data-tab="news">News</button>
     <button data-tab="trends">Trends</button>
     <button data-tab="schedule">Schedule</button>
     <button data-tab="enter">Enter Race</button>
@@ -1168,7 +1181,7 @@ async function checkVersion(){
 }
 function wakeHandlers(){
   document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState==='visible') checkVersion();
+    if(document.visibilityState==='visible'){ checkVersion(); loadNews(); }
     else if(saveTimer) syncNow();         // leaving: don't sit on a queued save
   });
   window.addEventListener('online', ()=>{ retryDelay=0; syncNow(); });
@@ -1201,6 +1214,7 @@ async function boot(){
   setSyncState();
   if(!CONFIGURED) return;
   wakeHandlers();
+  loadNews();
   await syncNow();
   if(!DB_ROOT) render();
 }
@@ -1580,13 +1594,14 @@ const isPhone = ()=> PHONE.matches;
 let currentTab = PHONE.matches ? 'home' : 'standings';
 let sortState = null;         // null = the season's official order
 let driverDetailNum = null;   // when set, show the driver detail page instead of the tab
-const TABS = ['home','league','calendar','standings','constructors','trends','starts','schedule','enter','cars','drivers','teams','fights','rivalries','trophies','rules','data'];
+const TABS = ['home','news','tracks','league','calendar','standings','constructors','trends','starts','schedule','enter','cars','drivers','teams','fights','rivalries','trophies','rules','data'];
 
 /* Every screen has an address (#/S2/enter/r5), so Back and refresh behave. */
 function routeHash(){
   const part = recapRaceId!=null ? 'race/'+encodeURIComponent(recapRaceId)
     : driverDetailNum!=null ? 'driver/'+encodeURIComponent(driverDetailNum)
     : currentTab==='enter' && enterTargetId ? 'enter/'+encodeURIComponent(enterTargetId)
+    : currentTab==='tracks' && trackOpen ? 'tracks/'+encodeURIComponent(trackOpen)
     : currentTab==='rivalries' && rivals ? 'rivalries/'+encodeURIComponent(rivals.join('|'))
     : currentTab==='trophies' && cabinetCar ? 'trophies/'+encodeURIComponent(cabinetCar) : currentTab;
   return '#/'+(DB_ROOT ? DB_ROOT.activeSeason : '')+'/'+part;
@@ -1613,6 +1628,7 @@ function readRoute(){
   if(recapRaceId!=null) currentTab = 'schedule';
   if(TABS.includes(tab)) currentTab = tab;
   if(tab==='enter') enterTargetId = val;
+  if(tab==='tracks') trackOpen = val;
   if(tab==='rivalries') rivals = val && val.split('|').length===2 ? val.split('|') : null;
   if(tab==='trophies' && val) cabinetCar = canonNum(val);
 }
@@ -1626,6 +1642,7 @@ window.addEventListener('popstate', e=>{
 function go(tab, opts={}){
   currentTab = tab; driverDetailNum = null; recapRaceId = null; sortState = null;
   if(tab==='enter') enterTargetId = opts.race || null;
+  if(tab==='tracks') trackOpen = opts.track || null;
   render(); pushRoute(); window.scrollTo(0,0);
 }
 function openDriver(num){ driverDetailNum = num; recapRaceId = null; render(); pushRoute(); window.scrollTo(0,0); }
@@ -1683,6 +1700,7 @@ function bindCarLinks(){
     a.onclick=(e)=>{ e.preventDefault(); if(a.dataset.raceSeason) setActiveSeason(a.dataset.raceSeason); openRace(a.dataset.raceLink); };
   });
   view.querySelectorAll('[data-go]').forEach(b=> b.onclick=()=> go(b.dataset.go));
+  view.querySelectorAll('[data-track]').forEach(b=> b.onclick=e=>{ e.preventDefault(); go('tracks',{track:b.dataset.track}); });
   view.querySelectorAll('[data-car]').forEach(b=> b.onclick=()=> openDriver(b.dataset.car));
 }
 
@@ -1742,7 +1760,7 @@ function render(){
   redrawTrend = null;
   if(recapRaceId!=null) renderRecap();
   else if(driverDetailNum!=null) renderDriverDetail(driverDetailNum);
-  else ({standings:renderStandings, constructors:renderConstructors, starts:renderStarts, rivalries:renderRivalries, trophies:renderTrophies, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
+  else ({news:renderNews, tracks:renderTracks, standings:renderStandings, constructors:renderConstructors, starts:renderStarts, rivalries:renderRivalries, trophies:renderTrophies, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
     cars:renderCars, drivers:renderDrivers, teams:renderTeams, fights:renderFights, rules:renderRules, data:renderData,
     calendar:renderSchedule, home:renderStandings, league:renderStandings, ...(isPhone() ? PHONE_VIEWS : {})}[currentTab])();
   phoneFrame();
@@ -2099,10 +2117,11 @@ function renderRecap(){
       <div>
         <h2 class="sec rc-title">${esc(raceTitle(race,d.num))}</h2>
         <div class="row" style="gap:8px;margin-top:6px">${seasonHasTypes(activeSeasonObj())?typeChip(race.type):''}${d.phase==='playoff'?'<span class="chip playoff">Playoff</span>':''}
-          <span class="mini">${race.date?esc(niceDate(race.date))+' · ':''}${esc(activeSeasonObj().label)} · ${d.results.length} cars</span></div>
+          <span class="mini">${race.date?esc(niceDate(race.date))+' · ':''}${esc(activeSeasonObj().label)} · ${d.results.length} cars</span>${trackLink(race)}</div>
       </div>
       <div class="row">${nav(d.tl[d.idx-1],'← Previous race')}${nav(d.tl[d.idx+1],'Next race →')}<button class="btn ghost sm" id="rcEdit">Edit result</button></div>
     </div>
+    ${storyBlock(storyOf('report',race))}
     <div class="rc-top">
       ${card(d.winners.length>1?'Winners':'Winner', d.winners, x=>[x.start!=null?'Started '+ordinal(x.start):'', d.byPoints?x.pts+' points':''].filter(Boolean).join(' · '), 'win')}
       ${card('Biggest mover', d.climbers, x=>`Up ${placesWord(x.gain)}, ${trip(x)}`)}
@@ -2136,6 +2155,115 @@ function renderRecap(){
   document.getElementById('rcEdit').onclick = ()=>go('enter',{race:race.id});
   prepareRecapImage(d);
 }
+
+/* ===== NEWS =====
+   Stories are written by newsroom/write.mjs and kept in stories.json on the "news" branch.
+   Each carries a stamp of the results it was written from. If a result is changed afterwards the
+   stamps stop matching and the story is hidden until it has been rewritten. */
+const NEWS_URL = 'https://raw.githubusercontent.com/dragonpharaoh7/hotwheelsracing/news/stories.json';
+let news = [], newsAt = 0;
+try{ news = readNews(JSON.parse(localStorage.getItem('hwrs:news'))); }catch(e){}
+function readNews(file){
+  return (file && Array.isArray(file.stories) ? file.stories : []).filter(x=> x && typeof x.headline==='string' && Array.isArray(x.body) && x.body.every(p=>typeof p==='string'));
+}
+async function loadNews(){
+  if(Date.now()-newsAt < 300000) return;       // GitHub serves the same copy for five minutes anyway
+  newsAt = Date.now();
+  try{
+    const res = await fetch(NEWS_URL); if(!res.ok) return;
+    const text = await res.text(), list = readNews(JSON.parse(text));
+    if(!list.length || JSON.stringify(list)===JSON.stringify(news)) return;
+    news = list; try{ localStorage.setItem('hwrs:news', text); }catch(e){}
+    if(DB_ROOT) requestRender();
+  }catch(e){ newsAt = 0; }                     // offline: keep the saved copy, try again next time
+}
+const trackKey = name=> name.replace(/\s*\((race|round)\s*\d+\)\s*$/i,'').trim().toLowerCase();
+const trackName = name=> name.replace(/\s*\((race|round)\s*\d+\)\s*$/i,'').trim();
+const unnamedRace = r=> /^(Playoff )?Race \d+$/i.test(r.name);
+// The next three match newsroom/facts.mjs.
+const digest = text=>{ let h = 5381; for(const c of text) h = (h*33 ^ c.codePointAt(0))>>>0; return h.toString(36); };
+function raceStamp(s, race){
+  return digest(race.results
+    ? race.results.map(x=>[x.num,x.start??'',x.finish].join(':')).sort().join('|')+'~'+race.name
+    : [...(race.entries||[])].sort().join('|')+'~'+race.name+'~'+s.races.filter(r=>r.results).map(r=>raceStamp(s,r)).join());
+}
+const trackStamp = runs=> digest(runs.map(({s,r})=>raceStamp(s,r)).join());
+function storyOf(kind, race){
+  const s = activeSeasonObj(), x = news.find(x=> x.kind===kind && x.season===s.id && x.race===race.id);
+  return x && x.stamp===raceStamp(s,race) ? x : null;
+}
+const copy = t=> esc(t||'').replace(/\bNo\. (?=\d)/g,'No.\u00a0');      // keep "No. 46" on one line
+const storyBlock = x=> !x ? '' : `<article class="story"><h3>${copy(x.headline)}</h3>${x.dek?`<p class="dek">${copy(x.dek)}</p>`:''}${x.body.map(p=>`<p>${copy(p)}</p>`).join('')}</article>`;
+// This season's stories, newest first, with the next race's preview on top.
+function seasonNews(){
+  const runs = [...raceTimeline('regular'), ...raceTimeline('playoff')].reverse(), open = sortedRaces().filter(({r})=>!r.results);
+  return [...open.map(x=>({...x, x:storyOf('preview',x.r)})), ...runs.map(x=>({...x, x:storyOf('report',x.r)}))].filter(o=>o.x);
+}
+const storyMeta = ({r,num,x})=> [x.kind==='preview'?'Up next':'', esc(raceTitle(r,num)), r.date?esc(niceDate(r.date)):''].filter(Boolean).join(' · ');
+function newsCard(){
+  const o = seasonNews().find(o=>o.x.kind==='report'); if(!o) return '';
+  return `<div class="ph-card"><h2>News</h2><button class="news-lead" data-race-link="${esc(o.r.id)}"><b>${copy(o.x.headline)}</b><span>${copy(o.x.dek||'')}</span></button><button class="btn" data-go="news">All stories</button></div>`;
+}
+function renderNews(){
+  const list = seasonNews();
+  view.innerHTML = `<h2 class="sec">News</h2>
+    ${list.length ? `<div class="news">${list.map((o,i)=>{ const won = o.r.results ? o.r.results.filter(x=>x.finish===1).map(x=>x.num) : [];
+      return `<button class="card news-item${i?'':' first'}" data-race-link="${esc(o.r.id)}"><span class="mini">${storyMeta(o)}</span>${won.length?`<span class="news-no">${won.map(n=>carNo(n,'big')).join('')}</span>`:''}<b>${copy(o.x.headline)}</b><span class="news-dek">${copy(o.x.dek||'')}</span></button>`; }).join('')}</div>`
+      : `<div class="empty">No stories for ${esc(activeSeasonObj().label)} yet. They are written after each race.</div>`}`;
+}
+
+/* ===== TRACK GUIDES ===== */
+let trackOpen = null;         // the key of the track being read, or null for the list
+// Every scored race at each named track, oldest first, over all seasons.
+function trackRuns(){
+  const map = {};
+  allRuns().forEach(x=>{ if(!unnamedRace(x.r)) (map[trackKey(x.r.name)] = map[trackKey(x.r.name)] || []).push(x); });
+  return map;
+}
+const trackLink = race=> trackRuns()[trackKey(race.name)] ? `<a href="#" class="tk-link" data-track="${esc(trackKey(race.name))}">Track guide</a>` : '';
+const winnersOf = r=> r.results.filter(x=>x.finish===1);
+// Average finish of the cars that started in the first four.
+function frontFour(runs){
+  const f = runs.flatMap(({r})=> r.results.filter(x=>x.start!=null && x.start<=4).map(x=>x.finish));
+  return f.length ? f.reduce((a,b)=>a+b,0)/f.length : null;
+}
+function renderTracks(){
+  const map = trackRuns(), runs = map[trackOpen];
+  if(!runs){
+    const list = Object.entries(map).sort((a,b)=> trackName(a[1][0].r.name).localeCompare(trackName(b[1][0].r.name)));
+    view.innerHTML = `${isPhone()?'':subnav()}<h2 class="sec">Track guides</h2>
+      ${list.length ? `<p class="lead">Every named track that has held a race. The number is the latest winner there.</p><div class="tk-list">${list.map(([k,l])=>{ const last = l[l.length-1];
+        return `<button class="card tk-item" data-track="${esc(k)}"><span><b>${esc(trackName(last.r.name))}</b><span class="mini">${[seasonHasTypes(last.s)?esc(last.r.type):'', plural(l.length,'race')].filter(Boolean).join(' · ')}</span></span>${winnersOf(last.r).map(x=>carNo(x.num)).join('')}</button>`; }).join('')}</div>`
+      : '<div class="empty">Tracks show up here once a race with a track name has been scored.</div>'}`;
+    return;
+  }
+  const last = runs[runs.length-1], x = news.find(x=>x.kind==='track' && x.track===trackOpen), note = x && x.stamp===trackStamp(runs) ? x : null;
+  const all = runs.flatMap(run=> run.r.results.map(q=>({...q, run}))), started = all.filter(q=>q.start!=null);
+  const climb = Math.max(0,...started.map(q=>q.start-q.finish)), climbers = climb ? started.filter(q=>q.start-q.finish===climb) : [];
+  const front = frontFour(runs), wins = runs.flatMap(run=> winnersOf(run.r).map(q=>({...q, run})));
+  const rank = Object.values(map).map(l=>frontFour(l)).filter(v=>v!=null).sort((a,b)=>a-b);
+  const cars = {}; all.forEach(q=> (cars[q.num] = cars[q.num] || []).push(q.finish));
+  const back = Object.entries(cars).filter(([,f])=>f.length>1).map(([num,f])=>({num, n:f.length, avg:f.reduce((a,b)=>a+b,0)/f.length, best:Math.min(...f)})).sort((a,b)=>a.avg-b.avg || byCarNum(a.num,b.num));
+  const poles = started.filter(q=>q.start===1), tile = (k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const row = (num,main,small,val='')=>`<div class="tk-row">${carNoLink(num,'bar')}<span>${main}<span class="mini">${small}</span></span>${val}</div>`;
+  view.innerHTML = `${isPhone()?'':subnav()}
+    <button class="dd-back" id="tkBack">← All tracks</button>
+    <h2 class="sec rc-title">${esc(trackName(last.r.name))}</h2>
+    <div class="row" style="gap:8px;margin:6px 0 14px">${seasonHasTypes(last.s)?typeChip(last.r.type):''}<span class="mini">${plural(runs.length,'race')} held</span></div>
+    ${storyBlock(note)}
+    <div class="stat-cards tk-stats">
+      ${tile(wins.length>1?'Winners started':'Winner started', wins.map(q=>q.start==null?'—':ordinal(q.start)).join(', '))}
+      ${poles.length?tile(`Front car finished`, poles.map(q=>ordinal(q.finish)).join(', ')):''}
+      ${front!=null?tile('First four starters averaged', ordinalAvg(front)):''}
+    </div>
+    ${front!=null && rank.length>2?`<p class="mini">${front===rank[0]?'Kinder to the front of the grid than any other track.':front===rank[rank.length-1]?'Harder on the front of the grid than any other track.':`Across all ${rank.length} tracks, that average runs from ${fmt(rank[0],1)} to ${fmt(rank[rank.length-1],1)}. Lower means a good start held up.`}</p>`:''}
+    <h2 class="sec rc-h">Races here</h2>
+    <div class="card tk-rows">${[...runs].reverse().map(run=> winnersOf(run.r).map(q=>row(q.num, `<b>${raceLink(run, run.r.date?niceDate(run.r.date):run.r.name)}</b>`, [esc(run.s.label), 'won by '+(esc(nameOf(q.num))||'No. '+esc(q.num)), q.start!=null?'started '+ordinal(q.start):''].filter(Boolean).join(' · '))).join('')).join('')}</div>
+    ${climbers.length?`<h2 class="sec rc-h">Biggest climb here</h2><div class="card tk-rows">${climbers.map(q=>row(q.num, `<b>${ordinal(q.start)} to ${ordinal(q.finish)}</b>`, [esc(nameOf(q.num)), q.run.r.date?niceDate(q.run.r.date):''].filter(Boolean).join(' · '))).join('')}</div>`:''}
+    ${back.length?`<h2 class="sec rc-h">Cars that have been back</h2><div class="card tk-rows">${back.slice(0,8).map(c=>row(c.num, `<b>Average finish ${fmt(c.avg,1)}</b>`, `${plural(c.n,'race')} here · best ${ordinal(c.best)}`)).join('')}</div>`:''}`;
+  document.getElementById('tkBack').onclick = ()=>go('tracks');
+}
+const ordinalAvg = v=> fmt(v,1).replace(/\.0$/,'');
 
 /* ===== PRE-RACE INTRO =====
    Shown at a race's address until it has a result; after that the recap takes over. */
@@ -2233,11 +2361,12 @@ function renderIntro(){
       <div class="in-k">${playoff?'Playoff race · ':race.name==='Race '+d.num?'':'Race '+d.num+' · '}Up next</div>
       <h2 class="in-title">${esc(race.name)}</h2>
       <div class="row" style="gap:8px">${d.typed?typeChip(race.type):''}${playoff?'<span class="chip playoff">Playoff</span>':''}
-        <span class="mini">${race.date?esc(niceDate(race.date))+' · ':''}${esc(activeSeasonObj().label)} · ${cars.length} cars</span></div>
+        <span class="mini">${race.date?esc(niceDate(race.date))+' · ':''}${esc(activeSeasonObj().label)} · ${cars.length} cars</span>${trackLink(race)}</div>
       <div class="in-cars">${[...cars].sort((a,b)=>byCarNum(a.num,b.num)).map((c,k)=>`<div class="in-car" style="--i:${k/2};${carTeamColor(c.num)?`border-bottom-color:${carTeamColor(c.num)}`:''}">${logoImg(c.num,24)}${carNoLink(c.num,'')}</div>`).join('')}</div>
       ${picked?'':'<p class="mini">No cars have been picked for this race, so every active car is shown.</p>'}
       <div class="row"><button class="btn flag" id="inEnter">Enter result →</button><button class="btn ghost" id="inField">${picked?'Change cars':'Pick cars'}</button></div>
     </div>
+    ${storyBlock(storyOf('preview',race))}
     ${notes.length?`<p class="rc-story">${notes.join(' ')}</p>`:''}
     ${cards?`<div class="in-stats" style="--cols:${i===6?3:i}">${cards}</div>`:'<p class="rc-story">No races have been scored this season, so there are no numbers to preview yet.</p>'}
     </div>
@@ -2612,10 +2741,10 @@ function trackRecordCard(num){
 // Views that sit under another tab: the tab stays lit and a switch at the top moves between them.
 const SUBVIEWS = {
   standings:[['standings','Cars'],['constructors','Constructors']],
-  trends:[['trends','Trends'],['starts','Starting spots']],
+  trends:[['trends','Trends'],['starts','Starting spots'],['tracks','Tracks']],
   fights:[['fights','Fights'],['rivalries','Rivalries']]
 };
-const PARENT_TAB = {constructors:'standings', starts:'trends', rivalries:'fights', calendar:'schedule', home:'standings', league:'standings'};
+const PARENT_TAB = {constructors:'standings', starts:'trends', tracks:'trends', rivalries:'fights', calendar:'schedule', home:'standings', league:'standings'};
 function subnav(){
   const list = SUBVIEWS[PARENT_TAB[currentTab] || currentTab] || [];
   return `<div class="subnav" role="group" aria-label="View">${list.map(([k,t])=>`<button class="${k===currentTab?'on':''}" aria-pressed="${k===currentTab}" data-go="${k}">${t}</button>`).join('')}</div>`;
@@ -3833,7 +3962,7 @@ function replaceLeague(root){
    every other page is the same page restyled by the phone CSS. */
 const PHONE_VIEWS = {home:renderHome, schedule:renderPhoneRaces, drivers:renderPhoneCars, league:renderLeague};
 const PHONE_PAGES = {   // tab: [title, bottom tab it belongs to]
-  home:['Racing Series','home'], schedule:['Races','schedule'], calendar:['Edit schedule','schedule'], enter:['Enter race','schedule'],
+  home:['Racing Series','home'], news:['News','home'], tracks:['Track guides','league'], schedule:['Races','schedule'], calendar:['Edit schedule','schedule'], enter:['Enter race','schedule'],
   standings:['Standings','standings'], constructors:['Standings','standings'], drivers:['Cars','drivers'], cars:['Manage cars','drivers'],
   league:['League','league'], teams:['Teams','league'], trends:['Trends','league'], starts:['Starting spots','league'], fights:['Fights','league'],
   rivalries:['Rivalries','league'], trophies:['Trophy room','league'], rules:['Rulebook','league'], data:['Backup and sync','league']};
@@ -3901,6 +4030,7 @@ function renderHome(){
       ${field.length<=24?`<div class="ph-nums">${[...field].sort(byCarNum).map(n=>carNo(n,'')).join('')}</div>`:''}
       <button class="btn flag" id="homeRec">${drafts[next.race.id]?'Resume race entry':'Record race'}</button>
       <button class="btn" data-race-link="${esc(next.race.id)}">Race preview</button></div>` : ''}
+    ${newsCard()}
     ${last ? `<div class="ph-list"><h2>Last race: ${esc(raceTitle(last.r,last.num))}</h2>
       ${[...last.r.results].sort((a,b)=>a.finish-b.finish).slice(0,3).map(x=>phoneRow(x.num,{lead:x.finish, fin:true, value:metricFor(last.r.phase==='playoff'?'playoff':'regular')==='points'?'+'+pointsForFinish(x.finish):'', sub:x.start!=null?`<small>Started ${ordinal(x.start)}</small>`:''})).join('')}
       <button class="ph-row" data-race-link="${esc(last.r.id)}"><span class="nm">Full result</span><span class="go" aria-hidden="true">›</span></button></div>` : ''}
@@ -3929,7 +4059,7 @@ function renderPhoneRaces(){
       const note = r.results ? [...raceFacts(r), r.results.length+' cars'] : [...raceFacts(r), raceField(r).length+' cars', drafts[r.id]?'started, not saved':'', sug&&sug.race===r?'suggested next':''].filter(Boolean);
       return `<button class="ph-row" data-race-link="${esc(r.id)}"><span class="nm">${esc(raceTitle(r,num))}<small>${note.join(' · ')}</small>${won.length?`<small>Won by ${listNames(won,n=>carDriver(n)?esc(carDriver(n)):'No. '+esc(n))}</small>`:''}</span>${won.map(phoneNo).join('')}<span class="go" aria-hidden="true">›</span></button>`; }).join('')}</div>`
       : '<div class="empty">No races on the schedule yet.</div>'}
-    <div class="ph-list">${todo.length?phoneLink('enter','Record a race'):''}${phoneLink('calendar','Edit schedule','Add or remove races, set tracks, types and dates')}</div>`;
+    <div class="ph-list">${todo.length?phoneLink('enter','Record a race'):''}${phoneLink('tracks','Track guides','Winners and what a good start is worth at each track')}${phoneLink('calendar','Edit schedule','Add or remove races, set tracks, types and dates')}</div>`;
   view.querySelectorAll('[data-show]').forEach(b=> b.onclick=()=>{ phoneRaces=b.dataset.show; render(); });
 }
 
@@ -3989,6 +4119,7 @@ function renderLeague(){
     ${group('Stats',[
       phoneLink('trends','Trends','Season chart and track-type records'),
       phoneLink('starts','Starting spots','How each place on the grid turns out'),
+      phoneLink('tracks','Track guides','Winners and what a good start is worth at each track'),
       phoneLink('constructors','Constructors',con?`${esc(con.name)} lead${regularSeasonComplete()?' at the end':''} with ${con.pts} points`:'Team championship')])}
     ${group('Run the league',[
       phoneLink('rules','Rulebook','Rules, points tables and open rulings'),

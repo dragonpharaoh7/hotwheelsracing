@@ -1,0 +1,61 @@
+# Writes the league's news: race reports, the intro for the next race, and track notes.
+#
+# The stories live in stories.json on the "news" branch, which the site reads. Keeping them off main
+# means a new story never republishes the site.
+#
+# To have Claude write them here, add a repository secret named ANTHROPIC_API_KEY. Without it, this only
+# lists what needs writing in todo.json on the same branch.
+name: News
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'     # twice an hour
+  workflow_dispatch:           # run by hand from the Actions tab
+
+permissions:
+  contents: write              # to save stories.json on the news branch
+  actions: write               # only for the "Stay enabled" step
+
+concurrency: news
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # GitHub switches off scheduled workflows after 60 days without a commit.
+      - name: Stay enabled
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/news.yml/enable"
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/checkout@v5
+        with:
+          ref: news
+          path: news
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Install
+        run: npm install @supabase/supabase-js@2 @anthropic-ai/sdk@1 --no-save
+
+      - name: Write
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node newsroom/write.mjs news
+
+      - name: Save
+        if: always()
+        working-directory: news
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name 'league-news'
+          git config user.email 'actions@users.noreply.github.com'
+          git commit -m 'Update the news'
+          git push
