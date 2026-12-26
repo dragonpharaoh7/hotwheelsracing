@@ -3955,14 +3955,14 @@ let carFind = '';
 function renderPhoneCars(){
   const byPoints = activeSeasonObj().regularMetric==='points', stand = {};
   phaseStandings('regular').forEach((r,i)=> stand[r.num]={...r, pos:i+1});
-  const cars = DB.cars.filter(c=>c.active || stand[c.num]).sort((a,b)=> (stand[a.num]?stand[a.num].pos:999)-(stand[b.num]?stand[b.num].pos:999) || byCarNum(a.num,b.num));
+  const cars = DB.cars.filter(c=>c.active || stand[c.num]).sort((a,b)=> byCarNum(a.num,b.num));
   const named = cars.filter(c=>c.driver).length;
   view.innerHTML = `
     <input type="search" class="ph-find" id="carFind" placeholder="Number, driver or team" aria-label="Find a car" value="${esc(carFind)}">
     <div class="ph-grid">${cars.map(c=>{ const s=stand[c.num], [name,cls]=phoneName(c.num);
       return `<button class="ph-tile" style="--c:${barColor(c.num)}" data-car="${esc(c.num)}" data-find="${esc([c.num,c.driver||'',c.team||''].join(' ').toLowerCase())}">${carNo(c.num,'')}<span class="${cls.trim()}">${name}</span><small>${s?`${ordinal(s.pos)} · ${byPoints?s.pts+' pts':'avg '+fmt(s.avgFinish,1)}`:'No races yet'}</small></button>`; }).join('')}</div>
     <p class="empty" id="carNone" hidden>No car matches that.</p>
-    <p class="ph-note">In ${esc(activeSeasonObj().label)} regular-season order. ${named} of ${cars.length} cars have a driver name. The rest show their team.</p>
+    <p class="ph-note">In car number order. Places are from the ${esc(activeSeasonObj().label)} regular season. ${named} of ${cars.length} cars have a driver name. The rest show their team.</p>
     <div class="ph-list">${phoneLink('cars','Manage cars','Add cars, name drivers, set teams')}${phoneLink('teams','Teams','Names, colors, logos and team form')}</div>`;
   const box = document.getElementById('carFind');
   const filter = ()=>{ carFind = box.value; const q = carFind.trim().toLowerCase().replace(/^(#|no\.?\s+)/,''); let n=0;
