@@ -345,7 +345,7 @@
   .story{max-width:68ch;margin:18px 0 22px;font-size:17px;line-height:1.6} .story p{margin:0 0 14px} .story p:last-child{margin-bottom:0}
   .story h3{margin:0 0 8px;font:italic 800 34px/1.08 var(--disp);color:#fff;text-wrap:balance} .story .dek{font-size:19px;line-height:1.4;color:var(--steel);margin-bottom:16px}
   .story .by{margin:0 0 16px;font-size:14px;color:var(--steel)} .story .by b{color:var(--ink)} .rumor,.story .rumor{color:var(--gold);font:700 15px/1.3 var(--semi);margin:0 0 8px} .news-item .rumor{font-size:inherit;color:var(--gold);font-style:normal}
-  .news-by{margin-top:auto} .what{display:block;margin-bottom:16px} .what .mini{display:block;margin:4px 0 8px} .what textarea{width:100%;box-sizing:border-box;min-height:104px;resize:vertical;line-height:1.45}
+  .nil{max-width:68ch;border-top:1px solid var(--line);padding-top:12px} .news-by{margin-top:auto} .what{display:block;margin-bottom:16px} .what .mini{display:block;margin:4px 0 8px} .what textarea{width:100%;box-sizing:border-box;min-height:104px;resize:vertical;line-height:1.45}
   .news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px} .news .card,.tk-list .card{margin:0}
   .news-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
   .news-item:hover,.tk-item:hover{background:var(--hi)} .news-item b{font:italic 800 24px/1.1 var(--disp);color:#fff;text-wrap:balance} .news-dek{color:var(--steel);line-height:1.45}
@@ -2208,7 +2208,7 @@ function storyOf(kind, race){
   return x && x.stamp===raceStamp(s,race) ? x : null;
 }
 const copy = t=> esc(t||'').replace(/\bNo\. (?=\d)/g,'No.\u00a0');      // keep "No. 46" on one line
-const RUMOR = 'Rumor, made up for fun';
+const RUMOR = 'Rumor';
 const storyBlock = x=>{ if(!x) return ''; const w = WRITERS[writerOf(x)];
   return `<article class="story">${writerOf(x)==='rumor'?`<p class="rumor">${RUMOR}</p>`:''}<h3>${copy(x.headline)}</h3>${x.dek?`<p class="dek">${copy(x.dek)}</p>`:''}<p class="by"><b>${w.name}</b> ${w.job}</p>${x.body.map(p=>`<p>${copy(p)}</p>`).join('')}</article>`; };
 // Columns on other topics. Each lists the races it was written after, and is hidden while any of them has changed since.
@@ -2240,7 +2240,7 @@ function renderNews(){
   const list = seasonNews(), open = newsOpen && list.find(o=>o.x.id===newsOpen);
   if(open){
     view.innerHTML = `<button class="dd-back" id="newsBack">← All stories</button><p class="mini" style="margin:14px 0 0">${esc(niceDate(open.x.date))}</p>${storyBlock(open.x)}
-      ${open.x.writer==='rumor'?'<p class="mini">The Dirt Sheet is invented gossip about toy cars. The results and standings on this site are the real ones.</p>':''}`;
+      ${open.x.writer==='rumor'?'<p class="mini nil">Made up for fun, about a toy car league. Names, images and likenesses here are the league’s characters. Any match to a real person, team or brand is not a claim about them, and none of them are affiliated with this site or endorse it.</p>':''}`;
     document.getElementById('newsBack').onclick = ()=>go('news');
     return;
   }
