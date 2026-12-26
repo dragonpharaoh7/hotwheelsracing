@@ -344,7 +344,7 @@
   .rc-story{font-size:16px;margin:18px 0;max-width:72ch}
   .story{max-width:68ch;margin:18px 0 22px;font-size:17px;line-height:1.6} .story p{margin:0 0 14px} .story p:last-child{margin-bottom:0}
   .story h3{margin:0 0 8px;font:italic 800 34px/1.08 var(--disp);color:#fff;text-wrap:balance} .story .dek{font-size:19px;line-height:1.4;color:var(--steel);margin-bottom:16px}
-  .story .by{margin:0 0 16px;font-size:14px;color:var(--steel)} .story .by b{color:var(--ink)} .rumor,.story .rumor{color:var(--gold);font:700 15px/1.3 var(--semi);margin:0 0 8px} .news-item .rumor{font-size:inherit;color:var(--gold);font-style:normal}
+  .story .by{margin:0 0 16px;font-size:14px;color:var(--steel)} .story .by b{color:var(--ink)}
   .nil{max-width:68ch;border-top:1px solid var(--line);padding-top:12px} .news-by{margin-top:auto} .what{display:block;margin-bottom:16px} .what .mini{display:block;margin:4px 0 8px} .what textarea{width:100%;box-sizing:border-box;min-height:104px;resize:vertical;line-height:1.45}
   .news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px} .news .card,.tk-list .card{margin:0}
   .news-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
@@ -2208,9 +2208,8 @@ function storyOf(kind, race){
   return x && x.stamp===raceStamp(s,race) ? x : null;
 }
 const copy = t=> esc(t||'').replace(/\bNo\. (?=\d)/g,'No.\u00a0');      // keep "No. 46" on one line
-const RUMOR = 'Rumor';
 const storyBlock = x=>{ if(!x) return ''; const w = WRITERS[writerOf(x)];
-  return `<article class="story">${writerOf(x)==='rumor'?`<p class="rumor">${RUMOR}</p>`:''}<h3>${copy(x.headline)}</h3>${x.dek?`<p class="dek">${copy(x.dek)}</p>`:''}<p class="by"><b>${w.name}</b> ${w.job}</p>${x.body.map(p=>`<p>${copy(p)}</p>`).join('')}</article>`; };
+  return `<article class="story"><h3>${copy(x.headline)}</h3>${x.dek?`<p class="dek">${copy(x.dek)}</p>`:''}<p class="by"><b>${w.name}</b> ${w.job}</p>${x.body.map(p=>`<p>${copy(p)}</p>`).join('')}</article>`; };
 // Columns on other topics. Each lists the races it was written after, and is hidden while any of them has changed since.
 function featureOk(x){
   const s = activeSeasonObj();
@@ -2229,7 +2228,7 @@ function seasonNews(){
   return [...open.map(x=>({...x, x:storyOf('preview',x.r)})).filter(o=>o.x), ...out];
 }
 const storyMeta = ({r,num,x})=> (r ? [x.kind==='preview'?'Up next':'', esc(raceTitle(r,num)), r.date?esc(niceDate(r.date)):'']
-  : [x.writer==='rumor' ? `<b class="rumor">${RUMOR}</b>` : WRITERS[x.writer].job, esc(niceDate(x.date))]).filter(Boolean).join(' · ');
+  : [WRITERS[x.writer].job, esc(niceDate(x.date))]).filter(Boolean).join(' · ');
 const storyTo = o=> o.r ? `data-race-link="${esc(o.r.id)}"` : `data-story="${esc(o.x.id)}"`;
 function newsCard(){
   const o = seasonNews().find(o=>o.x.kind!=='preview'); if(!o) return '';

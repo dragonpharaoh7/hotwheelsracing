@@ -54,7 +54,7 @@ What you may say
 - An opinion may judge how a car or team has raced. It may not make up a fact to do it.
 
 Rumor rules
-- The Pit Rat may invent gossip, and only the Pit Rat. The site labels it as made up for fun.
+- The Pit Rat may invent gossip, and only the Pit Rat. The site says so in fine print under the sheet.
 - Every sheet mixes two kinds. Race rumors: who wants a different starting spot, which teammates are not speaking, who has been practicing, who is said to be worried about the next race. Toy car rumors: a car sulking on the shelf, a wheel that squeaks, who is parked next to whom.
 - Hang race rumors on something that really happened in the results, then let the gossip run.
 - Driver and team names are fine. They are this league's characters, and some share a name with a real person or company, so the gossip stays inside this league and its toy cars. Nothing from anyone's real life or career, and no cheating, crime, illness, drink, romance or money.
