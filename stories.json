@@ -468,6 +468,40 @@
     "The No. 46 has not been back in its case since it won on Christmas. It is parked on the windowsill with a strand of tinsel over the roof, and Cereal Winners Motor Sports is in no hurry to move it. The other cars in the stable are reported to be tired of the view.",
     "Heard at Junkyard Dogs Racing: a squeak. Front axle, No. 47, ever since it went from second to last at Big Splash Mountain. The team has 14 starts and no wins this season, so new wheels are being discussed for more than one car."
    ]
+  },
+  {
+   "kind": "feature",
+   "season": "S2",
+   "id": "2026-12-27-data",
+   "writer": "data",
+   "date": "2026-12-27",
+   "races": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r8",
+    "r10",
+    "r11",
+    "r15",
+    "r16",
+    "r17",
+    "r18",
+    "r21",
+    "r26"
+   ],
+   "stamp": "thczmi",
+   "at": "2026-12-27T12:27:00.000Z",
+   "headline": "Finishing last is better for your next race than winning",
+   "dek": "Momentum is supposed to carry a car from one good day to another. I looked for it and found the opposite.",
+   "body": [
+    "Everybody in racing believes in momentum. A car that wins is hot, and a car that finishes last is in trouble. That is a claim about the next race, so it can be tested.",
+    "I took every winner this season and looked up where the same car finished the next time it raced. I did the same for every car that came last. Pure chance in a 16-car field gives you 8.5, and lower is better.",
+    "Nine winners have raced again. They averaged 7.7. Ten last-place cars have raced again, and they averaged 6.3.",
+    "The averages are not hiding anything. Half of the last-place cars came back to finish in the top three. The No. 6 and Fernando Flock’s No. 300 went from last to first. Only one winner reached the top three next time out, and that was the No. 94, which won again. Then it finished 13th.",
+    "Nineteen cases is a small pile, and I do not think losing is a strategy. I do think a finish tells you about the day it happened and very little about the one after.",
+    "Larry Pear-son finished last on Christmas in the No. 16. If anybody writes that car off before its next start, take the other side."
+   ]
   }
  ]
 }
