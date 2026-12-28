@@ -1782,7 +1782,7 @@ function oddsText(p){
   const col = p>=0.85?'var(--flag2)' : p>=0.4?'var(--gold)' : p>0.1?'var(--muted)':'var(--flag)';
   return `<span style="color:${col}">${pct}</span>`;
 }
-let standingsPhase = 'regular';   // 'regular' | 'playoff'
+let standingsPhase = 'regular';   // 'regular' | 'today' | 'playoff'
 function renderStandings(){
   const season = activeSeasonObj();
   const hasPO = seasonHasPlayoffs();
@@ -1790,6 +1790,19 @@ function renderStandings(){
   // are already complete (e.g. 2024) OR its regular season is finished (playoffs may begin).
   const poVisible = hasPO && (season.playoffComplete || regularSeasonComplete());
   if(standingsPhase==='playoff' && !poVisible) standingsPhase='regular';
+  // The playoff field "if it ended today" only means something mid-season, with seeding by points.
+  const todayVisible = season.regularMetric==='points' && season.playoffMetric==='points'
+    && !regularSeasonComplete() && regularRaces().some(r=>r.results);
+  if(standingsPhase==='today' && !todayVisible) standingsPhase='regular';
+
+  const phaseToggle = poVisible || todayVisible ? `
+    <div class="pill-toggle" role="group" aria-label="Season phase">${[['regular','Regular season'],...(todayVisible?[['today','If it ended today']]:[]),...(poVisible?[['playoff','Playoffs']]:[])].map(([k,t])=>
+      `<button class="${standingsPhase===k?'on':''}" aria-pressed="${standingsPhase===k}" data-phase="${k}">${t}</button>`).join('')}
+    </div>` : '';
+  const bindPhase = ()=> view.querySelectorAll('[data-phase]').forEach(b=>{
+    b.onclick=()=>{ standingsPhase=b.dataset.phase; sortState=null; renderStandings(); };
+  });
+  if(standingsPhase==='today'){ view.innerHTML = subnav()+endedToday(phaseToggle); bindPhase(); bindCarLinks(); return; }
 
   const metric = standingsPhase==='playoff' ? season.playoffMetric : season.regularMetric;
   const byPoints = metric==='points';
@@ -1812,12 +1825,6 @@ function renderStandings(){
   if(standingsPhase==='regular' && byPoints && regScored>0 && regScored<regRaces.length){
     proj = simulatePlayoffs(3000);
   }
-
-  const phaseToggle = poVisible ? `
-    <div class="pill-toggle" role="group" aria-label="Season phase">
-      <button class="${standingsPhase==='regular'?'on':''}" data-phase="regular">Regular season</button>
-      <button class="${standingsPhase==='playoff'?'on':''}" data-phase="playoff">Playoffs</button>
-    </div>` : '';
 
   // Champion / provisional banner (playoff view only)
   const champ = seasonChampion();
@@ -1941,10 +1948,47 @@ function renderStandings(){
   const chip = view.querySelector('.ph-chips .on');
   if(chip) chip.parentElement.scrollLeft = chip.offsetLeft - 60;
   const un=document.getElementById('unsort'); if(un) un.onclick=()=>{ sortState=null; renderStandings(); };
-  view.querySelectorAll('[data-phase]').forEach(b=>{
-    b.onclick=()=>{ standingsPhase=b.dataset.phase; sortState=null; renderStandings(); };
-  });
+  bindPhase();
   bindCarLinks();
+}
+/* The playoff standings if the regular season stopped at the latest race: the top 16
+   with points reset to their seeding bonus, then the first cars to miss out. */
+function endedToday(toggle){
+  const rows = phaseStandings('regular'), field = rows.slice(0,16), out = rows.slice(16,24);
+  const last = field[field.length-1], first = out[0];
+  const reg = regularRaces(), scored = reg.filter(r=>r.results).length;
+  const proj = simulatePlayoffs(3000), odds = num=> oddsText(proj.odds[num]);
+  const who = r=> `No. ${esc(r.num)}${carDriver(r.num)?` (${esc(carDriver(r.num))})`:''}`;
+  const pts = n=> plural(n,'point');
+  // Level on points, the official order goes to differential, then wins, then average finish.
+  const edge = first && (last.diff!==first.diff ? `differential, ${signed(last.diff)} to ${signed(first.diff)}`
+    : last.wins!==first.wins ? `wins, ${last.wins} to ${first.wins}` : 'average finish');
+  const bubble = !first ? '' : last.pts===first.pts
+    ? `${who(last)} has the last spot. ${who(first)} is level on ${pts(last.pts)} and misses out on ${edge}.`
+    : `${who(last)} has the last spot, ${pts(last.pts-first.pts)} ahead of ${who(first)}.`;
+  const lead = `The playoffs as they would start after ${scored} of ${reg.length} races. The top 16 get in, points reset, and each car starts with its seeding bonus.`;
+  const gap = (r,i)=> i<16 ? (!first ? '' : r.pts===first.pts ? 'Level with 17th' : `${r.pts-first.pts} above 17th`)
+    : r.pts===last.pts ? 'Level with 16th' : `${last.pts-r.pts} behind 16th`;
+  const note = `Regular-season ties are broken by differential. Cars have not all run the same number of races. Playoff % is the chance of finishing in the top 16, from ${proj.iters.toLocaleString()} simulations of the remaining races with every entered car equally likely to win.`;
+
+  if(isPhone()){
+    const row = (r,i)=> phoneRow(r.num, {lead:i+1, value:i<16?BONUS[i+1]||0:'–', stat:r.pts,
+      sub:`<small>${[gap(r,i), plural(r.races,'race')].filter(Boolean).join(', ')}</small><small>${odds(r.num)} to make it</small>`});
+    return `${toggle}<p class="ph-note" style="margin:12px 0">${lead}${bubble?' '+bubble:''}</p>
+      <div class="ph-flat"><div class="ph-th" aria-hidden="true"><span style="width:22px">Seed</span><span style="width:58px;text-align:center">No.</span><span style="flex:1">Driver</span><span>Bonus</span><span style="width:48px;text-align:right">Season</span></div>
+        ${field.map(row).join('')}${out.length?`<div class="ph-cut">Playoff cut line. These cars would miss.</div>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</div>
+      <p class="ph-note">${note}</p>`;
+  }
+  const row = (r,i)=> `<tr${i===15&&first?' class="cutline"':''}>
+      <td class="pos">${i+1}</td>${carCells(r.num, r.wins?`<span class="win-badge">${r.wins}W</span>`:'')}
+      <td class="pts">${i<16?BONUS[i+1]||0:'–'}</td><td>${r.pts}</td><td>${gap(r,i)}</td>
+      <td>${r.races}</td><td>${signed(r.diff)}</td><td style="font-weight:600">${odds(r.num)}</td></tr>`;
+  return `<div class="flex-head"><div><h2 class="sec">If the season ended today</h2><p class="lead" style="margin:0">${lead}</p></div>${toggle}</div>
+    ${bubble?`<div class="card callout"><div><div class="mini callout-k">On the bubble</div><div class="callout-v">${bubble}</div></div></div>`:''}
+    <div class="card tight"><table class="data"><thead><tr><th class="l" style="width:34px">Seed</th><th class="no">No.</th><th class="l">Driver</th>
+      <th title="Seeding bonus, the points each car would start the playoffs with">Playoff pts</th><th>Season pts</th><th>Cut line</th><th>Races</th><th>Diff</th><th title="Simulated chance of finishing top 16">Playoff %</th></tr></thead>
+      <tbody>${field.map(row).join('')}${out.length?`<tr><td colspan="9" style="text-align:center;padding:4px 0"><span class="cutlabel">— these cars would miss —</span></td></tr>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</tbody></table></div>
+    <p class="mini" style="margin-top:10px">${note}</p>`;
 }
 
 /* ===== SCHEDULE ===== */
