@@ -1523,116 +1523,143 @@ function seasonChampion(){
    only if a future season's results actually show signal. */
 const FORM_WEIGHT = 0;
 
-/* Play the playoffs once from a seeded field and return the champion: seeding bonus
-   plus one full-field race per playoff race, every finishing order equally likely.
-   Ties go to differential, then wins, then average finish, as in the standings. */
-function drawChampion(seeds, races){
-  const n = seeds.length, start = seeds.map((_,i)=>i), finish = start.slice();
-  const pts = seeds.map((_,i)=>BONUS[i+1]||0), diff = seeds.map(()=>0), wins = diff.slice();
-  const mix = a=>{ for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } };
-  for(let r=0;r<races;r++){
-    mix(start); mix(finish);   // a[position] = car
-    for(let i=0;i<n;i++){ diff[start[i]] += i; diff[finish[i]] -= i; pts[finish[i]] += pointsForFinish(i+1); }
-    wins[finish[0]]++;
+/* The simulator. Self-contained, because it also runs as text inside a Web Worker.
+   Cars are indexes 0..n-1 in standings order. Each pass runs the open races, ranks the
+   cars, and plays the playoffs once from the resulting seeds. The random numbers are
+   seeded from the inputs, so every device shows the same odds for the same results. */
+function simKernel(job){
+  const {n, base, diff, wins, form, formWeight, races, field, poRaces, points, bonus, iters, seed} = job;
+  let a=seed|0, b=0x9e3779b9|0, c=0x243f6a88|0, d=1;   // sfc32
+  const rnd = k=>{ const t=(a+b|0)+d|0; d=d+1|0; a=b^b>>>9; b=c+(c<<3)|0; c=(c<<21|c>>>11)+t|0; return Math.floor((t>>>0)/4294967296*k); };
+  for(let i=0;i<20;i++) rnd(2);
+  // Unbiased Fisher-Yates: every ordering of the field equally likely.
+  const mix = x=>{ for(let i=x.length-1;i>0;i--){ const j=rnd(i+1), t=x[i]; x[i]=x[j]; x[j]=t; } };
+  // Form-weighted draw, kept only for a form weight above 0.
+  const weighted = x=>{
+    const left = Array.from(x, m=>({m, w:Math.pow(1/Math.max(0.5, form[m]||8.5), formWeight)}));
+    for(let i=0;i<x.length;i++){
+      let pick = left.reduce((t,e)=>t+e.w,0)*rnd(1e9)/1e9, k=0;
+      while(k<left.length-1 && (pick-=left[k].w)>0) k++;
+      x[i] = left.splice(k,1)[0].m;
+    }
+  };
+  const grids = races.map(r=>Int32Array.from(r)), orders = races.map(r=>Int32Array.from(r));
+  const pts = new Int32Array(n), df = new Int32Array(n), wn = new Int32Array(n), made = new Int32Array(n), titles = new Int32Array(n);
+  const f = Math.min(field, n), top = new Int32Array(f), topScore = new Float64Array(f);
+  const pp = new Int32Array(f), pd = new Int32Array(f), pw = new Int32Array(f), start = Int32Array.from(top.keys()), finish = Int32Array.from(top.keys());
+  // Points, then differential, then wins, as in the standings, packed into one number.
+  const score = (p,q,w)=> p*4e6+(q+1000)*1000+w;
+  let cutSum = 0;
+  for(let it=0; it<iters; it++){
+    pts.set(base); df.set(diff); wn.set(wins);
+    for(let r=0;r<races.length;r++){
+      const g=grids[r], o=orders[r];
+      mix(g); if(formWeight) weighted(o); else mix(o);
+      for(let i=0;i<g.length;i++){ df[g[i]]+=i; df[o[i]]-=i; pts[o[i]]+=points[i]; }
+      wn[o[0]]++;
+    }
+    let size=0;   // keep the best f cars, in order
+    for(let m=0;m<n;m++){
+      const v=score(pts[m],df[m],wn[m]);
+      if(size===f && v<=topScore[f-1]) continue;
+      let k = size<f ? size++ : f-1;
+      for(; k>0 && topScore[k-1]<v; k--){ topScore[k]=topScore[k-1]; top[k]=top[k-1]; }
+      topScore[k]=v; top[k]=m;
+    }
+    for(let k=0;k<f;k++) made[top[k]]++;
+    cutSum += pts[top[f-1]];
+    if(!poRaces) continue;
+    // Playoffs: seeding bonus plus one full-field race each.
+    for(let k=0;k<f;k++){ pp[k]=bonus[k]; pd[k]=0; pw[k]=0; }
+    for(let r=0;r<poRaces;r++){
+      mix(start); mix(finish);
+      for(let i=0;i<f;i++){ pd[start[i]]+=i; pd[finish[i]]-=i; pp[finish[i]]+=points[i]; }
+      pw[finish[0]]++;
+    }
+    let best=0, bestScore=-1, level=0;
+    for(let k=0;k<f;k++){
+      const v=score(pp[k],pd[k],pw[k]);
+      if(v>bestScore){ best=k; bestScore=v; level=1; }
+      else if(v===bestScore && rnd(++level)===0) best=k;   // still level: a fair draw
+    }
+    titles[top[best]]++;
   }
-  // Every car runs every playoff race, so average finish only matters through differential; a last tie is a coin flip.
-  let best = 0;
-  for(let i=1;i<n;i++){
-    const d = pts[i]-pts[best] || diff[i]-diff[best] || wins[i]-wins[best] || Math.random()-0.5;
-    if(d>0) best = i;
-  }
-  return seeds[best];
+  return {made:Array.from(made), titles:Array.from(titles), cutSum, iters};
 }
-let titleCache = {key:null, val:null};
+
+/* SIM_QUICK passes are drawn at once so the page never waits. SIM_FULL passes then run
+   in a background worker and replace them. Without workers the quick figures stay. */
+const SIM_QUICK = 3000, SIM_FULL = 100000;
+const simCache = new Map();   // inputs -> best result so far
+function runSim(inputs){
+  const key = JSON.stringify(inputs);
+  if(simCache.has(key)) return simCache.get(key);
+  let seed = 2166136261;
+  for(let i=0;i<key.length;i++) seed = Math.imul(seed^key.charCodeAt(i), 16777619);
+  const len = Math.max(inputs.field, ...inputs.races.map(r=>r.length));
+  const job = {...inputs, seed, points:Array.from({length:len},(_,i)=>pointsForFinish(i+1)), bonus:Array.from({length:inputs.field},(_,i)=>BONUS[i+1]||0)};
+  if(simCache.size>=12) simCache.delete(simCache.keys().next().value);
+  const quick = simKernel({...job, iters:SIM_QUICK});
+  simCache.set(key, quick);
+  try{
+    const url = URL.createObjectURL(new Blob([`onmessage=e=>postMessage((${simKernel})(e.data))`], {type:'text/javascript'}));
+    const w = new Worker(url), done = ()=>{ w.terminate(); URL.revokeObjectURL(url); quick.busy = false; };
+    quick.busy = true;
+    w.onmessage = e=>{ done(); simCache.set(key, e.data); refreshOdds(); };
+    w.onerror = ()=>{ done(); refreshOdds(); };
+    w.postMessage({...job, iters:SIM_FULL});
+  }catch(e){ quick.busy = false; }
+  return quick;
+}
+// Redraw the standings with the full odds, if they are still on screen, without moving anything.
+function refreshOdds(){
+  if(!view.querySelector('[data-odds]')) return;
+  const boxes = ()=> view.querySelectorAll('.ph-all,.ph-chips,.card.tight'), at = [...boxes()].map(b=>b.scrollLeft), y = scrollY;
+  const f = document.activeElement, sel = f && view.contains(f) ? ['data-phase','data-pstat','data-sort','data-go'].filter(k=>f.hasAttribute(k)).map(k=>`[${k}="${f.getAttribute(k)}"]`)[0] : null;
+  renderStandings();
+  boxes().forEach((b,i)=> b.scrollLeft = at[i]||0);
+  if(sel){ const el = view.querySelector(sel); if(el) el.focus({preventScroll:true}); }
+  scrollTo(scrollX, y);
+}
+const simNote = r=> `${r.iters.toLocaleString()} simulations${r.busy?` (running ${SIM_FULL.toLocaleString()} now)`:''}`;
+
 // Championship odds if the playoffs started now with these cars in this seed order.
-function titleOdds(seeds, iters=20000){
-  const races = activeSeasonObj().playoffCount||4, key = JSON.stringify([seeds, races, iters]);
-  if(titleCache.key===key) return titleCache.val;
-  const val = {}; seeds.forEach(n=> val[n]=0);
-  for(let i=0;i<iters;i++) val[drawChampion(seeds, races)]++;
+function titleOdds(seeds){
+  const n = seeds.length, zero = seeds.map(()=>0);
+  // No races left to run, and points that simply keep the seeds in order.
+  const res = runSim({n, base:seeds.map((_,i)=>n-i), diff:zero, wins:zero, form:zero, formWeight:0, races:[], field:n, poRaces:activeSeasonObj().playoffCount||4});
+  const val = {}, groups = {};
   // Cars with the same bonus have the same chance, so pool them to keep sampling noise from splitting them.
-  const groups = {};
-  seeds.forEach((n,i)=> (groups[BONUS[i+1]||0] = groups[BONUS[i+1]||0] || []).push(n));
-  Object.values(groups).forEach(g=>{ const p = g.reduce((t,n)=>t+val[n],0)/g.length/iters; g.forEach(n=> val[n]=p); });
-  titleCache = {key, val};
+  seeds.forEach((m,i)=> (groups[BONUS[i+1]||0] = groups[BONUS[i+1]||0] || []).push(i));
+  Object.values(groups).forEach(g=>{ const p = g.reduce((t,i)=>t+res.titles[i],0)/g.length/res.iters; g.forEach(i=> val[seeds[i]]=p); });
   return val;
 }
 
-let projCache = {key:null, val:null};
-function simulatePlayoffs(iters=5000){
+function simulatePlayoffs(){
   const cutIdx = 15; // 16th place, zero-based
-  const base = {}, baseDiff = {};   // num -> current regular-season points / differential
-  const form = {};   // num -> avg finish, only consulted when FORM_WEIGHT > 0
-  phaseStandings('regular').forEach(r=>{ base[r.num]=r.pts; baseDiff[r.num]=r.diff; form[r.num]=r.avgFinish; });
+  const s = activeSeasonObj(), poRaces = s.playoffMetric==='points' ? s.playoffCount||4 : 0;
+  const table = {};
+  phaseStandings('regular').forEach(r=> table[r.num]=r);
   const unscored = regularRaces().filter(r=>!r.results && (r.entries||[]).length);
-  // Same inputs, same answer: don't let the odds jitter every time the page redraws.
-  const s = activeSeasonObj(), poRaces = s.playoffMetric==='points' ? s.playoffCount||4 : 0, PLAYS = 5;
-  const key = JSON.stringify([DB_ROOT.activeSeason, iters, poRaces, base, baseDiff, unscored.map(r=>r.entries), DB.cars.map(c=>c.num+c.active)]);
-  if(projCache.key===key) return projCache.val;
-
-  const allNums = new Set();
-  DB.cars.filter(c=>c.active).forEach(c=>allNums.add(c.num));
-  Object.keys(base).forEach(n=>allNums.add(n));
-  unscored.forEach(r=> r.entries.forEach(n=>allNums.add(n)));
-  allNums.forEach(n=>{ if(base[n]==null) base[n]=0; if(baseDiff[n]==null) baseDiff[n]=0; if(form[n]==null) form[n]=8.5; });
-
-  const madeCount = {}, titles = {}; allNums.forEach(n=> madeCount[n]=titles[n]=0);
-  let cutlineSum = 0;
-
-  // Unbiased Fisher-Yates. Every ordering of the field equally likely.
-  function shuffleOrder(entries){
-    const a = entries.slice();
-    for(let i=a.length-1; i>0; i--){
-      const j = Math.floor(Math.random()*(i+1));
-      const t=a[i]; a[i]=a[j]; a[j]=t;
-    }
-    return a;
-  }
-
-  // Form-weighted draw, kept only for FORM_WEIGHT > 0.
-  function weightedOrder(entries){
-    const p = entries.map(n=>({n, w: Math.pow(1/Math.max(0.5, form[n]||8.5), FORM_WEIGHT)}));
-    const order=[];
-    while(p.length){
-      let tot=0; for(const x of p) tot+=x.w;
-      let pick=Math.random()*tot, k=0;
-      for(; k<p.length; k++){ pick-=p[k].w; if(pick<=0) break; }
-      if(k>=p.length) k=p.length-1;
-      order.push(p[k].n); p.splice(k,1);
-    }
-    return order;
-  }
-
-  const simRace = FORM_WEIGHT === 0 ? shuffleOrder : weightedOrder;
-
-  for(let it=0; it<iters; it++){
-    const pts = Object.assign({}, base), diff = Object.assign({}, baseDiff);
-    for(const r of unscored){
-      const grid = shuffleOrder(r.entries), startAt = {};
-      grid.forEach((n,i)=> startAt[n]=i);
-      simRace(r.entries).forEach((n,i)=>{ pts[n] += pointsForFinish(i+1); diff[n] += startAt[n]-i; });
-    }
-    // Ties at the cut are broken by differential, as in the real standings.
-    const ranked = [...allNums].sort((a,b)=> pts[b]-pts[a] || diff[b]-diff[a]);
-    const field = ranked.slice(0, cutIdx+1);
-    field.forEach(n=> madeCount[n]++);
-    // Several playoffs per simulated season steadies the championship odds cheaply.
-    if(poRaces) for(let k=0;k<PLAYS;k++) titles[drawChampion(field, poRaces)]++;
-    cutlineSum += (ranked[cutIdx]!=null ? pts[ranked[cutIdx]] : 0);
-  }
+  // Standings order first, so any car level on every tiebreaker keeps its official place.
+  const allNums = [...new Set([...Object.keys(table).sort((a,b)=>byPointsOrder(table[a],table[b])),
+    ...DB.cars.filter(c=>c.active).map(c=>c.num), ...unscored.flatMap(r=>r.entries)])];
+  const idx = new Map(allNums.map((n,i)=>[n,i])), col = (k,d)=> allNums.map(n=> table[n] && table[n][k]!=null ? table[n][k] : d);
+  const base = col('pts',0);
+  const res = runSim({n:allNums.length, base, diff:col('diff',0), wins:col('wins',0), form:FORM_WEIGHT?col('avgFinish',8.5):[], formWeight:FORM_WEIGHT,
+    races:unscored.map(r=>r.entries.map(n=>idx.get(n))), field:cutIdx+1, poRaces});
 
   // A car is out only when 16 others are sure to finish above the most points it can still reach,
   // even scoring last-place points in every race they have left. Zero wins in the draws is not proof.
-  const most = {}, least = {}, openRaces = regularRaces().filter(r=>!r.results && !(r.entries||[]).length).length;
-  allNums.forEach(n=>{ const left = unscored.filter(r=>r.entries.includes(n)).length;
-    most[n] = base[n]+(left+openRaces)*pointsForFinish(1); least[n] = base[n]+left; });
-  const out = new Set([...allNums].filter(n=> [...allNums].filter(m=> m!==n && least[m]>most[n]).length>cutIdx));
+  const openRaces = regularRaces().filter(r=>!r.results && !(r.entries||[]).length).length;
+  const left = allNums.map(n=> unscored.filter(r=>r.entries.includes(n)).length);
+  const most = base.map((p,i)=> p+(left[i]+openRaces)*pointsForFinish(1)), least = base.map((p,i)=> p+left[i]);
+  const out = new Set(allNums.filter((n,i)=> least.filter((l,j)=> j!==i && l>most[i]).length>cutIdx));
 
-  const odds = {};
-  allNums.forEach(n=>{ odds[n] = madeCount[n]/iters; titles[n] /= iters*PLAYS; });
-  projCache = {key, val:{ odds, out, title: poRaces ? titles : null, projectedCutoff: Math.round(cutlineSum/iters),
-           racesLeft: unscored.length, iters, formWeight: FORM_WEIGHT }};
-  return projCache.val;
+  const odds = {}, titles = {};
+  allNums.forEach((n,i)=>{ odds[n] = res.made[i]/res.iters; titles[n] = res.titles[i]/res.iters; });
+  return { odds, out, title: poRaces ? titles : null, projectedCutoff: Math.round(res.cutSum/res.iters),
+           racesLeft: unscored.length, iters: res.iters, busy: res.busy, formWeight: FORM_WEIGHT };
 }
 
 /* ---------- UI plumbing ---------- */
@@ -1872,7 +1899,7 @@ function renderStandings(){
   // Monte-Carlo projection only for points-based regular season with races left
   let proj = null;
   if(standingsPhase==='regular' && byPoints && regScored>0 && regScored<regRaces.length){
-    proj = simulatePlayoffs(3000);
+    proj = simulatePlayoffs();
   }
 
   // Champion / provisional banner (playoff view only)
@@ -1984,7 +2011,7 @@ function renderStandings(){
     <div class="card tight">
       <table class="data"><thead>${head}</thead><tbody>${bodyRows}</tbody></table>
     </div>`}
-    ${proj?`<p class="mini" style="margin-top:10px">Playoff % and projected cutoff come from ${proj.iters.toLocaleString()} simulations of the ${proj.racesLeft} remaining regular-season race${proj.racesLeft===1?'':'s'}. ${proj.title?'Champ % is the chance of winning the championship: each simulation goes on to play out the playoffs, seeding bonus included. ':''}${proj.formWeight===0?'Every entered car is treated as equally likely to win each race, so these odds reflect points already banked and races left &mdash; not form. Testing this league&rsquo;s own results found no evidence that past finishes predict future ones.':`Cars are weighted by current form (weight ${proj.formWeight}).`}</p>`:''}
+    ${proj?`<p class="mini" data-odds style="margin-top:10px">Playoff % and projected cutoff come from ${simNote(proj)} of the ${proj.racesLeft} remaining regular-season race${proj.racesLeft===1?'':'s'}. ${proj.title?'Champ % is the chance of winning the championship: each simulation goes on to play out the playoffs, seeding bonus included. ':''}${proj.formWeight===0?'Every entered car is treated as equally likely to win each race, so these odds reflect points already banked and races left &mdash; not form. Testing this league&rsquo;s own results found no evidence that past finishes predict future ones.':`Cars are weighted by current form (weight ${proj.formWeight}).`}</p>`:''}
     ` : `<div class="empty"><i>🏁</i>${standingsPhase==='playoff'?'No playoff races scored yet.':`No races scored yet. ${isPhone()?'Open <strong>Races</strong>':'Head to <strong>Enter Race</strong>'} to log your first result.`}</div>`}
   `;
 
@@ -2008,7 +2035,7 @@ function endedToday(toggle){
   const rows = phaseStandings('regular'), field = rows.slice(0,16), out = rows.slice(16,24);
   const last = field[field.length-1], first = out[0];
   const reg = regularRaces(), scored = reg.filter(r=>r.results).length;
-  const proj = simulatePlayoffs(3000), odds = num=> oddsText(proj.odds[num], proj.out.has(num));
+  const proj = simulatePlayoffs(), odds = num=> oddsText(proj.odds[num], proj.out.has(num));
   const champ = titleOdds(field.map(r=>r.num));
   const who = r=> `No. ${esc(r.num)}${carDriver(r.num)?` (${esc(carDriver(r.num))})`:''}`;
   const pts = n=> plural(n,'point');
@@ -2021,7 +2048,7 @@ function endedToday(toggle){
   const lead = `The playoffs as they would start after ${scored} of ${reg.length} races. The top 16 get in, points reset, and each car starts with its seeding bonus.`;
   const gap = (r,i)=> i<16 ? (!first ? '' : r.pts===first.pts ? 'Level with 17th' : `${r.pts-first.pts} above 17th`)
     : r.pts===last.pts ? 'Level with 16th' : `${last.pts-r.pts} behind 16th`;
-  const note = `Regular-season ties are broken by differential. Cars have not all run the same number of races. Playoff % is the chance of finishing in the top 16, from ${proj.iters.toLocaleString()} simulations of the remaining races with every entered car equally likely to win. Champ % is the chance of winning the championship if the playoffs started now with these 16 seeds, so the cars that would miss have none. The Regular season view has each car's championship chance with the remaining races still to run.`;
+  const note = `Regular-season ties are broken by differential. Cars have not all run the same number of races. Playoff % is the chance of finishing in the top 16, from ${simNote(proj)} of the remaining races with every entered car equally likely to win. Champ % is the chance of winning the championship if the playoffs started now with these 16 seeds, so the cars that would miss have none. The Regular season view has each car's championship chance with the remaining races still to run.`;
 
   if(isPhone()){
     const row = (r,i)=> phoneRow(r.num, {lead:i+1, value:i<16?BONUS[i+1]||0:'–', stat:i<16?titleText(champ[r.num]):'–',
@@ -2029,7 +2056,7 @@ function endedToday(toggle){
     return `${toggle}<p class="ph-note" style="margin:12px 0">${lead}${bubble?' '+bubble:''}</p>
       <div class="ph-flat"><div class="ph-th" aria-hidden="true"><span style="width:22px">Seed</span><span style="width:58px;text-align:center">No.</span><span style="flex:1">Driver</span><span>Bonus</span><span style="width:62px;white-space:nowrap;text-align:right">Champ %</span></div>
         ${field.map(row).join('')}${out.length?`<div class="ph-cut">Playoff cut line. These cars would miss.</div>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</div>
-      <p class="ph-note">${note}</p>`;
+      <p class="ph-note" data-odds>${note}</p>`;
   }
   const row = (r,i)=> `<tr${i===15&&first?' class="cutline"':''}>
       <td class="pos">${i+1}</td>${carCells(r.num, r.wins?`<span class="win-badge">${r.wins}W</span>`:'')}
@@ -2040,7 +2067,7 @@ function endedToday(toggle){
     <div class="card tight" style="overflow-x:auto"><table class="data"><thead><tr><th class="l" style="width:34px">Seed</th><th class="no">No.</th><th class="l">Driver</th>
       <th title="Seeding bonus, the points each car would start the playoffs with">Playoff pts</th><th title="Simulated chance of winning the championship from these seeds">Champ %</th><th>Season pts</th><th>Cut line</th><th>Races</th><th>Diff</th><th title="Simulated chance of finishing top 16">Playoff %</th></tr></thead>
       <tbody>${field.map(row).join('')}${out.length?`<tr><td colspan="10" style="text-align:center;padding:4px 0"><span class="cutlabel">— these cars would miss —</span></td></tr>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</tbody></table></div>
-    <p class="mini" style="margin-top:10px">${note}</p>`;
+    <p class="mini" data-odds style="margin-top:10px">${note}</p>`;
 }
 
 /* ===== SCHEDULE ===== */
