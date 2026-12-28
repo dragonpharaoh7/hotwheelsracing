@@ -1632,7 +1632,7 @@ function titleOdds(seeds){
   // Cars with the same bonus have the same chance, so pool them to keep sampling noise from splitting them.
   seeds.forEach((m,i)=> (groups[BONUS[i+1]||0] = groups[BONUS[i+1]||0] || []).push(i));
   Object.values(groups).forEach(g=>{ const p = g.reduce((t,i)=>t+res.titles[i],0)/g.length/res.iters; g.forEach(i=> val[seeds[i]]=p); });
-  return val;
+  return {odds:val, iters:res.iters, busy:res.busy};
 }
 
 function simulatePlayoffs(){
@@ -2036,7 +2036,7 @@ function endedToday(toggle){
   const last = field[field.length-1], first = out[0];
   const reg = regularRaces(), scored = reg.filter(r=>r.results).length;
   const proj = simulatePlayoffs(), odds = num=> oddsText(proj.odds[num], proj.out.has(num));
-  const champ = titleOdds(field.map(r=>r.num));
+  const title = titleOdds(field.map(r=>r.num)), champ = title.odds;
   const who = r=> `No. ${esc(r.num)}${carDriver(r.num)?` (${esc(carDriver(r.num))})`:''}`;
   const pts = n=> plural(n,'point');
   // Level on points, the official order goes to differential, then wins, then average finish.
@@ -2048,7 +2048,7 @@ function endedToday(toggle){
   const lead = `The playoffs as they would start after ${scored} of ${reg.length} races. The top 16 get in, points reset, and each car starts with its seeding bonus.`;
   const gap = (r,i)=> i<16 ? (!first ? '' : r.pts===first.pts ? 'Level with 17th' : `${r.pts-first.pts} above 17th`)
     : r.pts===last.pts ? 'Level with 16th' : `${last.pts-r.pts} behind 16th`;
-  const note = `Regular-season ties are broken by differential. Cars have not all run the same number of races. Playoff % is the chance of finishing in the top 16, from ${simNote(proj)} of the remaining races with every entered car equally likely to win. Champ % is the chance of winning the championship if the playoffs started now with these 16 seeds, so the cars that would miss have none. The Regular season view has each car's championship chance with the remaining races still to run.`;
+  const note = `Regular-season ties are broken by differential. Cars have not all run the same number of races. Playoff % is the chance of finishing in the top 16, from ${simNote(proj)} of the remaining races with every entered car equally likely to win. From ${simNote(title)}, Champ % is the chance of winning the championship if the playoffs started now with these 16 seeds, so the cars that would miss have none. The Regular season view has each car's championship chance with the remaining races still to run.`;
 
   if(isPhone()){
     const row = (r,i)=> phoneRow(r.num, {lead:i+1, value:i<16?BONUS[i+1]||0:'–', stat:i<16?titleText(champ[r.num]):'–',
