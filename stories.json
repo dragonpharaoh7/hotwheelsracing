@@ -502,6 +502,40 @@
     "Nineteen cases is a small pile, and I do not think losing is a strategy. I do think a finish tells you about the day it happened and very little about the one after.",
     "Larry Pear-son finished last on Christmas in the No. 16. If anybody writes that car off before its next start, take the other side."
    ]
+  },
+  {
+   "kind": "feature",
+   "season": "S2",
+   "id": "2026-12-28-opinion",
+   "writer": "opinion",
+   "date": "2026-12-28",
+   "races": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r8",
+    "r10",
+    "r11",
+    "r15",
+    "r16",
+    "r17",
+    "r18",
+    "r21",
+    "r26"
+   ],
+   "stamp": "thczmi",
+   "at": "2026-12-28T12:27:00.000Z",
+   "headline": "The best team in this league is sitting 11th",
+   "dek": "DIY Depot Collective has the most points. Team 2 has done more with every start it has made.",
+   "body": [
+    "DIY Depot Collective fans have a simple argument: 133 team points, 19 more than anyone else. They are entitled to enjoy it.",
+    "They are not the best team. Team 2 is, from all the way down in 11th, with 66 points and two cars.",
+    "Carlos Zayn and Francesco Depot have given DIY Depot two wins, and it took the team 16 starts to get them. Ronald Shwarzenegger has two wins alone, and Team 2 has made seven starts in all. Every trip to the grid has been worth 9.4 points to Team 2, the best rate in the league, and 8.3 to DIY Depot.",
+    "Here is the best case against me, and it is a decent one. Showing up is part of the job, four good cars are harder to build than one, and Shwarzenegger’s last race was a 13th from the front spot in August. If the No. 94 were the whole operation, I would fold.",
+    "It is not. Grimace has run the No. 0 1/2 three times and finished ninth, sixth and sixth. DIY Depot has five finishes of 10th or worse.",
+    "Neither Team 2 car is entered in Race 9, so the gap may well grow. DIY Depot should enjoy leading a race the other side did not start."
+   ]
   }
  ]
 }
