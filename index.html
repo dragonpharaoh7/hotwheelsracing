@@ -333,6 +333,7 @@
   @keyframes inRise{from{opacity:0;transform:translateY(14px)}}
   .in-go .in-title,.in-go .in-car,.in-go .in-stats .card{animation:inRise .4s ease-out backwards;animation-delay:calc(var(--i,0)*45ms)}
 
+  .only-ph{display:none}
   /* Race recaps and trends */
   .rc-title{overflow-wrap:anywhere;font-size:30px;line-height:1.05}
   h2.rc-h{font-size:20px;margin:28px 0 10px}
@@ -526,6 +527,22 @@
     table.stack.teams .carno-pill{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;box-sizing:border-box;margin:4px 2px 0 0;font-size:17px} table.stack.teams input[type=color]{width:44px!important}
     label.btn{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line2);border-radius:6px} .teamname{flex:1 1 150px}
     .savebar{bottom:env(safe-area-inset-bottom)}
+    /* Editable rows, closed until tapped */
+    table.stack tr{padding:0 14px 14px!important} table.stack tr.shut{display:block;padding:0!important} table.stack tr.shut > td:not(.fold){display:none!important}
+    table.stack td.fold{grid-column:1/-1!important;grid-row:1!important;margin:0 -14px;text-align:left} table.stack tr.shut td.fold{display:block;margin:0} table.stack tr:hover td{background:none}
+    td.fold .ph-row{border:0;min-height:56px;font-size:16px} td.fold .go{transition:transform .15s} td.fold [aria-expanded=true] .go{transform:rotate(90deg)}
+    td.fold .team-logo,td.fold .logo-ph{flex:none;width:34px;height:34px;box-sizing:border-box}
+    table.stack.cars tr:not(.shut){grid-template-columns:minmax(0,1fr) auto} table.stack.cars tr:not(.shut) td:not(.fold){grid-column:1/3;grid-row:auto}
+    table.stack.cars td:nth-child(2){display:none} table.stack.cars tr:not(.shut) td:nth-child(5):not(.fold){grid-column:1} table.stack.cars tr:not(.shut) td:nth-child(6):not(.fold){grid-column:2}
+    table.stack.sched tr:not(.shut){grid-template-columns:minmax(0,1fr) minmax(0,1fr)} table.stack.sched td:nth-child(2),table.stack.sched td:nth-child(7){display:none}
+    table.stack.sched tr:not(.shut) td:not(.fold){grid-row:auto} table.stack.sched .c-name,table.stack.sched td:nth-child(6),table.stack.sched .c-act{grid-column:1/3!important}
+    table.stack.sched td:nth-child(4){grid-column:1!important} table.stack.sched td:nth-child(5){grid-column:2!important} .c-act{flex-wrap:wrap} .c-act .btn{white-space:nowrap} .c-act .btn:not([data-del]){flex:1 0 auto}
+    .tr-cars select{max-width:100%}
+    table.stack.teams tr:not(.shut){grid-template-columns:minmax(0,1fr)} table.stack.teams td:nth-child(2),table.stack.teams td[data-l]{display:none} table.stack.teams tr:not(.shut) td:nth-child(n+3){grid-column:1}
+    table.stack.teams td:not(.fold) :is(.team-dot,.team-logo,.logo-ph){display:none}
+    table.stack .only-ph{display:inline} table.stack.teams .teamname{flex:1 1 100%}
+    .rc-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px} .rc-nav .btn{width:100%} .rc-nav .btn:last-child:nth-child(odd){grid-column:1/3}
+    .dd-meta .carno-pill{font:600 14px/1.3 var(--semi)}
     #toStandings{display:none}
 
     .champ-banner{margin-top:12px} .card.tight table.data th,.card.tight table.data td{padding-left:7px;padding-right:7px}
@@ -666,6 +683,14 @@ function safeColor(c){ return /^#[0-9a-f]{3,8}$/i.test(c||'') ? c : '#8b93a3'; }
 function safeLogo(src){ return /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+$/.test(src||'') ? src : null; }
 function teamByName(name){ return (DB.teams||[]).find(t=>t.name===name) || null; }
 function teamColor(name){ const t=teamByName(name); return t? safeColor(t.color) : null; }
+// A team color used for lettering or outlines on the dark page: very dark ones are lightened until they show.
+function inkColor(c){
+  if(!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c||'')) return c;
+  let v = (c.length===4 ? [...c.slice(1)].map(x=>x+x) : c.slice(1).match(/../g)).map(x=>parseInt(x,16));
+  const light = v=> v.map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4).reduce((t,x,i)=>t+x*[.2126,.7152,.0722][i],0);
+  while(light(v)<.17) v = v.map(x=>Math.min(255,Math.round(x+(255-x)*.12)+1));
+  return '#'+v.map(x=>x.toString(16).padStart(2,'0')).join('');
+}
 function carTeamColor(num){ const c=DB.cars.find(x=>x.num===num); return c && c.team ? teamColor(c.team) : null; }
 // Low-opacity tint of a hex color for row backgrounds (works over light/dark via rgba).
 function hexTint(hex, a=0.12){
@@ -1635,6 +1660,23 @@ function titleOdds(seeds){
   return {odds:val, iters:res.iters, busy:res.busy};
 }
 
+/* Championship odds once the playoffs are on: the points so far, seeding bonus included, plus
+   every playoff race still to run. out holds the cars that can no longer win it: somebody else
+   already has more than they could reach by winning everything left. */
+function finalsOdds(){
+  if(activeSeasonObj().playoffMetric!=='points' || activeSeasonObj().playoffComplete) return null;
+  const rows = phaseStandings('playoff'), idx = new Map(rows.map((r,i)=>[r.num,i])), all = rows.map(r=>r.num);
+  const left = playoffRaces().filter(r=>!r.results).map(r=> (r.entries||[]).length ? r.entries.filter(n=>idx.has(n)) : all);
+  if(!rows.length || !left.length) return null;
+  if(!playoffRaces().some(r=>r.results)){ const t = titleOdds(all); return {title:t.odds, out:new Set(), left:left.length, iters:t.iters, busy:t.busy}; }
+  const n = rows.length, zero = rows.map(()=>0);
+  const res = runSim({n, base:rows.map(r=>r.pts), diff:rows.map(r=>r.diff), wins:rows.map(r=>r.wins), form:zero, formWeight:0, races:left.map(f=>f.map(m=>idx.get(m))), field:n, poRaces:0});
+  const mine = num=> left.filter(f=>f.includes(num));
+  const most = rows.map(r=> r.pts+mine(r.num).length*pointsForFinish(1)), least = rows.map(r=> r.pts+mine(r.num).reduce((t,f)=>t+pointsForFinish(f.length),0));
+  const title = {}; rows.forEach((r,i)=> title[r.num] = res.places[i*n]/res.iters);
+  return {title, out:new Set(all.filter((_,i)=> least.some((v,j)=> j!==i && v>most[i]))), left:left.length, iters:res.iters, busy:res.busy};
+}
+
 function simulatePlayoffs(){
   const cutIdx = 15; // 16th place, zero-based
   const s = activeSeasonObj(), poRaces = s.playoffMetric==='points' ? s.playoffCount||4 : 0;
@@ -1926,6 +1968,8 @@ function renderStandings(){
     proj = simulatePlayoffs();
   }
 
+  const finals = standingsPhase==='playoff' ? finalsOdds() : null;
+
   // Champion / provisional banner (playoff view only)
   const champ = seasonChampion();
   const champBanner = (standingsPhase==='playoff' && champ) ? `
@@ -1956,7 +2000,7 @@ function renderStandings(){
   const oddsCell = num=> !proj ? '' : proj.odds[num]==null ? `<td class="mini">—</td>` : `<td style="font-weight:600">${oddsText(proj.odds[num], proj.out.has(num))}</td>`;
   // Mathematically out of the playoffs; once the regular season is over, that is everyone below 16th.
   const gone = proj ? proj.out : new Set(standingsPhase==='regular' && byPoints && season.playoffMetric==='points' && regularSeasonComplete() ? rows.slice(16).map(r=>r.num) : []);
-  const titleCell = num=> proj && proj.title ? `<td style="font-weight:600">${titleText(proj.title[num], proj.out.has(num))}</td>` : '';
+  const titleCell = num=> finals ? `<td style="font-weight:600">${titleText(finals.title[num], finals.out.has(num))}</td>` : proj && proj.title ? `<td style="font-weight:600">${titleText(proj.title[num], proj.out.has(num))}</td>` : '';
 
   // Playoff view for avgFinish seasons shows per-race finishes (Race 1/2/3) + Avg
   const isAvgPlayoff = standingsPhase==='playoff' && !byPoints;
@@ -1991,6 +2035,7 @@ function renderStandings(){
       ${th('avgFinish','Avg Fin')}
       ${th('diff','Diff')}
       ${proj?`<th title="Simulated chance of finishing top 16">Playoff %</th>${proj.title?'<th title="Simulated chance of winning the championship">Champ %</th>':''}<th title="Middle of the simulated regular-season finishes">Likely finish</th><th title="Highest regular-season place this car can still reach">Highest finish</th>`:''}
+      ${finals?'<th title="Simulated chance of winning the championship">Champ %</th>':''}
     </tr>`;
     const showCut = standingsPhase==='regular' && byPoints && !sortState;
     sorted.forEach((r,i)=>{
@@ -2022,7 +2067,7 @@ function renderStandings(){
   const latest = raceTimeline(standingsPhase).pop();
   view.innerHTML = `
     ${subnav()}
-    ${isPhone() ? phaseToggle+champBanner+phoneStandings(sorted, {byPoints, proj, gone, regScored, total:regRaces.length, mostWins, isAvgPlayoff, seeded, playoff:standingsPhase==='playoff', latest, note:metricNote, head, bodyRows}) : `
+    ${isPhone() ? phaseToggle+champBanner+phoneStandings(sorted, {byPoints, proj, finals, gone, regScored, total:regRaces.length, mostWins, isAvgPlayoff, seeded, playoff:standingsPhase==='playoff', latest, note:metricNote, head, bodyRows}) : `
     <div class="flex-head">
       <div>
         <h2 class="sec">Standings</h2>
@@ -2039,6 +2084,7 @@ function renderStandings(){
       <table class="data"><thead>${head}</thead><tbody>${bodyRows}</tbody></table>
     </div>`}
     ${proj?`<p class="mini" data-odds style="margin-top:10px">Playoff % and projected cutoff come from ${simNote(proj)} of the ${proj.racesLeft} remaining regular-season race${proj.racesLeft===1?'':'s'}. ${proj.title?'Champ % is the chance of winning the championship: each simulation goes on to play out the playoffs, seeding bonus included. ':''}${proj.formWeight===0?'Every entered car is treated as equally likely to win each race, so these odds reflect points already banked and races left &mdash; not form. Testing this league&rsquo;s own results found no evidence that past finishes predict future ones.':`Cars are weighted by current form (weight ${proj.formWeight}).`} ${HIGHEST_NOTE}</p>`:''}
+    ${finals?`<p class="mini" data-odds style="margin-top:10px">Champ % is the chance of winning the championship, from ${simNote(finals)} of the ${plural(finals.left,'remaining playoff race')}. Every car is treated as equally likely to win each race. 0% means a car can no longer catch the leader.</p>`:''}
     ` : `<div class="empty"><i>🏁</i>${standingsPhase==='playoff'?'No playoff races scored yet.':`No races scored yet. ${isPhone()?'Open <strong>Races</strong>':'Head to <strong>Enter Race</strong>'} to log your first result.`}</div>`}
   `;
 
@@ -2115,8 +2161,8 @@ function renderSchedule(){
       <td class="l">${scored? (winners.length?`<span class="chip">${winners.map(w=>carLink(w,'carlink')).join(', ')} won</span>`:'<span class="chip">scored</span>') : `<span class="mini">not run</span>`}</td>
       <td class="l c-act">
         ${scored?`<button class="btn sm" data-race-link="${id}">Recap</button>`:`<button class="btn sm" data-race-link="${id}">Intro</button>`}
-        <button class="btn ghost sm" data-goto="${id}">${scored?'Edit':'Enter'}</button>
-        <button class="btn ghost sm" data-del="${id}" title="Remove race" aria-label="Remove race">✕</button>
+        <button class="btn ghost sm" data-goto="${id}">${scored?'Edit':'Enter'}<span class="only-ph">&nbsp;result</span></button>
+        <button class="btn ghost sm" data-del="${id}" title="Remove race" aria-label="Remove race">✕<span class="only-ph">&nbsp;Remove</span></button>
       </td>
     </tr>`;
   }).join('');
@@ -2146,7 +2192,7 @@ function renderSchedule(){
   view.innerHTML = `
     <div class="flex-head">
       <div><h2 class="sec">Schedule</h2>
-        <p class="lead" style="margin:0">${reg} regular-season races${reg!==DB.regularCount && DB.regularCount?` (the season is ${DB.regularCount})`:''}. Shown in date order, undated races last. Edits save automatically.</p>
+        <p class="lead" style="margin:0">${reg} regular-season races${reg!==DB.regularCount && DB.regularCount?` (the season is ${DB.regularCount})`:''}. Shown in date order, undated races last. ${isPhone()?'Tap a race to edit it.':''} Edits save automatically.</p>
       </div>
       <button class="btn flag" id="addRace">+ Add race</button>
     </div>
@@ -2160,6 +2206,8 @@ function renderSchedule(){
         <tbody>${rows}</tbody>
       </table>
     </div>`;
+
+  foldRows(sortedRaces().map(({r})=>r.id), sortedRaces().map(({r,num})=> `<span class="ps">${num}</span><span class="nm">${esc(r.name)}<small>${[...raceFacts(r), r.results?'':'not run'].filter(Boolean).join(' · ')}</small></span>${r.results?r.results.filter(x=>x.finish===1).map(x=>phoneNo(x.num)).join(''):''}`));
 
   view.querySelectorAll('input[data-f],select[data-f]').forEach(el=>{
     el.onchange = ()=>{
@@ -2179,9 +2227,10 @@ function renderSchedule(){
   document.getElementById('addRace').onclick = ()=>{
     const taken = new Set(DB.races.map(r=>r.name));
     let n = regularRaces().length+1; while(taken.has('Race '+n)) n++;
-    DB.races.push({id:newRaceId(), name:'Race '+n, type:'short', date:'', phase:'regular', entries:[], results:null});
+    const id = newRaceId();
+    DB.races.push({id, name:'Race '+n, type:'short', date:'', phase:'regular', entries:[], results:null});
     normalizeSeasonNums(activeSeasonObj());
-    saveDB(); render(); toast('Race '+n+' added');
+    saveDB(); render(); showFold(id); toast('Race '+n+' added');
   };
   const po = document.getElementById('setupPO');
   if(po) po.onclick = ()=>{
@@ -2275,7 +2324,7 @@ function renderRecap(){
         <div class="row" style="gap:8px;margin-top:6px">${seasonHasTypes(activeSeasonObj())?typeChip(race.type):''}${d.phase==='playoff'?'<span class="chip playoff">Playoff</span>':''}
           <span class="mini">${race.date?esc(niceDate(race.date))+' · ':''}${esc(activeSeasonObj().label)} · ${d.results.length} cars</span>${trackLink(race)}</div>
       </div>
-      <div class="row">${nav(d.tl[d.idx-1],'← Previous race')}${nav(d.tl[d.idx+1],'Next race →')}<button class="btn ghost sm" id="rcEdit">Edit result</button><button class="btn ghost sm" id="rcNote">${race.note?'Edit':'Add'} what happened</button></div>
+      <div class="row rc-nav">${nav(d.tl[d.idx-1],'← Previous race')}${nav(d.tl[d.idx+1],'Next race →')}<button class="btn ghost sm" id="rcEdit">Edit result</button><button class="btn ghost sm" id="rcNote">${race.note?'Edit':'Add'} what happened</button></div>
     </div>
     ${storyBlock(storyOf('report',race))}
     <div class="rc-top">
@@ -2898,7 +2947,7 @@ function renderTrends(){
     <div class="card tight"><table class="data tr-types">
       <thead><tr><th class="l">Car</th>${TRACK_TYPES.map(t=>`<th class="sortable" data-ttype="${t}">${t}${trackSort===t?' <span class="ar">▲</span>':''}</th>`).join('')}</tr></thead>
       <tbody>${recs.map(({num,t})=>`<tr><td class="no" style="--c:${barColor(num)}">${carNoLink(num,'')}${carDriver(num)?`<br><span class="driver-name">${esc(carDriver(num))}</span>`:''}</td>
-        ${TRACK_TYPES.map(k=>t[k]?`<td>${fmt(t[k].avg,1).replace(/\.0$/,'')}${t[k].wins?` <span class="win-badge">${t[k].wins}W</span>`:''}<br><span class="mini">${t[k].races} race${t[k].races===1?'':'s'}</span></td>`:'<td class="mini">—</td>').join('')}</tr>`).join('')}</tbody>
+        ${TRACK_TYPES.map(k=>t[k]?`<td>${fmt(t[k].avg,1).replace(/\.0$/,'')}${t[k].wins&&!isPhone()?` <span class="win-badge">${t[k].wins}W</span>`:''}<br><span class="mini">${t[k].races} race${t[k].races===1?'':'s'}</span>${t[k].wins&&isPhone()?`<br><span class="mini" style="color:var(--gold)">${plural(t[k].wins,'win')}</span>`:''}</td>`:'<td class="mini">—</td>').join('')}</tr>`).join('')}</tbody>
     </table></div>`:`<p class="lead">Every ${esc(s.label)} race is marked “${esc((s.races[0]||{}).type||'')}”, so there is nothing to compare. Set the real types ${isPhone()?'under Races, Edit schedule,':'on the Schedule tab'} and the records appear here.</p>`}`;
 
   mountTrend(document.getElementById('trBox'), phase, cars);
@@ -3527,13 +3576,13 @@ function renderCars(){
       <td class="l c-name"><input data-num="${esc(c.num)}" data-f="driver" value="${esc(c.driver||'')}" placeholder="driver name" maxlength="60" aria-label="Driver of car ${esc(c.num)}"></td>
       <td class="l"><select data-num="${esc(c.num)}" data-f="team" aria-label="Team of car ${esc(c.num)}">${teamOpts(c.team||'')}</select></td>
       <td class="l"><label class="mini tap"><input type="checkbox" data-num="${esc(c.num)}" data-f="active" ${c.active?'checked':''}> active</label></td>
-      <td class="l"><button class="btn ghost sm" data-delcar="${esc(c.num)}" aria-label="Remove car ${esc(c.num)}">✕</button></td>
+      <td class="l"><button class="btn ghost sm" data-delcar="${esc(c.num)}" aria-label="Remove car ${esc(c.num)}">✕<span class="only-ph">&nbsp;Remove car</span></button></td>
     </tr>`).join('');
 
   view.innerHTML = `
     <div class="flex-head">
       <div><h2 class="sec">Cars</h2>
-        <p class="lead" style="margin:0">The roster the league runs on. Add driver names, assign teams, and manage the field. Driver names appear across standings and race screens.</p>
+        <p class="lead" style="margin:0">${isPhone()?'Tap a car to name its driver, set its team or retire it.':'The roster the league runs on. Add driver names, assign teams, and manage the field. Driver names appear across standings and race screens.'}</p>
       </div>
       <div class="row">
         <input id="newCar" placeholder="Car #" class="num" style="width:90px">
@@ -3546,6 +3595,9 @@ function renderCars(){
         <tbody>${rows}</tbody>
       </table>
     </div>`;
+
+  const listed = [...DB.cars].sort((a,b)=>byCarNum(a.num,b.num));
+  foldRows(listed.map(c=>c.num), listed.map(c=> `${phoneNo(c.num)}<span class="nm${c.driver?'':' none'}">${esc(c.driver||'No driver yet')}<small>${esc(c.team||'No team')}${c.active?'':' · not active'}</small></span>`));
 
   view.querySelectorAll('input[data-f="driver"]').forEach(el=> el.onchange=()=>{
     setDriverName(el.dataset.num, el.value.trim()); saveDB(); requestRender();
@@ -3574,7 +3626,7 @@ function renderCars(){
     const v=cleanCarNum(raw);
     if(!v){ toast('Use a car number like 7, 07 or 0 1/2'); return; }
     if(DB.cars.some(c=>c.num===v)){ toast('Car #'+v+' already exists'); return; }
-    DB.cars.push({num:v,team:'',active:true,driver:DB_ROOT.drivers[v]||''}); saveDB(); render(); toast('Car #'+v+' added');
+    DB.cars.push({num:v,team:'',active:true,driver:DB_ROOT.drivers[v]||''}); saveDB(); render(); showFold(v); toast('Car #'+v+' added');
   };
 }
 
@@ -3627,7 +3679,7 @@ function renderDriverDetail(num){
   const car = DB.cars.find(c=>c.num===num);
   const driver = carDriver(num);
   const team = car && car.team ? car.team : '';
-  const col = carTeamColor(num) || 'var(--flag)';
+  const col = inkColor(carTeamColor(num)) || 'var(--flag)';
   const rankAll = phaseStandings('regular');
   const s = rankAll.find(r=>r.num===num);
   const rank = rankAll.findIndex(r=>r.num===num);
@@ -3640,7 +3692,7 @@ function renderDriverDetail(num){
       const res = r.results.find(x=>x.num===num);
       if(res) results.push({id:r.id, phase:r.phase, raceNum:rn, name:r.name, type:r.type, date:r.date, start:res.start, lap1:res.lap1, lap2:res.lap2, finish:res.finish, pts:pointsForFinish(res.finish)});
     } else if(r.entries && r.entries.includes(num)){
-      upcoming.push({raceNum:rn, name:r.name, type:r.type, date:r.date});
+      upcoming.push({raceNum:rn, r});
     }
   });
 
@@ -3678,14 +3730,14 @@ function renderDriverDetail(num){
       </table>
     </div>` : `<p class="mini">No results recorded yet.</p>`;
 
-  const upcomingList = upcoming.length ? `
+  const upcomingList = upcoming.length && isPhone() ? `<div class="ph-list">${upcoming.map(({r,raceNum})=>`<button class="ph-row" data-race-link="${esc(r.id)}"><span class="nm">${esc(raceTitle(r,raceNum))}<small>${[...raceFacts(r), raceField(r).length+' cars', r.date?'':'no date yet'].filter(Boolean).join(' · ')}</small></span><span class="go" aria-hidden="true">›</span></button>`).join('')}</div>` : upcoming.length ? `
     <div class="card tight">
       <table class="data">
         <thead><tr><th class="l">Rd</th><th class="l">Race</th><th class="l">Type</th><th class="l">Date</th></tr></thead>
-        <tbody>${upcoming.map(x=>`<tr>
-          <td class="l pos">${x.raceNum}</td>
-          <td class="l">${esc(x.name)}</td>
-          <td class="l">${typeChip(x.type)}</td>
+        <tbody>${upcoming.map(({r:x,raceNum})=>`<tr>
+          <td class="l pos">${raceNum}</td>
+          <td class="l"><a href="#" class="carlink" data-race-link="${esc(x.id)}">${esc(x.name)}</a></td>
+          <td class="l">${raceTypeKnown(x) ? typeChip(x.type) : '<span class="mini">TBD</span>'}</td>
           <td class="l">${x.date? esc(x.date) : '<span class="mini">TBD</span>'}</td>
         </tr>`).join('')}</tbody>
       </table>
@@ -3805,14 +3857,14 @@ function renderTeams(){
           <label class="btn ghost sm" style="cursor:pointer;margin:0">${t.logo?'Change':'Logo'}<input type="file" accept="image/*" data-team-logo="${esc(t.name)}" style="display:none"></label>
           ${t.logo? `<button class="btn ghost sm" data-team-logo-clear="${esc(t.name)}" title="Remove logo">✕</button>`:''}
         </div>
-        <div class="mini" style="margin-top:4px">${row.members.length? row.members.map(m=>`<a href="#" class="carno-pill carlink" data-driver-link="${esc(m)}" style="border-color:${t.color};color:${t.color}">${carNo(m,'')}</a>`).join(' ') : '<em>no cars</em>'}</div>
+        <div class="mini" style="margin-top:4px">${row.members.length? row.members.map(m=>`<a href="#" class="carno-pill carlink" data-driver-link="${esc(m)}" style="border-color:${inkColor(t.color)};color:${inkColor(t.color)}">${carNo(m,'')}</a>`).join(' ') : '<em>no cars</em>'}</div>
       </td>
       <td class="pts" data-l="Pts">${byPoints?row.pts:'—'}</td>
       <td data-l="Wins">${row.wins}</td>
       <td class="hide-sm" data-l="Avg fin">${fmt(row.avgFinish)}</td>
       <td class="hide-sm" data-l="Diff">${row.diff>0?'+':''}${row.diff}</td>
       <td class="hide-sm" data-l="Cars">${row.members.length}</td>
-      <td class="l"><button class="btn ghost sm" data-delteam="${esc(t.name)}" aria-label="Remove team">✕</button></td>
+      <td class="l"><button class="btn ghost sm" data-delteam="${esc(t.name)}" aria-label="Remove team">✕<span class="only-ph">&nbsp;Remove team</span></button></td>
     </tr>`;
   }).join('')
     : `<tr><td colspan="8" class="empty" style="padding:26px">No teams yet. Add one below, then assign cars ${isPhone()?'under Cars, Manage cars':'on the Cars tab'}.</td></tr>`;
@@ -3820,7 +3872,7 @@ function renderTeams(){
   view.innerHTML = `
     <div class="flex-head">
       <div><h2 class="sec">Teams</h2>
-        <p class="lead" style="margin:0">Combined points, wins, and form. Edit a name by typing in it; ${isPhone()?'tap':'click'} the swatch to change the team's color. That color highlights teammates on the Enter Race screen.</p>
+        <p class="lead" style="margin:0">${isPhone()?'Combined points, wins and form. Tap a team to change its name, color or logo.':"Combined points, wins, and form. Edit a name by typing in it; click the swatch to change the team's color. That color highlights teammates on the Enter Race screen."}</p>
       </div>
       <div class="row">
         <input id="newTeam" placeholder="Team name" maxlength="40" style="min-width:160px">
@@ -3839,6 +3891,9 @@ function renderTeams(){
     ${unassigned.length? `<p class="mini" style="margin-top:12px">Unassigned cars: ${unassigned.map(n=>'No. '+esc(n)).join(' · ')}</p>`:''}
   `;
 
+  foldRows(teamRows.map(x=>x.team.name), teamRows.map(({team:t,members,pts,wins,avgFinish,diff},i)=>{ const logo=safeLogo(t.logo), c=safeColor(t.color);
+    return `<span class="ps">${i+1}</span>${logo?`<img class="team-logo" src="${logo}" alt="">`:`<span class="logo-ph" style="border:0;opacity:1;background:${c}"></span>`}<span class="nm">${esc(t.name)}<small>${avgFinish==null?'No races yet':`${plural(wins,'win')} · avg finish ${fmt(avgFinish)} · diff ${signed(diff)}`}</small><small>${members.length?`${plural(members.length,'car')}: ${members.map(esc).join(', ')}`:'No cars'}</small></span>${byPoints?`<span class="vl">${pts}</span>`:''}`; }));
+
   // rename a team (updates every car pointing at the old name)
   view.querySelectorAll('input[data-team-name]').forEach(inp=>{
     inp.onchange=()=>{
@@ -3848,6 +3903,7 @@ function renderTeams(){
       if(findTeam(newName, oldName)){ toast('A team already has that name'); inp.value=oldName; return; }
       const t=teamByName(oldName); if(t) t.name=newName;
       DB.cars.forEach(c=>{ if(c.team===oldName) c.team=newName; });
+      if(foldOpen===currentTab+' '+oldName) foldOpen = currentTab+' '+newName;
       saveDB(); inp.dataset.teamName=newName; requestRender(); toast('Team renamed');
     };
   });
@@ -3870,8 +3926,8 @@ function renderTeams(){
   document.getElementById('addTeam').onclick=()=>{
     const v=document.getElementById('newTeam').value.trim(); if(!v) return;
     if(findTeam(v)){ toast('Team already exists'); return; }
-    addTeam(v);
-    saveDB(); render(); toast('Team added');
+    const t=addTeam(v);
+    saveDB(); render(); showFold(t.name); toast('Team added');
   };
   view.querySelectorAll('[data-delteam]').forEach(b=> b.onclick=()=>{
     const name=b.dataset.delteam;
@@ -4207,7 +4263,7 @@ function phoneRow(num, {lead='', fin=false, value='', stat, sub='', elim=false}=
 const phoneLink = (tab,title,sub='')=> `<button class="ph-row" data-go="${tab}"><span class="nm">${title}${sub?`<small>${sub}</small>`:''}</span><span class="go" aria-hidden="true">›</span></button>`;
 const needsPlayoffs = ()=> activeSeasonObj().playoffMetric==='points' && regularSeasonComplete() && !seasonHasPlayoffs();
 const playoffCard = ()=> !needsPlayoffs() ? '' : `<div class="ph-card"><h2>Regular season complete</h2><p>The playoffs can be set up now.</p><button class="btn flag" data-go="calendar">Set up the playoffs</button></div>`;
-const raceFacts = r=> [seasonHasTypes(activeSeasonObj()) ? esc(r.type) : '', r.phase==='playoff' ? 'playoff' : '', r.date ? esc(niceDate(r.date)) : ''].filter(Boolean);
+const raceFacts = r=> [seasonHasTypes(activeSeasonObj()) && raceTypeKnown(r) ? esc(r.type) : '', r.phase==='playoff' ? 'playoff' : '', r.date ? esc(niceDate(r.date)) : ''].filter(Boolean);
 
 function renderHome(){
   const s = activeSeasonObj(), byPoints = s.regularMetric==='points';
@@ -4235,7 +4291,7 @@ function renderHome(){
       ${table.slice(0,5).map((x,i)=>phoneRow(x.num,{lead:i+1, value:pts?x.pts:fmt(x.avgFinish), sub:`<small>${plural(x.wins,'win')} in ${plural(x.races,'race')}</small>`})).join('')}
       <button class="ph-row" id="homeTable"><span class="nm">Full standings</span><span class="go" aria-hidden="true">›</span></button></div>` : ''}
     ${pair ? `<div class="ph-list"><h2>Rivalries and fights</h2>
-      <button class="ph-row" id="homeRiv"><span class="nm">No. ${esc(pair.pair[0])} and No. ${esc(pair.pair[1])}<small>Biggest rivalry. ${plural(pair.met,'race')} together, ahead ${pair.ahead[0]} to ${pair.ahead[1]}${pair.fights?`, ${plural(pair.fights,'fight')}`:''}</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button class="ph-row" id="homeRiv"><span class="nm">No. ${esc(pair.pair[0])} and No. ${esc(pair.pair[1])}<small>Biggest rivalry. ${plural(pair.met,'race')} together, ${pair.ahead[0]===pair.ahead[1]?`even at ${pair.ahead[0]} each`:`No. ${esc(pair.pair[pair.ahead[0]>pair.ahead[1]?0:1])} ahead ${Math.max(...pair.ahead)} to ${Math.min(...pair.ahead)}`}${pair.fights?`, ${plural(pair.fights,'fight')}`:''}</small></span><span class="go" aria-hidden="true">›</span></button>
       ${fight ? `<button class="ph-row" data-go="fights"><span class="nm">No. ${esc(fight.winner)} ${fight.tie?'tied':'beat'} No. ${esc(fight.loser)}<small>Latest fight</small></span><span class="go" aria-hidden="true">›</span></button>` : ''}</div>` : ''}
     <p class="mini sync-text" style="text-align:center"></p>`;
   const on = (id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
@@ -4263,9 +4319,9 @@ function renderPhoneRaces(){
 let phoneStat = 'wins';       // the extra column in the phone standings, or 'all' for the full table
 function phoneStandings(rows, o){
   if(!rows.length) return '';
-  const stats = [['wins','Wins'],...(o.byPoints?[['avgFinish','Avg finish']]:[]),['races','Starts'],['avgStart','Avg start'],['diff','Diff'],...(o.proj?[['odds','Playoff %'],...(o.proj.title?[['title','Champ %']]:[]),['likely','Likely finish'],['highest','Highest finish']]:[])];
+  const stats = [['wins','Wins'],...(o.byPoints?[['avgFinish','Avg finish']]:[]),['races','Starts'],['avgStart','Avg start'],['diff','Diff'],...(o.proj?[['odds','Playoff %'],...(o.proj.title?[['title','Champ %']]:[]),['likely','Likely finish'],['highest','Highest finish']]:[]),...(o.finals?[['title','Champ %']]:[])];
   const full = o.isAvgPlayoff || phoneStat==='all', key = stats.some(x=>x[0]===phoneStat) ? phoneStat : 'wins', name = key==='highest' ? 'Highest' : key==='likely' ? 'Likely' : stats.find(x=>x[0]===key)[1];
-  const cell = r=> key==='likely' ? likelyText(o.proj.likely[r.num]) : key==='highest' ? ordinal(o.proj.highest[r.num]) : key==='odds' ? oddsText(o.proj.odds[r.num], o.proj.out.has(r.num)) : key==='title' ? titleText(o.proj.title[r.num], o.proj.out.has(r.num)) : key==='diff' ? signed(r.diff) : key==='wins'||key==='races' ? r[key] : fmt(r[key],1);
+  const cell = r=> key==='likely' ? likelyText(o.proj.likely[r.num]) : key==='highest' ? ordinal(o.proj.highest[r.num]) : key==='odds' ? oddsText(o.proj.odds[r.num], o.proj.out.has(r.num)) : key==='title' ? (x=>titleText(x.title[r.num], x.out.has(r.num)))(o.finals||o.proj) : key==='diff' ? signed(r.diff) : key==='wins'||key==='races' ? r[key] : fmt(r[key],1);
   const run = o.playoff ? playoffRaces() : null, top = rows[0];
   const facts = [run ? `${run.filter(r=>r.results).length} of ${run.length} playoff races run` : `${o.regScored} of ${o.total} races run`,
     o.proj ? `projected cutoff ${o.proj.projectedCutoff} points` : o.mostWins && o.mostWins.wins ? `most wins No. ${esc(o.mostWins.num)} with ${o.mostWins.wins}` : ''].filter(Boolean).join(', ');
@@ -4296,6 +4352,33 @@ function renderPhoneCars(){
     view.querySelectorAll('.ph-tile').forEach(t=>{ const hit=t.dataset.find.includes(q); t.style.display=hit?'':'none'; n+=hit; });
     document.getElementById('carNone').hidden = n>0; };
   box.oninput = filter; filter();
+}
+// Phones show each row of an editable table as one line that opens to its controls.
+// keys and heads run in row order; heads is the content of the line. Which row is open survives a redraw.
+let foldOpen = null;          // '<tab> <key>'
+function foldRows(keys, heads){
+  if(!isPhone()) return;
+  const id = k=> currentTab+' '+k;
+  view.querySelectorAll('table.stack tbody tr').forEach((tr,i)=>{
+    if(!heads[i]) return;
+    const td = document.createElement('td'), open = foldOpen===id(keys[i]);
+    td.className = 'fold';
+    td.innerHTML = `<button class="ph-row" data-fold="${esc(keys[i])}" aria-expanded="${open}">${heads[i]}<span class="go" aria-hidden="true">›</span></button>`;
+    tr.prepend(td); tr.classList.toggle('shut', !open);
+    td.firstChild.onclick = e=>{
+      const shut = tr.classList.toggle('shut'); e.currentTarget.setAttribute('aria-expanded', !shut);
+      foldOpen = shut ? null : id(keys[i]);
+      view.querySelectorAll('table.stack tr:not(.shut)').forEach(x=>{ if(x!==tr && x.querySelector('.fold')){ x.classList.add('shut'); x.querySelector('[data-fold]').setAttribute('aria-expanded', false); } });
+      // Closing a row above moves this one, so keep it in sight.
+      if(!shut && td.getBoundingClientRect().top < 64) scrollBy(0, td.getBoundingClientRect().top-70);
+    };
+  });
+}
+// Open the row that was just added and bring it on screen.
+function showFold(key){
+  if(!isPhone()) return;
+  foldOpen = currentTab+' '+key; render();
+  const b = [...view.querySelectorAll('[data-fold]')].find(x=>x.dataset.fold===key); if(b) b.scrollIntoView({block:'center'});
 }
 // Neighbours by car number, at the foot of a car's page.
 function phoneCarNav(num){
