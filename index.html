@@ -1621,9 +1621,16 @@ function simulatePlayoffs(iters=5000){
     cutlineSum += (ranked[cutIdx]!=null ? pts[ranked[cutIdx]] : 0);
   }
 
+  // A car is out only when 16 others are sure to finish above the most points it can still reach,
+  // even scoring last-place points in every race they have left. Zero wins in the draws is not proof.
+  const most = {}, least = {}, openRaces = regularRaces().filter(r=>!r.results && !(r.entries||[]).length).length;
+  allNums.forEach(n=>{ const left = unscored.filter(r=>r.entries.includes(n)).length;
+    most[n] = base[n]+(left+openRaces)*pointsForFinish(1); least[n] = base[n]+left; });
+  const out = new Set([...allNums].filter(n=> [...allNums].filter(m=> m!==n && least[m]>most[n]).length>cutIdx));
+
   const odds = {};
   allNums.forEach(n=>{ odds[n] = madeCount[n]/iters; titles[n] /= iters*PLAYS; });
-  projCache = {key, val:{ odds, title: poRaces ? titles : null, projectedCutoff: Math.round(cutlineSum/iters),
+  projCache = {key, val:{ odds, out, title: poRaces ? titles : null, projectedCutoff: Math.round(cutlineSum/iters),
            racesLeft: unscored.length, iters, formWeight: FORM_WEIGHT }};
   return projCache.val;
 }
@@ -1815,14 +1822,15 @@ function render(){
 }
 
 /* ===== STANDINGS ===== */
-function oddsText(p){
+// 0% is kept for a car that is mathematically out; a long shot reads <1%.
+function oddsText(p, out){
   if(p==null) return '—';
-  const pct = p>=0.995?'99%+' : p<=0.005 && p>0 ? '&lt;1%' : Math.round(p*100)+'%';
+  const pct = p>=0.995?'99%+' : p<=0.005 ? (out?'0%':'&lt;1%') : Math.round(p*100)+'%';
   const col = p>=0.85?'var(--flag2)' : p>=0.4?'var(--gold)' : p>0.1?'var(--muted)':'var(--flag)';
   return `<span style="color:${col}">${pct}</span>`;
 }
 // Championship odds are split 16 ways or more, so they are not colored good or bad.
-const titleText = p=> p==null ? '—' : p>0 && p<0.005 ? '&lt;1%' : Math.round(p*100)+'%';
+const titleText = (p, out)=> p==null ? '—' : p<0.005 ? (out?'0%':'&lt;1%') : Math.round(p*100)+'%';
 let standingsPhase = 'regular';   // 'regular' | 'today' | 'playoff'
 function renderStandings(){
   const season = activeSeasonObj();
@@ -1894,8 +1902,8 @@ function renderStandings(){
         : `<div class="stat"><div class="k">Most Wins</div><div class="v">${carNoLink(mostWins && mostWins.wins ? mostWins.num : '—','bar')} <small>${mostWins ? mostWins.wins : 0}W</small></div></div>`}
     </div>` : '';
 
-  const oddsCell = num=> !proj ? '' : proj.odds[num]==null ? `<td class="mini">—</td>` : `<td style="font-weight:600">${oddsText(proj.odds[num])}</td>`;
-  const titleCell = num=> proj && proj.title ? `<td style="font-weight:600">${titleText(proj.title[num])}</td>` : '';
+  const oddsCell = num=> !proj ? '' : proj.odds[num]==null ? `<td class="mini">—</td>` : `<td style="font-weight:600">${oddsText(proj.odds[num], proj.out.has(num))}</td>`;
+  const titleCell = num=> proj && proj.title ? `<td style="font-weight:600">${titleText(proj.title[num], proj.out.has(num))}</td>` : '';
 
   // Playoff view for avgFinish seasons shows per-race finishes (Race 1/2/3) + Avg
   const isAvgPlayoff = standingsPhase==='playoff' && !byPoints;
@@ -2000,7 +2008,7 @@ function endedToday(toggle){
   const rows = phaseStandings('regular'), field = rows.slice(0,16), out = rows.slice(16,24);
   const last = field[field.length-1], first = out[0];
   const reg = regularRaces(), scored = reg.filter(r=>r.results).length;
-  const proj = simulatePlayoffs(3000), odds = num=> oddsText(proj.odds[num]);
+  const proj = simulatePlayoffs(3000), odds = num=> oddsText(proj.odds[num], proj.out.has(num));
   const champ = titleOdds(field.map(r=>r.num));
   const who = r=> `No. ${esc(r.num)}${carDriver(r.num)?` (${esc(carDriver(r.num))})`:''}`;
   const pts = n=> plural(n,'point');
@@ -4203,7 +4211,7 @@ function phoneStandings(rows, o){
   if(!rows.length) return '';
   const stats = [['wins','Wins'],...(o.byPoints?[['avgFinish','Avg finish']]:[]),['races','Starts'],['avgStart','Avg start'],['diff','Diff'],...(o.proj?[['odds','Playoff %'],...(o.proj.title?[['title','Champ %']]:[])]:[])];
   const full = o.isAvgPlayoff || phoneStat==='all', key = stats.some(x=>x[0]===phoneStat) ? phoneStat : 'wins', name = stats.find(x=>x[0]===key)[1];
-  const cell = r=> key==='odds' ? oddsText(o.proj.odds[r.num]) : key==='title' ? titleText(o.proj.title[r.num]) : key==='diff' ? signed(r.diff) : key==='wins'||key==='races' ? r[key] : fmt(r[key],1);
+  const cell = r=> key==='odds' ? oddsText(o.proj.odds[r.num], o.proj.out.has(r.num)) : key==='title' ? titleText(o.proj.title[r.num], o.proj.out.has(r.num)) : key==='diff' ? signed(r.diff) : key==='wins'||key==='races' ? r[key] : fmt(r[key],1);
   const run = o.playoff ? playoffRaces() : null, top = rows[0];
   const facts = [run ? `${run.filter(r=>r.results).length} of ${run.length} playoff races run` : `${o.regScored} of ${o.total} races run`,
     o.proj ? `projected cutoff ${o.proj.projectedCutoff} points` : o.mostWins && o.mostWins.wins ? `most wins No. ${esc(o.mostWins.num)} with ${o.mostWins.wins}` : ''].filter(Boolean).join(', ');
