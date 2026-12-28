@@ -1549,7 +1549,7 @@ function simKernel(job){
   };
   const grids = races.map(r=>Int32Array.from(r)), orders = races.map(r=>Int32Array.from(r));
   const pts = new Int32Array(n), df = new Int32Array(n), wn = new Int32Array(n), made = new Int32Array(n), titles = new Int32Array(n);
-  const f = Math.min(field, n), top = new Int32Array(f), topScore = new Float64Array(f);
+  const f = Math.min(field, n), top = new Int32Array(f), ranked = new Float64Array(n), places = new Int32Array(n*n);   // places[car*n + place]
   const pp = new Int32Array(f), pd = new Int32Array(f), pw = new Int32Array(f), start = Int32Array.from(top.keys()), finish = Int32Array.from(top.keys());
   // Points, then differential, then wins, as in the standings, packed into one number.
   const score = (p,q,w)=> p*4e6+(q+1000)*1000+w;
@@ -1562,14 +1562,10 @@ function simKernel(job){
       for(let i=0;i<g.length;i++){ df[g[i]]+=i; df[o[i]]-=i; pts[o[i]]+=points[i]; }
       wn[o[0]]++;
     }
-    let size=0;   // keep the best f cars, in order
-    for(let m=0;m<n;m++){
-      const v=score(pts[m],df[m],wn[m]);
-      if(size===f && v<=topScore[f-1]) continue;
-      let k = size<f ? size++ : f-1;
-      for(; k>0 && topScore[k-1]<v; k--){ topScore[k]=topScore[k-1]; top[k]=top[k-1]; }
-      topScore[k]=v; top[k]=m;
-    }
+    // Rank everyone. The car's index rides along in the low digits, so a dead heat keeps standings order.
+    for(let m=0;m<n;m++) ranked[m] = score(pts[m],df[m],wn[m])*1024+(1023-m);
+    ranked.sort();   // lowest first
+    for(let k=0;k<n;k++){ const m = 1023-ranked[n-1-k]%1024; places[m*n+k]++; if(k<f) top[k]=m; }
     for(let k=0;k<f;k++) made[top[k]]++;
     cutSum += pts[top[f-1]];
     if(!poRaces) continue;
@@ -1588,7 +1584,7 @@ function simKernel(job){
     }
     titles[top[best]]++;
   }
-  return {made:Array.from(made), titles:Array.from(titles), cutSum, iters};
+  return {made:Array.from(made), titles:Array.from(titles), places:Array.from(places), cutSum, iters};
 }
 
 /* SIM_QUICK passes are drawn at once so the page never waits. SIM_FULL passes then run
@@ -1672,9 +1668,18 @@ function simulatePlayoffs(){
   allNums.forEach((n,x)=> highest[n] = 1+allNums.filter((_,m)=> m!==x && staysAhead(m,x)).length);
   const out = new Set(allNums.filter(n=> highest[n]>cutIdx+1));
 
+  /* The place each car is likely to finish: the middle of its simulated finishes, with the
+     range that covers 8 seasons in 10. The single most common place is no use mid-season:
+     each one comes up only a few percent of the time, and it says 1st for eight cars at once. */
+  const likely = {};
+  allNums.forEach((n,i)=>{
+    const at = share=>{ let sum=0, k=0; while(k<allNums.length-1 && (sum+=res.places[i*allNums.length+k]) < share*res.iters) k++; return k+1; };
+    likely[n] = {place:at(.5), lo:at(.1), hi:at(.9)};
+  });
+
   const odds = {}, titles = {};
   allNums.forEach((n,i)=>{ odds[n] = res.made[i]/res.iters; titles[n] = res.titles[i]/res.iters; });
-  return { odds, out, highest, title: poRaces ? titles : null, projectedCutoff: Math.round(res.cutSum/res.iters),
+  return { odds, out, highest, likely, title: poRaces ? titles : null, projectedCutoff: Math.round(res.cutSum/res.iters),
            racesLeft: unscored.length, iters: res.iters, busy: res.busy, formWeight: FORM_WEIGHT };
 }
 
@@ -1874,7 +1879,8 @@ function oddsText(p, out){
 }
 // Championship odds are split 16 ways or more, so they are not colored good or bad.
 const titleText = (p, out)=> p==null ? '—' : p<0.005 ? (out?'0%':'&lt;1%') : Math.round(p*100)+'%';
-const HIGHEST_NOTE = 'Highest finish is the best regular-season place a car can still reach if it wins every race it has left and its rivals score as little as possible.';
+const likelyText = l=> `${ordinal(l.place)}<br><span class="mini" style="white-space:nowrap">${l.lo===l.hi?'settled':l.lo+'–'+l.hi}</span>`;
+const HIGHEST_NOTE = 'Likely finish is the middle of a car&rsquo;s regular-season finishes in the simulations, with the range that covers 8 seasons in 10. Highest finish is the best regular-season place a car can still reach if it wins every race it has left and its rivals score as little as possible.';
 const ELIM_TAG = '<span class="elim-tag">Eliminated</span>';
 let standingsPhase = 'regular';   // 'regular' | 'today' | 'playoff'
 function renderStandings(){
@@ -1984,7 +1990,7 @@ function renderStandings(){
       ${th('avgStart','Avg St','hide-sm')}
       ${th('avgFinish','Avg Fin')}
       ${th('diff','Diff')}
-      ${proj?`<th title="Simulated chance of finishing top 16">Playoff %</th>${proj.title?'<th title="Simulated chance of winning the championship">Champ %</th>':''}<th title="Highest regular-season place this car can still reach">Highest finish</th>`:''}
+      ${proj?`<th title="Simulated chance of finishing top 16">Playoff %</th>${proj.title?'<th title="Simulated chance of winning the championship">Champ %</th>':''}<th title="Middle of the simulated regular-season finishes">Likely finish</th><th title="Highest regular-season place this car can still reach">Highest finish</th>`:''}
     </tr>`;
     const showCut = standingsPhase==='regular' && byPoints && !sortState;
     sorted.forEach((r,i)=>{
@@ -2001,10 +2007,10 @@ function renderStandings(){
         <td>${r.diff>0?'+':''}${r.diff}</td>
         ${oddsCell(r.num)}
         ${titleCell(r.num)}
-        ${proj?`<td>${ordinal(proj.highest[r.num])}</td>`:''}
+        ${proj?`<td>${likelyText(proj.likely[r.num])}</td><td>${ordinal(proj.highest[r.num])}</td>`:''}
       </tr>`;
       if(showCut && i===15 && sorted.length>16){
-        bodyRows += `<tr><td colspan="12" style="text-align:center;padding:4px 0"><span class="cutlabel">— playoff cut line · top 16 —</span></td></tr>`;
+        bodyRows += `<tr><td colspan="13" style="text-align:center;padding:4px 0"><span class="cutlabel">— playoff cut line · top 16 —</span></td></tr>`;
       }
     });
   }
@@ -2029,7 +2035,7 @@ function renderStandings(){
     ${statCards}`}
     ${sorted.length? `
     ${isPhone()?'':`${sortState?'<p class="mini"><button class="btn ghost sm" id="unsort">Back to official order</button></p>':''}
-    <div class="card tight">
+    <div class="card tight" style="overflow-x:auto">
       <table class="data"><thead>${head}</thead><tbody>${bodyRows}</tbody></table>
     </div>`}
     ${proj?`<p class="mini" data-odds style="margin-top:10px">Playoff % and projected cutoff come from ${simNote(proj)} of the ${proj.racesLeft} remaining regular-season race${proj.racesLeft===1?'':'s'}. ${proj.title?'Champ % is the chance of winning the championship: each simulation goes on to play out the playoffs, seeding bonus included. ':''}${proj.formWeight===0?'Every entered car is treated as equally likely to win each race, so these odds reflect points already banked and races left &mdash; not form. Testing this league&rsquo;s own results found no evidence that past finishes predict future ones.':`Cars are weighted by current form (weight ${proj.formWeight}).`} ${HIGHEST_NOTE}</p>`:''}
@@ -2073,7 +2079,7 @@ function endedToday(toggle){
 
   if(isPhone()){
     const row = (r,i)=> phoneRow(r.num, {lead:i+1, elim:proj.out.has(r.num), value:i<16?BONUS[i+1]||0:'–', stat:i<16?titleText(champ[r.num]):'–',
-      sub:`<small>${[r.pts+' pts', gap(r,i).replace(/^Level/,'level')].filter(Boolean).join(', ')}</small><small>${plural(r.races,'race')}, playoffs ${odds(r.num)}</small><small>Highest finish ${ordinal(proj.highest[r.num])}</small>`});
+      sub:`<small>${[r.pts+' pts', gap(r,i).replace(/^Level/,'level')].filter(Boolean).join(', ')}</small><small>${plural(r.races,'race')}, playoffs ${odds(r.num)}</small><small>Likely ${ordinal(proj.likely[r.num].place)}, highest ${ordinal(proj.highest[r.num])}</small>`});
     return `${toggle}<p class="ph-note" style="margin:12px 0">${lead}${bubble?' '+bubble:''}</p>
       <div class="ph-flat"><div class="ph-th" aria-hidden="true"><span style="width:22px">Seed</span><span style="width:58px;text-align:center">No.</span><span style="flex:1">Driver</span><span>Bonus</span><span style="width:62px;white-space:nowrap;text-align:right">Champ %</span></div>
         ${field.map(row).join('')}${out.length?`<div class="ph-cut">Playoff cut line. These cars would miss.</div>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</div>
@@ -2082,12 +2088,12 @@ function endedToday(toggle){
   const row = (r,i)=> `<tr class="${i===15&&first?'cutline':''}${proj.out.has(r.num)?' elim':''}">
       <td class="pos">${i+1}</td>${carCells(r.num, (r.wins?`<span class="win-badge">${r.wins}W</span>`:'')+(proj.out.has(r.num)?ELIM_TAG:''))}
       <td class="pts">${i<16?BONUS[i+1]||0:'–'}</td><td style="font-weight:600">${i<16?titleText(champ[r.num]):'–'}</td><td>${r.pts}</td><td>${gap(r,i)}</td>
-      <td>${r.races}</td><td>${signed(r.diff)}</td><td style="font-weight:600">${odds(r.num)}</td><td>${ordinal(proj.highest[r.num])}</td></tr>`;
+      <td>${r.races}</td><td>${signed(r.diff)}</td><td style="font-weight:600">${odds(r.num)}</td><td>${likelyText(proj.likely[r.num])}</td><td>${ordinal(proj.highest[r.num])}</td></tr>`;
   return `<div class="flex-head"><div><h2 class="sec">If the season ended today</h2><p class="lead" style="margin:0">${lead}</p></div>${toggle}</div>
     ${bubble?`<div class="card callout"><div><div class="mini callout-k">On the bubble</div><div class="callout-v">${bubble}</div></div></div>`:''}
     <div class="card tight" style="overflow-x:auto"><table class="data"><thead><tr><th class="l" style="width:34px">Seed</th><th class="no">No.</th><th class="l">Driver</th>
-      <th title="Seeding bonus, the points each car would start the playoffs with">Playoff pts</th><th title="Simulated chance of winning the championship from these seeds">Champ %</th><th>Season pts</th><th>Cut line</th><th>Races</th><th>Diff</th><th title="Simulated chance of finishing top 16">Playoff %</th><th title="Highest regular-season place this car can still reach">Highest finish</th></tr></thead>
-      <tbody>${field.map(row).join('')}${out.length?`<tr><td colspan="11" style="text-align:center;padding:4px 0"><span class="cutlabel">— these cars would miss —</span></td></tr>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</tbody></table></div>
+      <th title="Seeding bonus, the points each car would start the playoffs with">Playoff pts</th><th title="Simulated chance of winning the championship from these seeds">Champ %</th><th>Season pts</th><th>Cut line</th><th>Races</th><th>Diff</th><th title="Simulated chance of finishing top 16">Playoff %</th><th title="Middle of the simulated regular-season finishes">Likely finish</th><th title="Highest regular-season place this car can still reach">Highest finish</th></tr></thead>
+      <tbody>${field.map(row).join('')}${out.length?`<tr><td colspan="12" style="text-align:center;padding:4px 0"><span class="cutlabel">— these cars would miss —</span></td></tr>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</tbody></table></div>
     <p class="mini" data-odds style="margin-top:10px">${note}</p>`;
 }
 
@@ -4257,9 +4263,9 @@ function renderPhoneRaces(){
 let phoneStat = 'wins';       // the extra column in the phone standings, or 'all' for the full table
 function phoneStandings(rows, o){
   if(!rows.length) return '';
-  const stats = [['wins','Wins'],...(o.byPoints?[['avgFinish','Avg finish']]:[]),['races','Starts'],['avgStart','Avg start'],['diff','Diff'],...(o.proj?[['odds','Playoff %'],...(o.proj.title?[['title','Champ %']]:[]),['highest','Highest finish']]:[])];
-  const full = o.isAvgPlayoff || phoneStat==='all', key = stats.some(x=>x[0]===phoneStat) ? phoneStat : 'wins', name = key==='highest' ? 'Highest' : stats.find(x=>x[0]===key)[1];
-  const cell = r=> key==='highest' ? ordinal(o.proj.highest[r.num]) : key==='odds' ? oddsText(o.proj.odds[r.num], o.proj.out.has(r.num)) : key==='title' ? titleText(o.proj.title[r.num], o.proj.out.has(r.num)) : key==='diff' ? signed(r.diff) : key==='wins'||key==='races' ? r[key] : fmt(r[key],1);
+  const stats = [['wins','Wins'],...(o.byPoints?[['avgFinish','Avg finish']]:[]),['races','Starts'],['avgStart','Avg start'],['diff','Diff'],...(o.proj?[['odds','Playoff %'],...(o.proj.title?[['title','Champ %']]:[]),['likely','Likely finish'],['highest','Highest finish']]:[])];
+  const full = o.isAvgPlayoff || phoneStat==='all', key = stats.some(x=>x[0]===phoneStat) ? phoneStat : 'wins', name = key==='highest' ? 'Highest' : key==='likely' ? 'Likely' : stats.find(x=>x[0]===key)[1];
+  const cell = r=> key==='likely' ? likelyText(o.proj.likely[r.num]) : key==='highest' ? ordinal(o.proj.highest[r.num]) : key==='odds' ? oddsText(o.proj.odds[r.num], o.proj.out.has(r.num)) : key==='title' ? titleText(o.proj.title[r.num], o.proj.out.has(r.num)) : key==='diff' ? signed(r.diff) : key==='wins'||key==='races' ? r[key] : fmt(r[key],1);
   const run = o.playoff ? playoffRaces() : null, top = rows[0];
   const facts = [run ? `${run.filter(r=>r.results).length} of ${run.length} playoff races run` : `${o.regScored} of ${o.total} races run`,
     o.proj ? `projected cutoff ${o.proj.projectedCutoff} points` : o.mostWins && o.mostWins.wins ? `most wins No. ${esc(o.mostWins.num)} with ${o.mostWins.wins}` : ''].filter(Boolean).join(', ');
