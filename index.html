@@ -212,6 +212,9 @@
   .pos{font-family:var(--mono);color:var(--muted);width:34px}
   .carno{font-family:var(--disp);font-weight:700;font-size:1.05em;color:var(--ink)}
   .pts{font-weight:800;font-family:var(--disp);color:#fff}
+  /* Mathematically out of the playoffs */
+  table.data tr.elim td,table.data tr.elim:hover td{background:#43161b} .elim span[style]{color:#ffb3ae!important}
+  .elim-tag{display:inline-block;font-family:var(--semi);font-size:11px;font-weight:700;background:#d11d15;color:#fff;padding:2px 7px;border-radius:3px;margin-left:6px;vertical-align:1px}
   .cutline td{border-bottom:2px dashed var(--flag)}
   .cutlabel{font-family:var(--disp);font-size:12px;color:var(--flag);letter-spacing:.1em;text-transform:uppercase;font-weight:700;font-style:italic}
   .win-badge{display:inline-block;font-family:var(--mono);font-size:10px;background:var(--gold);color:#221a00;
@@ -540,6 +543,7 @@
     .ph-row .vl{flex:none;font:italic 800 21px/1 var(--disp);color:#fff;text-align:right} .ph-row .st{flex:none;width:44px;text-align:right}
     .ph-row .vl small{display:block;margin-top:3px;font:500 13px/1 var(--semi);color:#a3abba}
     .ph-row .go{flex:none;color:var(--muted)}
+    .ph-row.elim{background:#43161b;border-bottom-color:#6a2a30} .ph-row.elim .nm,.ph-row.elim .nm small,.ph-row.elim .vl small,.ph-row.elim .ps{color:#e6c9cb} .ph-row .elim-tag{margin:4px 0 2px;font-size:13px}
     .ph-flat{margin:0 -14px} .ph-flat .ph-row:last-child{border-bottom:1px solid var(--line)}
     .ph-th{display:flex;align-items:center;gap:9px;padding:0 14px;height:34px;position:sticky;top:calc(59px + env(safe-area-inset-top));z-index:5;background:var(--bg2);border-bottom:2px solid var(--flag);font:600 13px var(--semi);color:#a3abba}
     .ph-cut{padding:9px 14px;background:#2a1114;border-bottom:1px solid var(--line);font:600 14px var(--semi);color:#ff8a83}
@@ -1858,6 +1862,7 @@ function oddsText(p, out){
 }
 // Championship odds are split 16 ways or more, so they are not colored good or bad.
 const titleText = (p, out)=> p==null ? '—' : p<0.005 ? (out?'0%':'&lt;1%') : Math.round(p*100)+'%';
+const ELIM_TAG = '<span class="elim-tag">Eliminated</span>';
 let standingsPhase = 'regular';   // 'regular' | 'today' | 'playoff'
 function renderStandings(){
   const season = activeSeasonObj();
@@ -1930,6 +1935,8 @@ function renderStandings(){
     </div>` : '';
 
   const oddsCell = num=> !proj ? '' : proj.odds[num]==null ? `<td class="mini">—</td>` : `<td style="font-weight:600">${oddsText(proj.odds[num], proj.out.has(num))}</td>`;
+  // Mathematically out of the playoffs; once the regular season is over, that is everyone below 16th.
+  const gone = proj ? proj.out : new Set(standingsPhase==='regular' && byPoints && season.playoffMetric==='points' && regularSeasonComplete() ? rows.slice(16).map(r=>r.num) : []);
   const titleCell = num=> proj && proj.title ? `<td style="font-weight:600">${titleText(proj.title[num], proj.out.has(num))}</td>` : '';
 
   // Playoff view for avgFinish seasons shows per-race finishes (Race 1/2/3) + Avg
@@ -1969,9 +1976,9 @@ function renderStandings(){
     const showCut = standingsPhase==='regular' && byPoints && !sortState;
     sorted.forEach((r,i)=>{
       const cutline = (showCut && i===15 && sorted.length>16) ? ' cutline' : '';
-      bodyRows += `<tr class="${cutline}">
+      bodyRows += `<tr class="${cutline}${gone.has(r.num)?' elim':''}">
         <td class="pos">${r.pos}</td>
-        ${carCells(r.num, r.wins?`<span class="win-badge">${r.wins}W</span>`:'')}
+        ${carCells(r.num, (r.wins?`<span class="win-badge">${r.wins}W</span>`:'')+(gone.has(r.num)?ELIM_TAG:''))}
         ${byPoints?`<td class="pts">${r.pts}</td>`:''}
         ${seeded?`<td>${r.bonus?'+'+r.bonus:'0'}<br><span class="mini">${r.seed?'seed '+r.seed:'no seed'}</span></td>`:''}
         <td class="hide-sm">${r.races}</td>
@@ -1995,7 +2002,7 @@ function renderStandings(){
   const latest = raceTimeline(standingsPhase).pop();
   view.innerHTML = `
     ${subnav()}
-    ${isPhone() ? phaseToggle+champBanner+phoneStandings(sorted, {byPoints, proj, regScored, total:regRaces.length, mostWins, isAvgPlayoff, seeded, playoff:standingsPhase==='playoff', latest, note:metricNote, head, bodyRows}) : `
+    ${isPhone() ? phaseToggle+champBanner+phoneStandings(sorted, {byPoints, proj, gone, regScored, total:regRaces.length, mostWins, isAvgPlayoff, seeded, playoff:standingsPhase==='playoff', latest, note:metricNote, head, bodyRows}) : `
     <div class="flex-head">
       <div>
         <h2 class="sec">Standings</h2>
@@ -2051,15 +2058,15 @@ function endedToday(toggle){
   const note = `Regular-season ties are broken by differential. Cars have not all run the same number of races. Playoff % is the chance of finishing in the top 16, from ${simNote(proj)} of the remaining races with every entered car equally likely to win. From ${simNote(title)}, Champ % is the chance of winning the championship if the playoffs started now with these 16 seeds, so the cars that would miss have none. The Regular season view has each car's championship chance with the remaining races still to run.`;
 
   if(isPhone()){
-    const row = (r,i)=> phoneRow(r.num, {lead:i+1, value:i<16?BONUS[i+1]||0:'–', stat:i<16?titleText(champ[r.num]):'–',
+    const row = (r,i)=> phoneRow(r.num, {lead:i+1, elim:proj.out.has(r.num), value:i<16?BONUS[i+1]||0:'–', stat:i<16?titleText(champ[r.num]):'–',
       sub:`<small>${[r.pts+' pts', gap(r,i).replace(/^Level/,'level')].filter(Boolean).join(', ')}</small><small>${plural(r.races,'race')}, playoffs ${odds(r.num)}</small>`});
     return `${toggle}<p class="ph-note" style="margin:12px 0">${lead}${bubble?' '+bubble:''}</p>
       <div class="ph-flat"><div class="ph-th" aria-hidden="true"><span style="width:22px">Seed</span><span style="width:58px;text-align:center">No.</span><span style="flex:1">Driver</span><span>Bonus</span><span style="width:62px;white-space:nowrap;text-align:right">Champ %</span></div>
         ${field.map(row).join('')}${out.length?`<div class="ph-cut">Playoff cut line. These cars would miss.</div>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</div>
       <p class="ph-note" data-odds>${note}</p>`;
   }
-  const row = (r,i)=> `<tr${i===15&&first?' class="cutline"':''}>
-      <td class="pos">${i+1}</td>${carCells(r.num, r.wins?`<span class="win-badge">${r.wins}W</span>`:'')}
+  const row = (r,i)=> `<tr class="${i===15&&first?'cutline':''}${proj.out.has(r.num)?' elim':''}">
+      <td class="pos">${i+1}</td>${carCells(r.num, (r.wins?`<span class="win-badge">${r.wins}W</span>`:'')+(proj.out.has(r.num)?ELIM_TAG:''))}
       <td class="pts">${i<16?BONUS[i+1]||0:'–'}</td><td style="font-weight:600">${i<16?titleText(champ[r.num]):'–'}</td><td>${r.pts}</td><td>${gap(r,i)}</td>
       <td>${r.races}</td><td>${signed(r.diff)}</td><td style="font-weight:600">${odds(r.num)}</td></tr>`;
   return `<div class="flex-head"><div><h2 class="sec">If the season ended today</h2><p class="lead" style="margin:0">${lead}</p></div>${toggle}</div>
@@ -4173,9 +4180,9 @@ PHONE.addEventListener('change', ()=>{ if(DB_ROOT) requestRender(); });
 const phoneName = num=>{ const d=carDriver(num), c=DB.cars.find(x=>x.num===num); return d ? [esc(d),''] : [esc(c&&c.team||'Unnamed'),' none']; };
 const phoneNo = num=> `<span class="nb" style="--c:${barColor(num)}">${carNo(num,'')}</span>`;
 // One tappable car. lead is the position, fin draws it as a finish, sub is extra small lines.
-function phoneRow(num, {lead='', fin=false, value='', stat, sub=''}={}){
+function phoneRow(num, {lead='', fin=false, value='', stat, sub='', elim=false}={}){
   const [name,cls] = phoneName(num);
-  return `<button class="ph-row" data-car="${esc(num)}"><span class="ps${fin?' f':''}${fin&&lead===1?' f1':''}">${lead}</span>${phoneNo(num)}<span class="nm${cls}">${name}${sub}</span>${value!==''?`<span class="vl">${value}</span>`:''}${stat!==undefined?`<span class="st">${stat}</span>`:''}</button>`;
+  return `<button class="ph-row${elim?' elim':''}" data-car="${esc(num)}"><span class="ps${fin?' f':''}${fin&&lead===1?' f1':''}">${lead}</span>${phoneNo(num)}<span class="nm${cls}">${name}${elim?'<br>'+ELIM_TAG:''}${sub}</span>${value!==''?`<span class="vl">${value}</span>`:''}${stat!==undefined?`<span class="st">${stat}</span>`:''}</button>`;
 }
 const phoneLink = (tab,title,sub='')=> `<button class="ph-row" data-go="${tab}"><span class="nm">${title}${sub?`<small>${sub}</small>`:''}</span><span class="go" aria-hidden="true">›</span></button>`;
 const needsPlayoffs = ()=> activeSeasonObj().playoffMetric==='points' && regularSeasonComplete() && !seasonHasPlayoffs();
@@ -4246,7 +4253,7 @@ function phoneStandings(rows, o){
     ${o.isAvgPlayoff?'<div style="height:12px"></div>':`<div class="ph-chips" role="group" aria-label="Show">${[...stats,['all','All stats']].map(([k,t])=>{ const on=full?k==='all':k===key; return `<button class="${on?'on':''}" aria-pressed="${on}" data-pstat="${k}">${t}</button>`; }).join('')}</div>`}
     ${full ? `${sortState?'<p class="mini"><button class="btn ghost sm" id="unsort">Back to official order</button></p>':''}<div class="ph-all"><table class="data"><thead>${o.head}</thead><tbody>${o.bodyRows}</tbody></table></div>`
     : `<div class="ph-flat"><div class="ph-th" aria-hidden="true"><span style="width:22px">Pos</span><span style="width:58px;text-align:center">No.</span><span style="flex:1">Driver</span><span>${o.byPoints?'Pts':'Avg fin'}</span><span style="width:62px;text-align:right">${name}</span></div>
-      ${rows.map((r,i)=>phoneRow(r.num,{lead:r.pos, value:(o.byPoints?r.pts:fmt(r.avgFinish))+(o.byPoints&&i?`<small>${r.pts===top.pts?'level':r.pts-top.pts}</small>`:''), stat:cell(r), sub:o.seeded?`<small>${r.seed?`Seed ${r.seed}, +${r.bonus} bonus`:'No seed'}</small>`:''})
+      ${rows.map((r,i)=>phoneRow(r.num,{lead:r.pos, elim:o.gone.has(r.num), value:(o.byPoints?r.pts:fmt(r.avgFinish))+(o.byPoints&&i?`<small>${r.pts===top.pts?'level':r.pts-top.pts}</small>`:''), stat:cell(r), sub:o.seeded?`<small>${r.seed?`Seed ${r.seed}, +${r.bonus} bonus`:'No seed'}</small>`:''})
         + (!o.playoff && o.byPoints && i===15 && rows.length>16 ? '<div class="ph-cut">Playoff cut line. The top 16 get in.</div>' : '')).join('')}</div>`}
     <p class="ph-note">${o.note}${o.playoff&&!o.byPoints?' Playoff champion = lowest average across the playoff races.':''}${o.latest?` Latest race: <a href="#" data-race-link="${esc(o.latest.r.id)}">${esc(raceTitle(o.latest.r,o.latest.num))} recap</a>.`:''}</p>`;
 }
