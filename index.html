@@ -339,6 +339,13 @@
   @keyframes inRise{from{opacity:0;transform:translateY(14px)}}
   .in-go .in-title,.in-go .in-car,.in-go .in-stats .card{animation:inRise .4s ease-out backwards;animation-delay:calc(var(--i,0)*45ms)}
 
+  .card.tie-list{padding:0;overflow:hidden}
+  .tie{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:500 16px/1.4 var(--body)}
+  .tie:last-child{border-bottom:0} button.tie{cursor:pointer} button.tie:hover{background:var(--line)}
+  .tie-no{flex:0 0 116px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:24px} .tie-tx{flex:1;min-width:0;overflow-wrap:anywhere} .tie-tx small{display:block;margin-top:2px;font:500 14px/1.4 var(--semi);color:#a3abba}
+  @media(max-width:719px){.tie{gap:10px} .tie-no{flex-basis:88px;gap:4px 8px;font-size:21px}}
+  .tie-tag{display:table;margin-bottom:4px;padding:0 7px;border-radius:3px;font:600 13px/1.5 var(--semi);background:#5b1a1c;color:#ffd9d6} .tie-tag.ally{background:#14492f;color:#c9f7dd}
+
   .only-ph{display:none}
   .teamlink{color:inherit;text-decoration:none;border-bottom:1.5px solid var(--line2)} .teamlink:hover{color:#ffb3ad;border-color:#ffb3ad}
   .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:center;margin-top:10px}
@@ -2756,6 +2763,7 @@ function renderIntro(){
     </div>
     ${storyBlock(storyOf('preview',race))}
     ${notes.length?`<p class="rc-story">${notes.join(' ')}</p>`:''}
+    ${picked && cars.length<=24 ? tiesBlock(race, d.field) : ''}
     ${cards?`<div class="in-stats" style="--cols:${i===6?3:i}">${cards}</div>`:'<p class="rc-story">No races have been scored this season, so there are no numbers to preview yet.</p>'}
     </div>
     ${needs||cards?'<h2 class="sec rc-h">The field</h2>':''}
@@ -4323,6 +4331,14 @@ function nowAt(raceId){
   nowMemo = {stamp, d};
   return d;
 }
+const smallCount = n=> ['no','one','two','three','four','five'][n]||String(n);
+// How the fights between two cars have gone, as a sentence with a space in front.
+function boutLine(bouts){
+  if(!bouts.length) return '';
+  if(bouts.length===1) return bouts[0].tie ? ' Their one fight was a tie.' : ` ${nowName(bouts[0].winner)} won their one fight.`;
+  const same = bouts.every(f=> !f.tie && f.winner===bouts[0].winner);
+  return same ? ` ${nowName(bouts[0].winner)} has won ${bouts.length===2?'both':'all '+smallCount(bouts.length)} of their fights.` : ` They have fought ${smallCount(bouts.length)} times.`;
+}
 // One line for each race still to run: the best reason to watch it, worked out from the results so far.
 // Undated races can be run in any order, so a line never says which comes first. Kinds already used
 // count for less and a pair of cars is used once, so the list doesn't repeat itself.
@@ -4331,18 +4347,18 @@ function raceHooks(todo){
   const table = phaseStandings('regular').filter(r=>r.races), place = Object.fromEntries(table.map((r,i)=>[r.num,i+1])), row = Object.fromEntries(table.map(r=>[r.num,r]));
   const fields = todo.map(({r})=> r.phase==='playoff' || !(r.entries||[]).length ? [] : raceField(r)), left = {}, out = {}, used = {}, seen = new Set();
   fields.forEach(f=> f.forEach(n=> left[n] = (left[n]||0)+1));
-  const count = n=> ['no','one','two','three','four','five'][n]||String(n), cap = t=> t[0].toUpperCase()+t.slice(1), names = l=> listNames(l,nowName);
+  const count = smallCount, cap = t=> t[0].toUpperCase()+t.slice(1), names = l=> listNames(l,nowName);
   const fought = Object.fromEntries(pairs.filter(p=>p.fights).map(p=>[p.pair.join('|'), allFights().filter(f=>p.pair.includes(f.winner)&&p.pair.includes(f.loser))]));
   const tight = byPoints ? constructorData().rows.map(peckingOrder).filter(o=>o.second && o.tight) : [];
   todo.forEach(({r},i)=>{
     const field = fields[i], has = new Set(field), list = [], add = (kind,rank,text,key='')=> list.push({kind,rank,text,key}); if(!field.length) return;
     pairs.filter(p=> has.has(p.pair[0]) && has.has(p.pair[1]) && (p.fights || p.met>=4)).slice(0,12).forEach(p=>{
-      const [a,b] = p.pair, [x,y] = p.ahead, bouts = fought[p.pair.join('|')]||[], won = n=> bouts.filter(f=>!f.tie&&f.winner===n).length;
+      const [a,b] = p.pair, [x,y] = p.ahead, bouts = fought[p.pair.join('|')]||[];
       const score = p.met<2 ? '' : x===y ? ` It’s ${x} each so far.` : ` ${nowName(x>y?a:b)} leads ${Math.max(x,y)} to ${Math.min(x,y)}.`;
-      const fight = !bouts.length ? '' : bouts.length===1 ? (bouts[0].tie ? ' Their one fight was a tie.' : ` ${nowName(bouts[0].winner)} won their one fight.`)
-        : [a,b].some(n=>won(n)===bouts.length) ? ` ${nowName(won(a)?a:b)} has won ${bouts.length===2?'both':'all '+count(bouts.length)} of their fights.` : ` They have fought ${count(bouts.length)} times.`;
+      const fight = boutLine(bouts);
       add('pair', 40+p.heat*3, `${names(p.pair)} meet ${p.met?`for the ${ordinal(p.met+1)} time`:'on track for the first time'}.${score}${fight}`, p.pair.join('|'));
     });
+    raceTies(r,field).filter(t=>t.sure).forEach(t=> add('tie', 96, `Nos. ${listNames(t.cars,n=>esc(shownNo(n)))} are ${t.cars.length>2?'all':'both'} in it. ${esc(t.text)}`, t.key));
     if(byPoints && table.length>=16){
       const top = table.slice(0,5).filter(x=>has.has(x.num)).map(x=>x.num);
       if(top.length>1) add('top', 34+14*top.length, top.length===2 && place[top[0]]===1 && place[top[1]]===2 ? `The top two in points are both in: ${nowName(top[0])} on ${row[top[0]].pts} and ${nowName(top[1])} on ${row[top[1]].pts}.` : `${cap(count(top.length))} of the top five in points: ${names(top)}.`);
@@ -4367,8 +4383,10 @@ function comingUp(d){
   const out = [], next = suggestNextRace(), today = new Date(); today.setHours(0,0,0,0);
   if(next){
     const field = raceField(next.race), has = new Set(field), title = esc(raceTitle(next.race,next.num)), link = {race:next.race.id};
+    const ties = raceTies(next.race,field).filter(t=>t.sure).slice(0,2), tied = new Set(ties.map(t=>t.key));
+    ties.forEach(t=> out.push({...link, num:t.cars[0], text:`${listNames(t.cars,nowName)} are ${t.cars.length>2?'all':'both'} in ${title}. ${esc(t.text)}`}));
     const pairs = {}; allFights().forEach((f,i)=>{ if(has.has(f.winner)&&has.has(f.loser)){ const k=[f.winner,f.loser].sort(byCarNum).join('|'); pairs[k]={f,i,c:(pairs[k]?pairs[k].c:0)+1}; } });
-    Object.values(pairs).sort((a,b)=>b.c-a.c||b.i-a.i).slice(0,2).forEach(({f,c})=> out.push({...link, num:f.winner, text:`${nowName(f.winner)} and ${nowName(f.loser)} are both in ${title}. ${c>1?`They have fought ${c} times.`:f.tie?'Their fight ended in a tie.':`${nowName(f.winner)} won their only fight.`}`}));
+    Object.entries(pairs).filter(([k])=>!tied.has(k)).map(x=>x[1]).sort((a,b)=>b.c-a.c||b.i-a.i).slice(0,2).forEach(({f,c})=> out.push({...link, num:f.winner, text:`${nowName(f.winner)} and ${nowName(f.loser)} are both in ${title}. ${c>1?`They have fought ${c} times.`:f.tie?'Their fight ended in a tie.':`${nowName(f.winner)} won their only fight.`}`}));
     field.map(n=>({n, k:(d.by[n]||[]).length+1})).filter(x=>x.k===1||x.k%10===0||x.k===15).sort((a,b)=>b.k-a.k).slice(0,2).forEach(({n,k})=> out.push({...link, num:n, text:k===1?`${nowName(n)} makes a league debut in ${title}.`:`${title} will be ${nowName(n)}’s ${ordinal(k)} league race.`}));
     const tight = activeSeasonObj().regularMetric==='points' ? constructorData().rows.map(peckingOrder).filter(o=>o.tight && has.has(o.first.num) && has.has(o.second.num)) : [];
     tight.slice(0,2).forEach(o=> out.push({...link, num:o.first.num, text:`${nowName(o.first.num)} and ${nowName(o.second.num)} are too close to call for the #1 spot at ${esc(o.team.name)}, and both are in ${title}.`}));
@@ -4645,6 +4663,28 @@ function chatCard(){
 function repLine(kind, key, label){
   const of = chat && chat.rep && chat.rep[kind], t = of && Object.hasOwn(of,key) ? of[key] : '';
   return typeof t==='string' && t ? `<p class="rc-story" style="margin:14px 0 0"><strong>${label}:</strong> ${esc(t)}</p>` : '';
+}
+// Cars in a race that are known to work together or not to (chat.json, rep.ties). key matches the pair
+// keys used for rivalries. sure is false when the tie depends on the kind of track and none is set yet.
+function raceTies(race, field){
+  const list = chat && chat.rep && Array.isArray(chat.rep.ties) ? chat.rep.ties : [], has = new Set(field), known = seasonHasTypes(activeSeasonObj()) && raceTypeKnown(race);
+  return list.filter(t=> t && typeof t.text==='string' && (t.kind==='ally'||t.kind==='feud')).map(t=>{
+    const all = Array.isArray(t.cars) ? t.cars : DB.cars.filter(c=>t.team && c.team===t.team).map(c=>c.num), cars = all.filter(n=>has.has(n)), on = Array.isArray(t.tracks) ? t.tracks : null;
+    return {kind:t.kind, text:t.text, cars, key:[...cars].sort(byCarNum).join('|'), sure:!on || known && on.includes(race.type), off:on && known && !on.includes(race.type)};
+  }).filter(t=> t.cars.length>1 && !t.off);
+}
+// Before a race: who in it gets along, who doesn't, and the three hottest pairs who have
+// come to blows. A reason to watch, not a forecast.
+function tiesBlock(race, field){
+  const ties = raceTies(race, field), has = new Set(field), pairs = rivalPairs(recordRuns(), allFights()), by = Object.fromEntries(pairs.map(p=>[p.pair.join('|'),p]));
+  const bouts = p=> allFights().filter(f=> p.pair.includes(f.winner) && p.pair.includes(f.loser)), done = new Set(ties.map(t=>t.key));
+  const record = p=>{ const [x,y] = p.ahead; return !p.met ? 'They have never raced each other.' : p.met===1 ? `${x===y?'They finished level':nowName(p.pair[x>y?0:1])+' finished ahead'} in their only race together.`
+    : x===y ? `They are even after ${p.met} races together.` : `${nowName(p.pair[x>y?0:1])} has finished ahead in ${Math.max(x,y)===p.met ? (p.met===2?'both':`all ${p.met}`)+' of their races' : `${Math.max(x,y)} of ${p.met} races`} together.`; };
+  const row = (tag,cls,cars,text)=>`<${cars.length===2?`button data-rivals="${cars.map(esc).join('|')}"`:'div'} class="tie"><span class="tie-no">${cars.map(n=>carNo(n)).join('')}</span><span class="tie-tx"><span class="tie-tag ${cls}">${tag}</span>${text}</span>${cars.length===2?'<span class="go" aria-hidden="true">›</span></button>':'</div>'}`;
+  const rows = ties.map(t=>{ const p = by[t.key];
+      return row(t.kind==='ally'?'Work together':'Don’t get along', t.kind, t.cars, `${esc(t.text)}${t.sure?'':' This race has no track set yet.'}${t.cars.length===2 ? `<small>${oneStop(p ? record(p)+boutLine(bouts(p)) : 'They have never raced each other.')}</small>` : ''}`); })
+    .concat(pairs.filter(p=> p.fights && p.pair.every(n=>has.has(n)) && !done.has(p.pair.join('|'))).slice(0,3).map(p=> row('Have fought','feud',p.pair, `${oneStop(boutLine(bouts(p)).trim())}<small>${oneStop(record(p))}</small>`)));
+  return rows.length ? `<h2 class="sec rc-h">Allies and feuds</h2><div class="card tie-list">${rows.join('')}</div>` : '';
 }
 function offTrack(num){
   const c = chatOn() && castOf(num); if(!c || !c.about) return '';

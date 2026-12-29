@@ -36,7 +36,14 @@
   "teams": {
    "Hot Wheels Racing": "The cars work well together on drafting tracks.",
    "DIY Depot Collective": "A blue-collar team."
-  }
+  },
+  "ties": [
+   {"cars": ["75", "6"], "kind": "ally", "text": "The No. 6 goes best with the No. 75 pushing."},
+   {"cars": ["9", "19"], "kind": "feud", "text": "Both have speed, but they squabble when they’re in the same race."},
+   {"cars": ["41", "45"], "kind": "feud", "text": "They can’t push, because one ends up wrecking the other."},
+   {"cars": ["13", "21"], "kind": "feud", "text": "They don’t work together since one brake checked the other. Each blames the other."},
+   {"team": "Hot Wheels Racing", "kind": "ally", "tracks": ["long"], "text": "These cars work well together on drafting tracks."}
+  ]
  },
  "cast": {
   "0 1/2": {
