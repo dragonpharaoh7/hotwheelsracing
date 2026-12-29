@@ -15,6 +15,29 @@
   "r21",
   "r26"
  ],
+ "rep": {
+  "cars": {
+   "6": "Goes best with the No. 75 pushing.",
+   "75": "A good pusher, and raced that way. The No. 6 goes best with this car behind it.",
+   "45": "Always fast. Can’t push with the No. 41, because one ends up wrecking the other.",
+   "41": "Can’t push with the No. 45, because one ends up wrecking the other.",
+   "9": "Has speed, but squabbles with the No. 19 when they’re in the same race.",
+   "19": "Has speed, but squabbles with the No. 9 when they’re in the same race.",
+   "92": "Exceptionally fast.",
+   "64": "A hothead.",
+   "13": "Notoriously slow, and everyone loves this car anyway. Doesn’t work with the No. 21 since one brake checked the other. Each blames the other.",
+   "21": "Doesn’t work with the No. 13 since one brake checked the other. Each blames the other.",
+   "300": "Starts well, then fades to the back.",
+   "2001": "The doubles king. Rolls lots of them.",
+   "7": "An unorthodox car shape, so it always gets some scrutiny.",
+   "35": "An unorthodox car shape, so it always gets some scrutiny. One commentator can’t stand this car.",
+   "88": "Season 1 champion. The garage calls it a fluke."
+  },
+  "teams": {
+   "Hot Wheels Racing": "The cars work well together on drafting tracks.",
+   "DIY Depot Collective": "A blue-collar team."
+  }
+ },
  "cast": {
   "0 1/2": {
    "name": "Grimace",
@@ -83,6 +106,10 @@
      "Is Dan doing one of these too? Then I’ll keep it short."
     ],
     "off": [
+     [
+      "How do you and Dan get along in the draft?",
+      "Very well. It’s too loud to hear him."
+     ],
      [
       "Does Dan tell a lot of stories?",
       "I keep a tally on the wall. I’ve had to start using the ceiling."
@@ -291,7 +318,7 @@
   },
   "6": {
    "name": "Luther Wyndam",
-   "about": "One of three owners’ names on the door, and lately the one in the biggest letters. Says it was a printing decision.",
+   "about": "One of three owners’ names on the door, and lately the one in the biggest letters. Says it was a printing decision. Would rather not discuss who does the pushing.",
    "win": [
     "I don’t intend to make a fuss. There’ll be a small reception."
    ],
@@ -321,6 +348,10 @@
      "I’d call it a private matter between me and the scoreboard."
     ],
     "off": [
+     [
+      "Do you need the No. 75 behind you?",
+      "“Need” is a strong word. I’ve asked for it in writing, that’s all."
+     ],
      [
       "What is it like sharing a team with two other owners?",
       "We each have a third. Mine is the third with the window."
@@ -430,6 +461,14 @@
      ]
     ],
     "off": [
+     [
+      "Your car is an unusual shape. Do people ask about it?",
+      "They bring rulers. I tell them a story while they measure."
+     ],
+     [
+      "What’s it like drafting with the other Hot Wheels cars?",
+      "Like a family road trip. I do the talking."
+     ],
      [
       "How are things with Donnie next door?",
       "Great. Donnie loves the stories. You can tell from the sighing."
@@ -583,7 +622,7 @@
   },
   "13": {
    "name": "Luke Van Starr",
-   "about": "Navigates by the stars, which is hard indoors. Not superstitious. Has moved shelf twice.",
+   "about": "Navigates by the stars, which is hard indoors. Never in a hurry, and nobody minds. Has moved shelf twice.",
    "win": [
     "The number was never the problem. I always said that."
    ],
@@ -609,6 +648,15 @@
      "I should have known. The kitchen light flickered and I called it Jupiter."
     ],
     "off": [
+     [
+      "People say you’re slow. Does it bother you?",
+      "Stars take all night to cross a room. Nobody complains about them."
+     ],
+     [
+      "Who brake checked who, you or the No. 21?",
+      "Cleetus. It’s in the stars. It’s also on the front of my car.",
+      "2026-12-29"
+     ],
      [
       "How do you navigate by the stars indoors?",
       "You remember where you left them."
@@ -727,6 +775,10 @@
     ],
     "off": [
      [
+      "Is DIY Depot a blue-collar team?",
+      "Proudly. I ironed mine."
+     ],
+     [
       "How’s the mood at DIY Depot?",
       "Wonderful. We’ve got a suggestion box. I’ve started taking the suggestions out before anyone reads them."
      ],
@@ -766,6 +818,10 @@
     ],
     "off": [
      [
+      "How would you describe DIY Depot?",
+      "Clock in, do the job, put the tools back. Two of us put the tools back."
+     ],
+     [
       "How tall do you think I am?",
       "Five foot eight and a quarter. You’ve got one shoe tighter."
      ],
@@ -778,7 +834,7 @@
   },
   "21": {
    "name": "Cleetus Citgo",
-   "about": "Asks the questions nobody else will. Currently investigating who drives the No. 33.",
+   "about": "Asks the questions nobody else will. Currently investigating who drives the No. 33. Has not let the brake check go.",
    "win": [
     "WHO WON? me. finally got an answer to something"
    ],
@@ -804,6 +860,11 @@
      "who sent you"
     ],
     "off": [
+     [
+      "Who brake checked who, you or the No. 13?",
+      "luke did. why would i brake. what would i be braking FOR",
+      "2026-12-29"
+     ],
      [
       "Do you ever run out of questions?",
       "do you"
@@ -861,7 +922,7 @@
   },
   "35": {
    "name": "Paul Demarcus Bosch",
-   "about": "Owns every tool except the one needed. Has been looking for a 10mm socket since before the season.",
+   "about": "Owns every tool except the one needed. Has been looking for a 10mm socket since before the season. There is one commentator Bosch does not listen to.",
    "win": [
     "Won it with the wrong socket. Imagine if I had the right one."
    ],
@@ -887,6 +948,14 @@
      "I’ve got a theory and most of a wrench."
     ],
     "off": [
+     [
+      "One commentator really doesn’t like your car. Why?",
+      "No idea. I sent a photo of it from its good side. I’m still working out which side that is."
+     ],
+     [
+      "Why is the car that shape?",
+      "That’s how the parts went together."
+     ],
      [
       "Any sign of the 10mm socket?",
       "I found an 11 and a 9. If you squint, that’s it."
@@ -1005,6 +1074,10 @@
     ],
     "off": [
      [
+      "What’s the secret to drafting with your teammates?",
+      "stay close. don’t ask dan anything"
+     ],
+     [
       "Has anything ever made you raise your voice?",
       "there was a goose"
      ],
@@ -1100,7 +1173,7 @@
   },
   "64": {
    "name": "Elmo",
-   "about": "Has been in more fights than anyone in the league. Refers to Elmo as Elmo. Do not mention fenders.",
+   "about": "Has been in more fights than anyone in the league. Refers to Elmo as Elmo. Do not mention fenders. Do not say “hothead” either.",
    "win": [
     "ELMO WIN. ELMO NOT MAD AT ANYONE TODAY"
    ],
@@ -1126,6 +1199,10 @@
      "ELMO HAVE NO COMMENT. ELMO HAVE SEVERAL COMMENTS"
     ],
     "off": [
+     [
+      "Some people call you a hothead.",
+      "WHICH PEOPLE. ELMO JUST ASKING. ELMO HAVE PEN"
+     ],
      [
       "What do you do to relax?",
       "ELMO KNIT. YOU HAVE PROBLEM WITH KNIT"
@@ -1166,6 +1243,10 @@
     ],
     "off": [
      [
+      "Who looks after the Hot Wheels cars in a draft?",
+      "I do a head count. Then I do another one."
+     ],
+     [
       "How many keys are on that ring?",
       "Forty-one. I know what forty of them are for."
      ],
@@ -1178,7 +1259,7 @@
   },
   "75": {
    "name": "Sir John Maxwell Remington",
-   "about": "Signs every text message. Believes the group chat is a kind of telegram.",
+   "about": "Signs every text message, and believes the group chat is a kind of telegram. Pushes other cars as a courtesy.",
    "win": [
     "Victory. Regards, Sir John Maxwell Remington"
    ],
@@ -1205,6 +1286,14 @@
     ],
     "off": [
      [
+      "Do you enjoy pushing people?",
+      "I escort them. Regards, Sir John Maxwell Remington"
+     ],
+     [
+      "Does Luther Wyndam thank you for the push?",
+      "There is a wave. I choose to believe it is a wave. Regards, Sir John Maxwell Remington"
+     ],
+     [
       "You know you don’t have to sign off when you’re talking?",
       "I was not aware. Regards, Sir John Maxwell Remington"
      ],
@@ -1222,7 +1311,7 @@
   },
   "88": {
    "name": "Url P. Slow",
-   "about": "Sees messages eventually. Fast in the car, days behind on the phone.",
+   "about": "Sees messages eventually. Won the Season 1 title and may be the last to hear that the garage calls it a fluke.",
    "win": [
     "good luck today everyone"
    ],
@@ -1248,6 +1337,10 @@
      "good, thanks. how are you. oh you asked a different one"
     ],
     "off": [
+     [
+      "Some of the garage say your title was a fluke.",
+      "i won a title??"
+     ],
      [
       "How many unread messages do you have?",
       "it says 999 and a plus. i think the plus is new"
@@ -1326,6 +1419,10 @@
      "I’ll be up tonight with a ruler."
     ],
     "off": [
+     [
+      "What makes the car so fast?",
+      "It goes straight. You’d be surprised how much time people spend going other ways."
+     ],
      [
       "What’s the most crooked thing you’ve ever seen?",
       "The door at Maxwell Hunt Wyndham. I had to leave the room."
@@ -1565,7 +1662,7 @@
   },
   "300": {
    "name": "Fernando Flock",
-   "about": "The other half of Larry Pear-son & Sons. Has questions about the name.",
+   "about": "The other half of Larry Pear-son & Sons. Has questions about the name. Very good at beginnings.",
    "win": [
     "larry can i be a son now"
    ],
@@ -1591,6 +1688,10 @@
      "i’m ok. can this not go in the family newsletter"
     ],
     "off": [
+     [
+      "What comes after a good start?",
+      "the rest of it. nobody warns you about the rest of it"
+     ],
      [
       "Would you change your name to Pear-son?",
       "i’ve practiced the signature. the hyphen’s the hard part"
@@ -2073,6 +2174,39 @@
    "x": "they’re in the mail!!"
   },
   {
+   "t": "2026-12-29T20:30:00-05:00",
+   "n": "21",
+   "x": "was url’s title a fluke"
+  },
+  {
+   "t": "2026-12-29T20:31:00-05:00",
+   "n": "35",
+   "x": "Yes"
+  },
+  {
+   "t": "2026-12-29T20:31:00-05:00",
+   "n": "1",
+   "x": "Yes"
+  },
+  {
+   "t": "2026-12-29T20:32:00-05:00",
+   "n": "44",
+   "x": "yeah"
+  },
+  {
+   "t": "2026-12-29T20:34:00-05:00",
+   "n": "68",
+   "x": "It’s in the book, so it counts."
+  },
+  {
+   "t": "2026-12-29T20:35:00-05:00",
+   "n": "21",
+   "x": "that’s not a no",
+   "r": {
+    "😂": 16
+   }
+  },
+  {
    "t": "2026-12-29T22:04:00-05:00",
    "n": "88",
    "x": "what 10mm"
@@ -2131,9 +2265,45 @@
    "x": "some"
   },
   {
+   "t": "2026-12-30T17:10:00-05:00",
+   "n": "75",
+   "x": "Wyndam, we are both entered for Race 13. I shall be directly behind you. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2026-12-30T17:14:00-05:00",
+   "n": "6",
+   "x": "How directly?"
+  },
+  {
+   "t": "2026-12-30T17:16:00-05:00",
+   "n": "75",
+   "x": "Touching. Regards, Sir John Maxwell Remington",
+   "r": {
+    "😂": 22
+   }
+  },
+  {
+   "t": "2026-12-30T17:20:00-05:00",
+   "n": "98",
+   "x": "he goes better pushed. everyone knows"
+  },
+  {
+   "t": "2026-12-30T17:21:00-05:00",
+   "n": "6",
+   "x": "I prefer “supported”."
+  },
+  {
    "t": "2026-12-30T19:50:00-05:00",
    "n": "47",
    "x": "Squeak update: it’s a hum now"
+  },
+  {
+   "t": "2026-12-30T22:40:00-05:00",
+   "n": "88",
+   "x": "thanks everyone!! means a lot",
+   "r": {
+    "💀": 19
+   }
   },
   {
    "t": "2026-12-31T08:00:00-05:00",
@@ -2172,6 +2342,29 @@
    "t": "2026-12-31T08:31:00-05:00",
    "n": "98",
    "x": "fifth. nobody asked"
+  },
+  {
+   "t": "2026-12-31T12:10:00-05:00",
+   "n": "07",
+   "x": "I’ve been asked to look at the shape of the 7 and the 35 again."
+  },
+  {
+   "t": "2026-12-31T12:12:00-05:00",
+   "n": "7",
+   "x": "Third time this month! Bring a chair, I’ll tell you about it"
+  },
+  {
+   "t": "2026-12-31T12:14:00-05:00",
+   "n": "35",
+   "x": "It’s the shape it wants to be"
+  },
+  {
+   "t": "2026-12-31T12:20:00-05:00",
+   "n": "07",
+   "x": "I’ve written that down.",
+   "r": {
+    "😂": 17
+   }
   },
   {
    "t": "2026-12-31T17:01:00-05:00",
@@ -2257,7 +2450,7 @@
   {
    "t": "2027-01-01T10:41:00-05:00",
    "n": "13",
-   "x": "13 races on record, no wins, car number 13. I don’t believe in any of that"
+   "x": "New year, same number 13. I don’t believe in any of that"
   },
   {
    "t": "2027-01-01T10:55:00-05:00",
@@ -2321,6 +2514,54 @@
    }
   },
   {
+   "t": "2027-01-02T19:10:00-05:00",
+   "n": "21",
+   "x": "luke. the brake check. i’m ready to hear your apology"
+  },
+  {
+   "t": "2027-01-02T19:31:00-05:00",
+   "n": "13",
+   "x": "I was going to say the same to you, Cleetus"
+  },
+  {
+   "t": "2027-01-02T19:32:00-05:00",
+   "n": "21",
+   "x": "YOU braked"
+  },
+  {
+   "t": "2027-01-02T19:50:00-05:00",
+   "n": "13",
+   "x": "That’s not how the stars remember it"
+  },
+  {
+   "t": "2027-01-02T19:51:00-05:00",
+   "n": "10",
+   "x": "I don’t have footage of that one. I’m sick about it",
+   "r": {
+    "🍿": 20
+   }
+  },
+  {
+   "t": "2027-01-03T12:15:00-05:00",
+   "n": "90",
+   "x": "Practiced rolling doubles all morning"
+  },
+  {
+   "t": "2027-01-03T12:16:00-05:00",
+   "n": "90",
+   "x": "Rolled a 3"
+  },
+  {
+   "t": "2027-01-03T12:18:00-05:00",
+   "n": "44",
+   "x": "the 2001 has all the doubles"
+  },
+  {
+   "t": "2027-01-03T12:19:00-05:00",
+   "n": "90",
+   "x": "I know. I asked to borrow some"
+  },
+  {
    "t": "2027-01-03T19:02:00-05:00",
    "n": "21",
    "x": "right. the 33. i’ve asked around and NOBODY at team 6 knows"
@@ -2379,6 +2620,49 @@
    "x": "Whoever has the bay 3 key, I’d like it back. I know I have a spare. That’s not the point."
   },
   {
+   "t": "2027-01-04T16:20:00-05:00",
+   "n": "64",
+   "x": "PERSON SAY ELMO HOTHEAD"
+  },
+  {
+   "t": "2027-01-04T16:20:00-05:00",
+   "n": "64",
+   "x": "WHO"
+  },
+  {
+   "t": "2027-01-04T16:22:00-05:00",
+   "n": "44",
+   "x": "nobody said that"
+  },
+  {
+   "t": "2027-01-04T16:23:00-05:00",
+   "n": "64",
+   "x": "ELMO HEAR IT"
+  },
+  {
+   "t": "2027-01-04T16:25:00-05:00",
+   "n": "68",
+   "x": "It’s on your mug, Elmo. You bought the mug.",
+   "r": {
+    "😂": 24
+   }
+  },
+  {
+   "t": "2027-01-05T12:05:00-05:00",
+   "n": "68",
+   "x": "The 9 and the 19 are both in Race 19. I’ve moved the good chairs."
+  },
+  {
+   "t": "2027-01-05T12:07:00-05:00",
+   "n": "20",
+   "x": "two fast cars"
+  },
+  {
+   "t": "2027-01-05T12:07:00-05:00",
+   "n": "68",
+   "x": "Two fast cars and one argument."
+  },
+  {
    "t": "2027-01-05T16:05:00-05:00",
    "n": "47",
    "x": "New wheels came! Squeak’s gone"
@@ -2410,6 +2694,34 @@
    "t": "2027-01-05T18:33:00-05:00",
    "n": "10",
    "x": "I was leading at Christmas"
+  },
+  {
+   "t": "2027-01-06T11:02:00-05:00",
+   "n": "35",
+   "x": "Who parked the 41 behind the 45"
+  },
+  {
+   "t": "2027-01-06T11:03:00-05:00",
+   "n": "68",
+   "x": "Nobody touch anything. I’m coming down."
+  },
+  {
+   "t": "2027-01-06T17:30:00-05:00",
+   "n": "13",
+   "x": "Somebody left a card on my shelf. It says “take your time”"
+  },
+  {
+   "t": "2027-01-06T17:32:00-05:00",
+   "n": "3",
+   "x": "that one IS from me"
+  },
+  {
+   "t": "2027-01-06T17:33:00-05:00",
+   "n": "13",
+   "x": "I will",
+   "r": {
+    "💛": 21
+   }
   },
   {
    "t": "2027-01-06T20:14:00-05:00",
@@ -2463,6 +2775,36 @@
     554,
     "47",
     "Different noise"
+   ]
+  ],
+  [
+   [
+    735,
+    "7",
+    "Hot Wheels lunch?"
+   ],
+   [
+    736,
+    "68",
+    "Going."
+   ],
+   [
+    736,
+    "44",
+    "going"
+   ],
+   [
+    737,
+    "1",
+    "Why do we walk everywhere in a line"
+   ],
+   [
+    738,
+    "44",
+    "it’s faster",
+    {
+     "😂": 18
+    }
    ]
   ],
   [
@@ -2524,6 +2866,23 @@
   ],
   [
    [
+    675,
+    "68",
+    "Reminder: the 41 and the 45 do not share a ramp."
+   ],
+   [
+    700,
+    "40",
+    "which ramp"
+   ],
+   [
+    701,
+    "68",
+    "We used to have two, Larry."
+   ]
+  ],
+  [
+   [
     850,
     "4",
     "Does anyone want to talk about tires"
@@ -2578,6 +2937,23 @@
   ],
   [
    [
+    870,
+    "17",
+    "I’ve offered to sit down with the 9 and the 19"
+   ],
+   [
+    871,
+    "20",
+    "and"
+   ],
+   [
+    880,
+    "17",
+    "They’re arguing about the chairs"
+   ]
+  ],
+  [
+   [
     780,
     "8",
     "Who ate my chips"
@@ -2623,6 +2999,26 @@
     700,
     "33",
     "hi"
+   ]
+  ],
+  [
+   [
+    1000,
+    "6",
+    "I’ve always said I get there under my own power."
+   ],
+   [
+    1003,
+    "98",
+    "read that back to yourself"
+   ],
+   [
+    1009,
+    "75",
+    "You are most welcome, Wyndam. Regards, Sir John Maxwell Remington",
+    {
+     "😂": 20
+    }
    ]
   ],
   [
@@ -2681,6 +3077,23 @@
   ],
   [
    [
+    950,
+    "21",
+    "whoever braked. just say it. no one will be mad"
+   ],
+   [
+    958,
+    "13",
+    "Go ahead, Cleetus"
+   ],
+   [
+    959,
+    "21",
+    "I’M ASKING YOU"
+   ]
+  ],
+  [
+   [
     905,
     "98",
     "door update: they’ve ordered a bigger door"
@@ -2726,6 +3139,41 @@
     603,
     "03",
     "That’s why they’re on sale."
+   ]
+  ],
+  [
+   [
+    905,
+    "35",
+    "Had the commentary on. He’s started on my car again"
+   ],
+   [
+    906,
+    "44",
+    "what did he say"
+   ],
+   [
+    907,
+    "35",
+    "“That thing”"
+   ],
+   [
+    909,
+    "35",
+    "It’s got a name"
+   ],
+   [
+    910,
+    "21",
+    "what’s its name"
+   ],
+   [
+    925,
+    "35",
+    "I’ll think of one",
+    {
+     "😂": 19
+    }
    ]
   ],
   [
@@ -2789,6 +3237,23 @@
   ],
   [
    [
+    660,
+    "07",
+    "Measuring the 7 and the 35 this afternoon. Routine."
+   ],
+   [
+    662,
+    "1",
+    "You did them yesterday"
+   ],
+   [
+    663,
+    "07",
+    "They were that shape yesterday as well."
+   ]
+  ],
+  [
+   [
     1180,
     "94",
     "I’ll be back."
@@ -2834,6 +3299,28 @@
     985,
     "99",
     "I’d need to return the frame"
+   ]
+  ],
+  [
+   [
+    1060,
+    "35",
+    "What if I wrote to the commentator"
+   ],
+   [
+    1062,
+    "3",
+    "i have cards"
+   ],
+   [
+    1063,
+    "35",
+    "He should be sending me one"
+   ],
+   [
+    1064,
+    "3",
+    "i can do that too"
    ]
   ],
   [
@@ -2887,6 +3374,18 @@
   ],
   [
    [
+    765,
+    "7",
+    "Someone’s left a ruler on my car"
+   ],
+   [
+    767,
+    "92",
+    "That’s mine. Sorry. I couldn’t not look"
+   ]
+  ],
+  [
+   [
     580,
     "07",
     "Whoever is parked across the line in bay 4, that’s section 2."
@@ -2927,6 +3426,33 @@
     {
      "💛": 12
     }
+   ]
+  ],
+  [
+   [
+    720,
+    "20",
+    "lunch"
+   ],
+   [
+    721,
+    "21",
+    "what’ve you got"
+   ],
+   [
+    721,
+    "20",
+    "sandwich"
+   ],
+   [
+    722,
+    "10",
+    "Sandwich"
+   ],
+   [
+    723,
+    "17",
+    "Same sandwich! I love this team"
    ]
   ],
   [
@@ -3135,6 +3661,28 @@
   ],
   [
    [
+    360,
+    "20",
+    "clocking in"
+   ],
+   [
+    360,
+    "10",
+    "Clocked in"
+   ],
+   [
+    361,
+    "21",
+    "clocked in. why is it dark"
+   ],
+   [
+    362,
+    "17",
+    "Good morning, team!"
+   ]
+  ],
+  [
+   [
     875,
     "4",
     "Quick question about tires"
@@ -3182,6 +3730,26 @@
     652,
     "8",
     "Never mind, there’s always chips"
+   ]
+  ],
+  [
+   [
+    1090,
+    "16",
+    "You started the dishes, Fernando."
+   ],
+   [
+    1092,
+    "300",
+    "thanks!! felt really good about the start"
+   ],
+   [
+    1093,
+    "16",
+    "I said started.",
+    {
+     "😂": 15
+    }
    ]
   ],
   [
@@ -3240,6 +3808,18 @@
   ],
   [
    [
+    640,
+    "75",
+    "I have pushed a trolley the full length of the building. No thanks are necessary. Regards, Sir John Maxwell Remington"
+   ],
+   [
+    644,
+    "68",
+    "It wasn’t stuck, Sir John. It was parked."
+   ]
+  ],
+  [
+   [
     1090,
     "15",
     "Thomas is counting my points again"
@@ -3289,6 +3869,31 @@
     "They’re always out, John",
     {
      "✨": 10
+    }
+   ]
+  ],
+  [
+   [
+    600,
+    "13",
+    "Setting off for the kitchen"
+   ],
+   [
+    601,
+    "8",
+    "Save you some chips?"
+   ],
+   [
+    655,
+    "13",
+    "Nearly there"
+   ],
+   [
+    656,
+    "8",
+    "Take your time, Luke",
+    {
+     "💛": 17
     }
    ]
   ],
@@ -3348,6 +3953,18 @@
   ],
   [
    [
+    840,
+    "40",
+    "has richard gone past yet"
+   ],
+   [
+    841,
+    "1",
+    "Twice"
+   ]
+  ],
+  [
+   [
     1045,
     "88",
     "sorry missed this. yes"
@@ -3383,6 +4000,18 @@
     {
      "😂": 27
     }
+   ]
+  ],
+  [
+   [
+    555,
+    "3",
+    "morning elmo"
+   ],
+   [
+    556,
+    "64",
+    "WHAT THAT SUPPOSED TO MEAN"
    ]
   ],
   [
@@ -3433,6 +4062,31 @@
   ],
   [
    [
+    1215,
+    "96",
+    "Ran Url’s title through the spreadsheet"
+   ],
+   [
+    1216,
+    "15",
+    "And?"
+   ],
+   [
+    1217,
+    "96",
+    "It says fluke"
+   ],
+   [
+    1410,
+    "88",
+    "what’s a spreadsheet",
+    {
+     "💀": 14
+    }
+   ]
+  ],
+  [
+   [
     1320,
     "64",
     "ELMO THINK LARRY IS OKAY SOMETIMES"
@@ -3473,6 +4127,33 @@
     718,
     "5",
     "That’s how it starts"
+   ]
+  ],
+  [
+   [
+    790,
+    "21",
+    "how does the 2001 roll that many doubles"
+   ],
+   [
+    792,
+    "35",
+    "Good dice"
+   ],
+   [
+    792,
+    "20",
+    "good wrist"
+   ],
+   [
+    794,
+    "13",
+    "Good stars"
+   ],
+   [
+    795,
+    "21",
+    "ok so nobody knows"
    ]
   ],
   [

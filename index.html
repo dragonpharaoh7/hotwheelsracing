@@ -4015,6 +4015,7 @@ function renderDriverDetail(num){
         </div>
       </div>
     </div>
+    ${repLine('cars',num,'Reputation')}${team?repLine('teams',team,esc(team)):''}
     ${statChips}
     ${results.some(x=>x.phase==='playoff')?'<p class="mini">These figures cover the regular season. The results also list playoff races.</p>':''}
     ${formCard(num)}
@@ -4563,6 +4564,11 @@ function chatCard(){
   return `<div class="ph-list" style="padding-bottom:0"><h2>Garage chat${seen.size&&fresh?`<span class="ct-count">${fresh} new</span>`:''}</h2><button class="nw" data-go="chat" style="display:block;padding:0 14px 14px">${list.slice(-3).map(m=>`<span class="ct"><span style="font-size:20px">${carNo(m.n)}</span><span><span class="ct-who">${chatName(m.n)}</span><span class="ct-b">${esc(m.x)}</span></span></span>`).join('')}${typing?`<span class="ct-typing" style="display:block">${typing}</span>`:''}</button>
     <button class="ph-row" data-go="chat" style="border-top:1px solid var(--line)"><span class="nm">Open the chat</span><span class="go" aria-hidden="true">›</span></button></div>`;
 }
+// What a car or team is really known for, in the league's words (chat.json, rep). Not invented.
+function repLine(kind, key, label){
+  const of = chat && chat.rep && chat.rep[kind], t = of && Object.hasOwn(of,key) ? of[key] : '';
+  return typeof t==='string' && t ? `<p class="rc-story" style="margin:14px 0 0"><strong>${label}:</strong> ${esc(t)}</p>` : '';
+}
 function offTrack(num){
   const c = chatOn() && castOf(num); if(!c || !c.about) return '';
   const last = chatFeed().list.filter(m=>m.n===num).pop();
@@ -4618,6 +4624,7 @@ function renderTeam(){
       ${logo?`<img class="team-logo" src="${logo}" style="width:72px;height:72px" alt="">`:''}
       <div class="dd-meta"><h2>${esc(t.name)}</h2><div class="mini" style="margin-top:6px">${[plural(cars.length,'car'), me?ordinal(at+1)+' of '+con.length+' in the team championship':'', esc(s.label)].filter(Boolean).join(' · ')}</div></div>
     </div>
+    ${repLine('teams',t.name,'Reputation')}
     ${reg.length?`<div class="stat-cards" style="margin-top:16px">${byPoints&&me?stat('Points',me.pts):''}${stat('Wins',wins)}${stat('Top fives',reg.filter(x=>x.finish<=5).length)}
       ${stat('Starts',reg.length)}${stat('Avg finish',fmt(reg.reduce((q,x)=>q+x.finish,0)/reg.length))}${byPoints&&me?stat('Pts per start',me.per.toFixed(1)):''}</div>`:''}
     ${where?`<p class="rc-story" style="margin-top:0">${where[0].toUpperCase()+where.slice(1)}</p>`:''}
