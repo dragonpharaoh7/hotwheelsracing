@@ -1,0 +1,4 @@
+# Working notes that GitHub Pages would otherwise publish as their own searchable pages.
+exclude:
+  - newsroom/style.md
+  - paddock/README.md
