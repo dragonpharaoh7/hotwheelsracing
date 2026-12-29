@@ -11,6 +11,9 @@ export const ordinal = n=> n+(n%100>10 && n%100<14 ? 'th' : ({1:'st',2:'nd',3:'r
 
 // "Wisconsin West (Race 2)" is the same place as "Wisconsin West".
 export const trackKey = name=> name.replace(/\s*\((race|round)\s*\d+\)\s*$/i,'').trim().toLowerCase();
+// Wins in the pre-merger era, three races in 2018 before Season 1. They count in driver records and in no
+// season's standings. The full results are in PRE_MERGER in index.html.
+const PRE_WINS = {13:1, 5:1, 24:1};
 const isPlaceholder = r=> /^(Playoff )?Race \d+$/i.test(r.name);
 
 const racesOf = s=> s.races.map((r,i)=>({r, num:i+1}));
@@ -98,7 +101,7 @@ export function facts(root, s, id){
       ...(done ? {standingAfter:`${ordinal(b)}, ${val(after)}`} : {}),
       earlierThisSeason: here.map(x=>`${ordinal(x.finish)} from ${x.start==null?'an unrecorded start':ordinal(x.start)} at ${x.h.r.name}`),
       ...(!isPlaceholder(race) && same.length ? {averageFinishOnThisTypeOfTrack:+(same.reduce((t,x)=>t+x.finish,0)/same.length).toFixed(1)} : {}),
-      winsBeforeThis: {thisSeason:here.filter(x=>x.finish===1).length, earlierSeasons:log.filter(x=>x.h.s!==s && x.finish===1).length},
+      winsBeforeThis: {thisSeason:here.filter(x=>x.finish===1).length, earlierSeasons:log.filter(x=>x.h.s!==s && x.finish===1).length, ...(PRE_WINS[n]?{preMergerEra2018:PRE_WINS[n]}:{})},
       ...(log.length && log.at(-1).h.s!==s ? {lastRace:`${ordinal(log.at(-1).finish)} last season`} : {})
     };
   }).sort((a,b)=> done ? a.finished-b.finished : (place(was,a.car)||999)-(place(was,b.car)||999));
@@ -109,7 +112,8 @@ export function facts(root, s, id){
     const win = cars.filter(c=>c.finished===1), last = Math.max(...race.results.map(x=>x.finish));
     win.forEach(c=>{
       const w = c.winsBeforeThis;
-      if(!w.thisSeason && !w.earlierSeasons) notable.push(`First win on record for ${who(c.car)}.`);
+      if(!w.thisSeason && !w.earlierSeasons && w.preMergerEra2018) notable.push(`First win for ${who(c.car)} since the pre-merger era in 2018, and a first in any season. That makes ${w.preMergerEra2018+1} wins on record.`);
+      else if(!w.thisSeason && !w.earlierSeasons) notable.push(`First win on record for ${who(c.car)}.`);
       else if(!w.thisSeason) notable.push(`First win of the season for ${who(c.car)}, who won ${w.earlierSeasons} in earlier seasons.`);
       else notable.push(`Win number ${w.thisSeason+1} of the season for ${who(c.car)}.`);
       const deep = before.flatMap(x=>x.r.results.filter(q=>q.finish===1 && q.start!=null).map(q=>q.start));
@@ -177,7 +181,7 @@ export function seasonFacts(root, s, ids){
     const log = runs.flatMap(h=> h.r.results.filter(q=>q.num===x.num).map(q=>({...q,h}))), started = log.filter(q=>q.start!=null);
     return {car:x.num, driver:root.drivers[x.num]||null, team:car(x.num).team||null, ...(usesPoints?{points:x.pts}:{}), races:x.races, wins:x.wins,
       averageFinish:+x.avg.toFixed(1), averageStart:mean(started.map(q=>q.start)), placesGainedInAll:x.diff,
-      winsInEarlierSeasons:older.flatMap(o=>seasonRuns(o)).filter(h=>h.r.results.some(q=>q.num===x.num && q.finish===1)).length,
+      winsInEarlierSeasons:older.flatMap(o=>seasonRuns(o)).filter(h=>h.r.results.some(q=>q.num===x.num && q.finish===1)).length, ...(PRE_WINS[x.num]?{winsInPreMergerEra2018:PRE_WINS[x.num]}:{}),
       raceByRace:log.map(q=>`${q.h.r.name}: ${q.start==null?'start not recorded':ordinal(q.start)} to ${ordinal(q.finish)}`)};
   };
   const next = nextRace(s);

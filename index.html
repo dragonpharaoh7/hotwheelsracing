@@ -746,7 +746,7 @@ function hexTint(hex, a=0.12){
   return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
 }
 // Driver name for a car, or '' if none.
-function carDriver(num){ const c=DB.cars.find(x=>x.num===num); return (c && c.driver) || (DB_ROOT.drivers||{})[num] || ''; }
+function carDriver(num){ const c=DB.cars.find(x=>x.num===num); return (c && c.driver) || (DB_ROOT.drivers||{})[num] || (shownNo(num)!==num ? RETIRED[num].name : ''); }
 // Team logo (base64 data URI) for a car's team, or null.
 function carTeamLogo(num){ const c=DB.cars.find(x=>x.num===num); if(!c||!c.team) return null; const t=teamByName(c.team); return t ? safeLogo(t.logo) : null; }
 // Small logo <img> markup for inline use, or '' if none.
@@ -1450,12 +1450,29 @@ function seedRoot(){
   return { schema:2, activeSeason:'S2', seasons:[ seedS1(), seedS2() ] };
 }
 
-// Career stats for a car across ALL seasons. Points are season-scoped, so career
+/* The pre-merger era: three races from 2018, before the seasons began. Only finishing orders survive.
+   They count in driver records and belong to no season, so they never touch standings, form or tracks.
+   Kept here and not in the database, where they would become a season. Brady's 95 and Mirabelle's 118
+   are retired. Their keys hold a name because no car number typed into the site can (see cleanCarNum),
+   so a later 95 or 118 is always a different car. */
+const RETIRED = {'95 Brady':{no:'95', name:'Brady'}, '118 Mirabelle':{no:'118', name:'Mirabelle'}};
+const PRE_MERGER = {id:'PRE', label:'Pre-merger era', year:'2018', regularMetric:'avgFinish', hasLaps:false, cars:[], fights:[],
+  races:[
+    ['Group A',[['13','First Plus Loans'],['77'],['95 Brady'],['118 Mirabelle'],['17','Parts America']]],
+    ['Group B',[['5','Hot Wheels Track Stars'],['6'],['33','Mr. Red'],['20','Home Depot'],['43','Fruity Cheerios']]],
+    ['Group C',[['24','Pepsi'],['3','Hot Wheels'],['42'],['10','Tide'],['22']]]
+  ].map(([name,order])=>({id:'PRE-'+name.slice(-1), name, type:null, date:'', phase:'regular', results:order.map(([num,entry],i)=>({num, entry:entry||'', start:null, finish:i+1}))}))};
+const preCars = PRE_MERGER.races.flatMap(r=>r.results.map(x=>x.num));
+// Pre-merger cars that no season has.
+const isGone = num=> preCars.includes(num) && !DB_ROOT.seasons.some(s=>s.cars.some(c=>c.num===num));
+const shownNo = num=> Object.prototype.hasOwnProperty.call(RETIRED,num) ? RETIRED[num].no : num;
+
+// Career stats for a car across ALL seasons and the pre-merger era. Points are season-scoped, so career
 // points = sum of each season's points; other stats aggregate over all races.
 function careerStats(num){
   const perSeason = [];
   let cRaces=0, cWins=0, cStartSum=0, cStartCnt=0, cFinSum=0, cPts=0, cDiff=0, cTop=0;
-  DB_ROOT.seasons.forEach(season=>{
+  [PRE_MERGER, ...DB_ROOT.seasons].forEach(season=>{
     const usesPoints = season.regularMetric==='points';
     let pts=0, races=0, wins=0, startSum=0, startCnt=0, finSum=0, diff=0, best=null;
     season.races.forEach(r=>{
@@ -1878,15 +1895,15 @@ const hasArt = num=> Object.prototype.hasOwnProperty.call(CN_BAR, num);
 const barColor = num=> hasArt(num) ? CN_BAR[num] : carTeamColor(num) || '#8b93a3';
 // The number itself, in white. kind: 'bar' adds the car's color bar, 'big' is the full-color
 // roof lettering for feature spots, '' is the shape alone.
-const carNo = (num, kind='bar')=> `<span class="cn ${kind}${hasArt(num)?'':' site'}"${kind==='bar'?` style="--c:${barColor(num)}"`:''}>${esc(num)}</span>`;
+const carNo = (num, kind='bar')=> `<span class="cn ${kind}${hasArt(num)?'':' site'}"${kind==='bar'?` style="--c:${barColor(num)}"`:''}>${esc(shownNo(num))}</span>`;
 // Clickable car number (only the number is tappable, per design). In a sentence it reads "No. 19".
 function carLink(num, cls='carno'){
   if(num==null || num==='—') return `<span class="${cls}">—</span>`;
-  return `<a href="#" class="${cls} carlink" style="white-space:nowrap" data-driver-link="${esc(num)}">No. ${esc(num)}</a>`;
+  return `<a href="#" class="${cls} carlink" style="white-space:nowrap" data-driver-link="${esc(num)}">No. ${esc(shownNo(num))}</a>`;
 }
 function carNoLink(num, kind, cls=''){
   if(num==null || num==='—') return `<span class="${cls}">—</span>`;
-  return `<a href="#" class="${cls} carlink" data-driver-link="${esc(num)}" aria-label="Car ${esc(num)}">${carNo(num,kind)}</a>`;
+  return `<a href="#" class="${cls} carlink" data-driver-link="${esc(num)}" aria-label="Car ${esc(shownNo(num))}">${carNo(num,kind)}</a>`;
 }
 // Table cells: the number in its own column, then the driver.
 const carTd = num=> `<td class="no" style="--c:${barColor(num)}">${carNoLink(num,'')}</td>`;
@@ -3133,15 +3150,22 @@ function allRuns(){
   return DB_ROOT.seasons.flatMap(s=> inSeason(s.id, ()=>
     [...raceTimeline('regular'), ...raceTimeline('playoff')].map(({r})=>({s, r, n:r.results.length}))));
 }
+// The same with the pre-merger era in front: for records, careers, streaks and rivalries.
+const recordRuns = ()=> [...PRE_MERGER.races.map(r=>({s:PRE_MERGER, r, n:r.results.length})), ...allRuns()];
 // Every fight, oldest first. src is the stored fight, for removing it.
 function allFights(){
   return DB_ROOT.seasons.flatMap(s=> (s.fights||[]).map(f=>({...f, s, src:f})));
 }
 const plural = (n,w,many)=> n+' '+(n===1?w:many||w+'s');
 const carsEver = ()=> [...new Set(DB_ROOT.seasons.flatMap(s=>s.cars.map(c=>c.num)))].sort(byCarNum);
+const carsOnRecord = ()=> [...new Set([...carsEver(), ...preCars])].sort(byCarNum);
 const nameOf = num=> (DB_ROOT.drivers||{})[num] || carDriver(num);
-const carOption = (n,sel)=> `<option value="${esc(n)}"${n===sel?' selected':''}>#${esc(n)}${nameOf(n)?' '+esc(nameOf(n)):''}</option>`;
-const raceLink = (run,text)=> `<a href="#" data-race-link="${esc(run.r.id)}" data-race-season="${esc(run.s.id)}">${esc(text||run.r.name)}</a>`;
+const carOption = (n,sel)=> `<option value="${esc(n)}"${n===sel?' selected':''}>#${esc(shownNo(n))}${nameOf(n)?' '+esc(nameOf(n)):''}</option>`;
+const raceLink = (run,text)=> run.s===PRE_MERGER ? esc(text||run.r.name) : `<a href="#" data-race-link="${esc(run.r.id)}" data-race-season="${esc(run.s.id)}">${esc(text||run.r.name)}</a>`;
+
+// One pre-merger race: finishing order, with the name it was entered under where the sheet gives one.
+const preRaceCard = r=> `<div class="card" style="margin:0"><div class="rc-k" style="margin-bottom:6px">${esc(r.name)}, ${PRE_MERGER.year}</div><table class="data"><tbody>${r.results.map(x=>
+  `<tr><td class="pos">${x.finish}</td>${carCells(x.num, x.entry?`<br><span class="mini">as ${esc(x.entry)}</span>`:'')}</tr>`).join('')}</tbody></table></div>`;
 
 /* ===== CONSTRUCTORS ===== */
 let conMode = 'pts';
@@ -3337,7 +3361,7 @@ function rivalPairs(runs, fights){
 }
 function openRivals(a,b){ rivals=[a,b]; go('rivalries'); }
 function renderRivalries(){
-  const runs = allRuns(), fights = allFights(), pairs = rivalPairs(runs, fights), cars = carsEver();
+  const runs = recordRuns(), fights = allFights(), pairs = rivalPairs(runs, fights), cars = carsOnRecord();
   if(!pairs.length){ view.innerHTML = subnav()+'<h2 class="sec">Rivalries</h2><div class="empty">Rivalries start once two cars have raced each other.</div>'; return; }
   if(rivals) rivals = rivals.map(canonNum);
   let [a,b] = rivals && rivals.every(n=>cars.includes(n)) ? rivals : pairs[0].pair;
@@ -3345,7 +3369,7 @@ function renderRivalries(){
   const won = [met.filter(m=>m.x.finish<m.y.finish).length, met.filter(m=>m.y.finish<m.x.finish).length], ties = met.length-won[0]-won[1];
   const bouts = fights.filter(f=>(f.winner===a&&f.loser===b)||(f.winner===b&&f.loser===a)).reverse();
   const fw = n=> bouts.filter(f=>!f.tie&&f.winner===n).length, avg = k=> fmt(met.reduce((t,m)=>t+m[k].finish,0)/met.length,1);
-  const who = n=> 'No. '+esc(n), lead = won[0]===won[1] ? null : won[0]>won[1] ? a : b, fl = fw(a)===fw(b) ? null : fw(a)>fw(b) ? a : b;
+  const who = n=> 'No. '+esc(shownNo(n)), lead = won[0]===won[1] ? null : won[0]>won[1] ? a : b, fl = fw(a)===fw(b) ? null : fw(a)>fw(b) ? a : b;
   const story = !met.length ? (bouts.length ? 'They have fought, but never shared a scored race.' : 'These two have never shared a scored race.')
     : (lead ? `${who(lead)} has finished ahead in ${Math.max(...won)} of ${plural(met.length,'race')}.` : `Dead even after ${plural(met.length,'race')}.`)
       + (bouts.length ? fl ? lead && fl!==lead ? ` But ${who(fl)} has the edge in fights.` : ` ${who(fl)} also has the edge in fights.`.replace(lead?'':' also','') : ' Their fights are even.' : '');
@@ -3379,12 +3403,12 @@ const ICONS = {
 };
 let cabinetCar = null, cabOpen = false;
 function trophyData(){
-  const runs = allRuns(), fights = allFights(), C = {};
+  const runs = recordRuns(), fights = allFights(), C = {};
   const car = n=> C[n] = C[n] || {num:n, starts:0, wins:0, top5:0, sum:0, log:[], fw:0, fl:0, ft:0, bySeason:{}};
   runs.forEach(run=> run.r.results.forEach(q=>{
     const c = car(q.num); c.starts++; c.sum+=q.finish; if(q.finish===1) c.wins++; if(q.finish<=5) c.top5++;
     c.log.push({run, num:q.num, start:q.start??null, finish:q.finish, gain:q.start!=null?q.start-q.finish:null});
-    if(run.r.phase!=='playoff'){
+    if(run.r.phase!=='playoff' && run.s!==PRE_MERGER){
       const b = c.bySeason[run.s.id] = c.bySeason[run.s.id] || {num:q.num, s:run.s, starts:0, wins:0, sum:0, pts:0};
       b.starts++; b.sum+=q.finish; b.pts+=pointsForFinish(q.finish); if(q.finish===1) b.wins++;
     }
@@ -3475,7 +3499,7 @@ function openCabinet(num){ cabinetCar=num; go('trophies'); const h=document.getE
 function renderTrophies(){
   const d = trophyData();
   if(!d.runs.length){ view.innerHTML = '<h2 class="sec">Trophy room</h2><div class="empty">The trophy room opens once the first race is scored.</div>'; return; }
-  const book = recordBook(d), cars = carsEver().filter(n=>d.C[n]);
+  const book = recordBook(d), cars = carsOnRecord().filter(n=>d.C[n]);
   const lastChamp = [...d.seasons].reverse().find(x=>x.champ);
   if(!cars.includes(cabinetCar)) cabinetCar = lastChamp ? lastChamp.champ.num : cars[0];
   const shelf = cabinet(cabinetCar, d, book), got = shelf.filter(b=>b.got).length;
@@ -3516,7 +3540,8 @@ function renderTrophies(){
     ${book.map(([g,list],i)=>`<details class="rulebox"${i?'':' open'}><summary>${g}</summary><div class="body" style="padding-bottom:4px">${list.map(recHtml).join('')}</div></details>`).join('')}
     <h2 class="sec rc-h">Clubs and winners</h2>
     ${clubs.filter(c=>c[2].length).map(([t,sub,list],i)=>`<details class="rulebox"${i||isPhone()?'':' open'}><summary>${t} (${list.length})</summary><div class="body"><p>${sub}</p><div class="club">${list.map(x=>`<a href="#" data-race-link="${esc(x.run.r.id)}" data-race-season="${esc(x.run.s.id)}"><b>${carNo(x.num)}</b>${esc(x.run.r.name)}, ${esc(x.run.s.label)}</a>`).join('')}</div></div></details>`).join('')}
-    ${[...d.seasons].reverse().map(({s},i)=>{ const list=d.runs.filter(x=>x.s===s); return list.length?`<details class="rulebox"><summary>${esc(s.label)} winners</summary><div class="body"><table class="data"><tbody>${[...list].reverse().map(run=>`<tr><td class="l">${raceLink(run)}</td><td>${run.r.results.filter(q=>q.finish===1).map(q=>carNoLink(q.num,'bar')+(q.start!=null?`<br><span class="mini">from ${ordinal(q.start)}</span>`:'')).join(' ')}</td></tr>`).join('')}</tbody></table></div></details>`:''; }).join('')}`;
+    ${[...d.seasons].reverse().map(({s},i)=>{ const list=d.runs.filter(x=>x.s===s); return list.length?`<details class="rulebox"><summary>${esc(s.label)} winners</summary><div class="body"><table class="data"><tbody>${[...list].reverse().map(run=>`<tr><td class="l">${raceLink(run)}</td><td>${run.r.results.filter(q=>q.finish===1).map(q=>carNoLink(q.num,'bar')+(q.start!=null?`<br><span class="mini">from ${ordinal(q.start)}</span>`:'')).join(' ')}</td></tr>`).join('')}</tbody></table></div></details>`:''; }).join('')}
+    <details class="rulebox" id="preMerger"><summary>${PRE_MERGER.label}, ${PRE_MERGER.year}</summary><div class="body"><p>Three races from before Season 1. They count in driver records, and in no season’s standings. Only the finishing orders were kept.</p><div class="links3">${PRE_MERGER.races.map(preRaceCard).join('')}</div></div></details>`;
   const more = document.getElementById('cabMore'); if(more) more.ontoggle = ()=>{ cabOpen = more.open; };
   document.getElementById('cabCar').onchange = e=>{ cabinetCar=e.target.value; const y=window.scrollY; renderTrophies(); window.scrollTo(0,y); pushRoute(); };
   bindCarLinks();
@@ -3852,6 +3877,15 @@ function renderCars(){
 }
 
 /* ===== DRIVERS (roster tiles) ===== */
+// Pre-merger cars with no place in the league now, below the ones that race.
+function goneTiles(){
+  const list = preCars.filter(isGone).sort(byCarNum); if(!list.length) return '';
+  return `<h2 class="sec rc-h" data-find="${esc(list.map(n=>shownNo(n)+' '+carDriver(n)).join(' ').toLowerCase())}">Inactive, from the pre-merger era</h2>
+    <div class="${isPhone()?'ph-grid':'roster'}">${list.map(n=>{ const c = careerStats(n).career, find = `data-find="${esc((shownNo(n)+' '+carDriver(n)).toLowerCase())}"`, name = esc(carDriver(n)||'Unnamed'), tag = shownNo(n)!==n?'Retired':'Not racing';
+      return isPhone() ? `<button class="ph-tile" style="--c:${barColor(n)}" data-car="${esc(n)}" ${find}>${carNo(n,'')}<span${carDriver(n)?'':' class="none"'}>${name}</span><small>${tag}</small></button>`
+        : `<div class="rtile" ${find} data-driver-link="${esc(n)}" style="border-top-color:${barColor(n)}"><div class="bignum">${carNo(n)}</div><div class="rdriver">${name}</div><div class="rteam">${tag}</div>
+          <div class="rstats"><div class="rstat"><b>${c.races}</b><span>Races</span></div><div class="rstat"><b>${c.wins}</b><span>Wins</span></div><div class="rstat"><b>${fmt(c.avgFinish)}</b><span>Avg Fin</span></div></div></div>`; }).join('')}</div>`;
+}
 function renderDrivers(){
   const stand = {}, byPoints = activeSeasonObj().regularMetric==='points';
   phaseStandings('regular').forEach((r,i)=> stand[r.num]={...r, pos:i+1});
@@ -3888,7 +3922,7 @@ function renderDrivers(){
       </div>
       <div class="row"><input type="search" class="find" id="carFind" placeholder="Number, driver or team" aria-label="Find a car" value="${esc(carFind)}"><button class="btn ghost" data-go="cars">Edit cars</button><button class="btn ghost" data-go="teams">Edit teams</button></div>
     </div>
-    <div class="roster">${tiles}</div><p class="empty" id="carNone" hidden>No car matches that.</p>
+    <div class="roster">${tiles}</div>${goneTiles()}<p class="empty" id="carNone" hidden>No car matches that.</p>
   `;
   bindCarFind();
 
@@ -3899,7 +3933,7 @@ function renderDrivers(){
 
 /* ===== DRIVER DETAIL (ESPN-style player page) ===== */
 function renderDriverDetail(num){
-  const car = DB.cars.find(c=>c.num===num);
+  const car = DB.cars.find(c=>c.num===num), gone = isGone(num);
   const driver = carDriver(num);
   const team = car && car.team ? car.team : '';
   const col = inkColor(carTeamColor(num)) || 'var(--flag)';
@@ -3931,7 +3965,7 @@ function renderDriverDetail(num){
       <div class="stat" style="border-left-color:${col}"><div class="k">Avg Finish</div><div class="v">${fmt(s.avgFinish)}</div></div>
       <div class="stat" style="border-left-color:${col}"><div class="k">Avg Start</div><div class="v">${fmt(s.avgStart)}</div></div>
       <div class="stat" style="border-left-color:${col}"><div class="k">Differential</div><div class="v">${s.diff>0?'+':''}${s.diff}</div></div>
-    </div>` : `<p class="lead" style="margin-top:16px">No regular-season races scored yet.</p>`;
+    </div>` : gone ? '' : `<p class="lead" style="margin-top:16px">No regular-season races scored yet.</p>`;
 
   const hasLaps = activeSeasonObj().hasLaps;
   const resultsTable = results.length && isPhone() ? `<div class="ph-list">${results.map(x=>`<button class="ph-row" data-race-link="${esc(x.id)}">
@@ -3975,7 +4009,7 @@ function renderDriverDetail(num){
   const careerSection = cs.career.races>0 ? `
     ${isPhone() ? `<div class="ph-list">${[...cs.perSeason, {...cs.career, label:'Career', id:null}].map(ps=>`<div class="ph-row"><span class="nm">${esc(ps.label)}${ps.year?', '+esc(ps.year):''}
         <small>${plural(ps.races,'race')} · ${plural(ps.wins,'win')}${ps.id===null?(anyPoints?` · ${ps.pts} pts`:''):metricById[ps.id]?` · ${ps.pts} pts`:''}</small>
-        <small>Avg start ${fmt(ps.avgStart)} · avg finish ${fmt(ps.avgFinish)} · diff ${signed(ps.diff)}</small></span>${ps.best!=null?`<span class="mini">Best</span>${finBadge(ps.best)}`:''}</div>`).join('')}</div>` : `
+        <small>Avg start ${fmt(ps.avgStart)} · avg finish ${fmt(ps.avgFinish)} · diff ${ps.avgStart==null?'—':signed(ps.diff)}</small></span>${ps.best!=null?`<span class="mini">Best</span>${finBadge(ps.best)}`:''}</div>`).join('')}</div>` : `
     <div class="card" style="padding:6px 4px;margin-top:6px">
       <table class="data">
         <thead><tr><th class="l">Season</th><th>Races</th><th>Wins</th>${anyPoints?'<th>Pts</th>':''}<th class="hide-sm">Avg St</th><th>Avg Fin</th><th>Best</th><th class="hide-sm">Diff</th></tr></thead>
@@ -3984,13 +4018,13 @@ function renderDriverDetail(num){
           <td>${ps.races}</td><td>${ps.wins}</td>${anyPoints?`<td class="pts">${metricById[ps.id]? ps.pts : '<span class="mini">n/a</span>'}</td>`:''}
           <td class="hide-sm">${fmt(ps.avgStart)}</td><td>${fmt(ps.avgFinish)}</td>
           <td>${ps.best!=null?finBadge(ps.best):'—'}</td>
-          <td class="hide-sm">${ps.diff>0?'+':''}${ps.diff}</td>
+          <td class="hide-sm">${ps.avgStart==null?'—':signed(ps.diff)}</td>
         </tr>`).join('')}
         <tr style="border-top:2px solid var(--flag)">
           <td class="l"><strong>Career</strong></td>
           <td>${cs.career.races}</td><td>${cs.career.wins}</td>${anyPoints?`<td class="pts">${cs.career.pts}</td>`:''}
           <td class="hide-sm">${fmt(cs.career.avgStart)}</td><td>${fmt(cs.career.avgFinish)}</td>
-          <td>—</td><td class="hide-sm">${cs.career.diff>0?'+':''}${cs.career.diff}</td>
+          <td>—</td><td class="hide-sm">${cs.career.avgStart==null?'—':signed(cs.career.diff)}</td>
         </tr>
         </tbody>
       </table>
@@ -3998,10 +4032,10 @@ function renderDriverDetail(num){
 
   // Reference tables wait behind a tap on phones and stand open on a wide screen.
   const fold = (title,body)=> body ? `<details class="rulebox"${isPhone()&&s?'':' open'}><summary>${title}</summary><div class="body">${body}</div></details>` : '';
-  const pair = cs.career.races ? rivalPairs(allRuns(),allFights()).find(x=>x.pair.includes(num)) : null, foe = pair && pair.pair.find(n=>n!==num), side = pair && pair.pair.indexOf(num);
+  const pair = cs.career.races ? rivalPairs(recordRuns(),allFights()).find(x=>x.pair.includes(num)) : null, foe = pair && pair.pair.find(n=>n!==num), side = pair && pair.pair.indexOf(num);
   const shelf = cs.career.races ? (d=> cabinet(num, d, recordBook(d)))(trophyData()) : [], won = shelf.filter(b=>b.got);
   const links = !cs.career.races ? '' : `<div class="ph-list" style="margin-top:14px">
-    ${foe?`<button class="ph-row" id="ddRiv"><span class="nm">Biggest rival: ${esc(nameOf(foe)||'No. '+foe)}<small>${pair.met?`${plural(pair.met,'race')} together, finished ahead ${pair.ahead[side]} to ${pair.ahead[1-side]}`:'Never in the same race'}${pair.fights?`. ${plural(pair.fights,'fight')}`:''}</small></span>${carNo(foe)}<span class="go" aria-hidden="true">›</span></button>`:''}
+    ${foe?`<button class="ph-row" id="ddRiv"><span class="nm">Biggest rival: ${esc(nameOf(foe)||'No. '+shownNo(foe))}<small>${pair.met?`${plural(pair.met,'race')} together, finished ahead ${pair.ahead[side]} to ${pair.ahead[1-side]}`:'Never in the same race'}${pair.fights?`. ${plural(pair.fights,'fight')}`:''}</small></span>${carNo(foe)}<span class="go" aria-hidden="true">›</span></button>`:''}
     <button class="ph-row" id="ddCab"><span class="nm">Trophy cabinet: ${won.length} of ${shelf.length}<small>${won.length?won.map(b=>b.name+(b.got>1?' ×'+b.got:'')).join(', '):'Nothing won yet'}</small></span><span class="go" aria-hidden="true">›</span></button></div>`;
 
   view.innerHTML = `
@@ -4012,7 +4046,7 @@ function renderDriverDetail(num){
         ${logoImg(num,44)}
         <div>
           <h2>${driver? esc(driver) : 'Unnamed driver'}</h2>
-          <div class="mini" style="margin-top:4px">${team? `<a href="#" class="carno-pill" data-team="${esc(team)}" style="border-color:${col};color:${col};text-decoration:none">${esc(team)}${isPhone()?'\u00a0›':''}</a>`:'No team assigned'} · Viewing ${esc(activeSeasonObj().label)} (${esc(activeSeasonObj().year)})</div>
+          <div class="mini" style="margin-top:4px">${gone? `${shownNo(num)!==num?'Retired':'Not in the league today'}. Raced in the pre-merger era, ${PRE_MERGER.year}`:`${team? `<a href="#" class="carno-pill" data-team="${esc(team)}" style="border-color:${col};color:${col};text-decoration:none">${esc(team)}${isPhone()?'\u00a0›':''}</a>`:'No team assigned'} · Viewing ${esc(activeSeasonObj().label)} (${esc(activeSeasonObj().year)})`}</div>
         </div>
       </div>
     </div>
@@ -4021,8 +4055,9 @@ function renderDriverDetail(num){
     ${results.some(x=>x.phase==='playoff')?'<p class="mini">These figures cover the regular season. The results also list playoff races.</p>':''}
     ${formCard(num)}
     ${links}
-    <h2 class="sec rc-h">${esc(activeSeasonObj().label)} results</h2>
-    ${resultsTable}
+    ${gone?`<h2 class="sec rc-h">Results</h2>${PRE_MERGER.races.filter(r=>r.results.some(x=>x.num===num)).map(preRaceCard).join('')}`
+      :`<h2 class="sec rc-h">${esc(activeSeasonObj().label)} results</h2>
+    ${resultsTable}`}
     ${s?`<div class="flex-head" style="margin:22px 0 10px"><p class="lead" style="margin:0">${trendLead(seasonByPoints, true)}</p>${trendToggle(seasonByPoints)}</div>
     <div class="card tr-card" id="trBox"></div>`:''}
     ${offTrack(num)}
@@ -4030,7 +4065,7 @@ function renderDriverDetail(num){
     <div style="margin-top:28px">
     ${upcoming.length?fold(`Upcoming races (${upcoming.length})`,upcomingList):''}
     ${careerSection?fold('Career by season',careerSection):''}
-    ${fold('Record by track type',trackRecordCard(num))}</div>
+    ${gone?'':fold('Record by track type',trackRecordCard(num))}</div>
     ${isPhone()?phoneCarNav(num):''}
   `;
 
@@ -4209,7 +4244,7 @@ function teammateBattles(rows){
    and after a race says which ones that race started, carried on or ended. A car's runs count
    across seasons, since the cars are the same. */
 const NOW_RUN = {win:2, top5:3, slump:3, dry:8, first:10};
-const nowName = n=> esc(nameOf(n)||'No. '+n);
+const nowName = n=> esc(nameOf(n)||'No. '+shownNo(n));
 function carRuns(runs){
   const by = {};
   runs.forEach(x=> x.r.results.forEach(q=> (by[q.num]=by[q.num]||[]).push({f:q.finish, n:x.n, start:q.start, x})));
@@ -4258,7 +4293,7 @@ function mixKinds(list){
 let nowMemo = null;
 // What one race did: stories it started or carried on, stories it ended, and league changes.
 function nowAt(raceId){
-  const season = activeSeasonObj(), all = allRuns(), upto = DB_ROOT.seasons.indexOf(season);
+  const season = activeSeasonObj(), all = recordRuns(), upto = DB_ROOT.seasons.indexOf(season);
   const runs = all.filter(x=> DB_ROOT.seasons.indexOf(x.s)<=upto), i = raceId ? runs.findIndex(x=>x.s===season && x.r.id===raceId) : runs.length-1;
   if(i<0 || runs[i].s!==season) return null;
   const stamp = JSON.stringify([season.id,i,DB.cars.map(c=>[c.num,c.team,nameOf(c.num)]),(DB.teams||[]).map(t=>t.name),runs.map(x=>x.r.results.map(q=>[q.num,q.finish]))]);
@@ -4268,7 +4303,8 @@ function nowAt(raceId){
   live.forEach(x=>{ x.fresh = x.num in ran; x.isNew = !old[x.key]; });
   const have = new Set(live.map(x=>x.key)), over = Object.values(old).filter(x=> !have.has(x.key) && x.num in ran && !(x.kind==='top5' && have.has('win:'+x.num)))
     .map(x=>({...x, over:true, text:x.over(ran[x.num])}));
-  const power = powerRanks(now), before = Object.fromEntries(powerRanks(was).map((p,k)=>[p.num,k+1]));
+  const inLeague = l=> l.filter(x=>x.s!==PRE_MERGER);   // records reach back to 2018, form doesn't
+  const power = powerRanks(inLeague(now)), before = Object.fromEntries(powerRanks(inLeague(was)).map((p,k)=>[p.num,k+1]));
   power.forEach((p,k)=>{ p.pos=k+1; p.move = before[p.num] ? before[p.num]-p.pos : null; });
   const events = [], ev = (rank,num,text,go='')=> events.push({rank,num,text,go,event:true});
   if(run.r.phase!=='playoff' && season.regularMetric==='points'){
@@ -4289,11 +4325,11 @@ function nowAt(raceId){
 // Undated races can be run in any order, so a line never says which comes first. Kinds already used
 // count for less and a pair of cars is used once, so the list doesn't repeat itself.
 function raceHooks(todo){
-  const runs = allRuns(), pairs = rivalPairs(runs,allFights()), byPoints = activeSeasonObj().regularMetric==='points';
+  const pairs = rivalPairs(recordRuns(),allFights()), byPoints = activeSeasonObj().regularMetric==='points';
   const table = phaseStandings('regular').filter(r=>r.races), place = Object.fromEntries(table.map((r,i)=>[r.num,i+1])), row = Object.fromEntries(table.map(r=>[r.num,r]));
   const fields = todo.map(({r})=> r.phase==='playoff' || !(r.entries||[]).length ? [] : raceField(r)), left = {}, out = {}, used = {}, seen = new Set();
   fields.forEach(f=> f.forEach(n=> left[n] = (left[n]||0)+1));
-  const count = n=> ['no','one','two','three','four','five'][n]||n, cap = t=> t[0].toUpperCase()+t.slice(1), names = l=> listNames(l,nowName);
+  const count = n=> ['no','one','two','three','four','five'][n]||String(n), cap = t=> t[0].toUpperCase()+t.slice(1), names = l=> listNames(l,nowName);
   const fought = Object.fromEntries(pairs.filter(p=>p.fights).map(p=>[p.pair.join('|'), allFights().filter(f=>p.pair.includes(f.winner)&&p.pair.includes(f.loser))]));
   const tight = byPoints ? constructorData().rows.map(peckingOrder).filter(o=>o.second && o.tight) : [];
   todo.forEach(({r},i)=>{
@@ -4974,7 +5010,7 @@ const NO_SEASON = ['enter','rules','fights','rivalries'];   // the season makes 
 function phoneFrame(){
   const phone = isPhone(), tab = currentTab;
   const race = recapRaceId!=null && DB_ROOT ? DB.races.find(r=>r.id===recapRaceId) : null;
-  const [title, root] = driverDetailNum!=null ? ['No. '+driverDetailNum,'drivers']
+  const [title, root] = driverDetailNum!=null ? ['No. '+shownNo(driverDetailNum),'drivers']
     : recapRaceId!=null ? [race && !race.results ? 'Race preview' : 'Race result','schedule'] : PAGES[tab];
   const top = root===tab || (SUBVIEWS[root]||[]).some(([k])=>k===tab), sub = driverDetailNum!=null || recapRaceId!=null || !top;
   const $ = id=> document.getElementById(id);
@@ -4984,7 +5020,7 @@ function phoneFrame(){
   $('phBack').onclick = ()=>{ if(depth) return history.back(); swapRoute = true; go(root); };
   $('phRules').onclick = ()=>{ if(!sub || tab!=='rules') go('rules'); };
   const pick = $('phSeason'), plain = driverDetailNum==null && recapRaceId==null;
-  pick.hidden = !DB_ROOT || plain && NO_SEASON.includes(tab);
+  pick.hidden = !DB_ROOT || driverDetailNum!=null && isGone(driverDetailNum) || plain && NO_SEASON.includes(tab);
   if(DB_ROOT){
     pick.innerHTML = DB_ROOT.seasons.map(x=>`<option value="${esc(x.id)}"${x.id===DB_ROOT.activeSeason?' selected':''}>${esc(x.label)}</option>`).join('');
     pick.onchange = ()=>{ setActiveSeason(pick.value); window.scrollTo(0,0); };
@@ -5021,7 +5057,7 @@ function renderHome(){
   const next = suggestNextRace() || (()=>{ const n=sortedRaces().find(({r})=>!r.results); return n && {race:n.r, num:n.num}; })();
   const last = raceTimeline('playoff').pop() || raceTimeline('regular').pop();
   const champ = seasonChampion(), phase = inPO ? 'playoff' : 'regular', table = phaseStandings(phase), pts = metricFor(phase)==='points';
-  const pair = rivalPairs(allRuns(), allFights())[0], fights = allFights(), fight = fights[fights.length-1];
+  const pair = rivalPairs(recordRuns(), allFights())[0], fights = allFights(), fight = fights[fights.length-1];
   const field = next ? raceField(next.race) : [];
   const story = last && storyOf('report',last.r), con = byPoints ? constructorData().rows[0] : null, go1 = '<span class="go" aria-hidden="true">›</span>';
   view.innerHTML = `<div class="home">
@@ -5101,7 +5137,7 @@ function renderPhoneCars(){
   view.innerHTML = `
     <input type="search" class="ph-find" id="carFind" placeholder="Number, driver or team" aria-label="Find a car" value="${esc(carFind)}">
     <div class="ph-grid">${cars.map(c=>{ const s=stand[c.num], [name,cls]=phoneName(c.num);
-      return `<button class="ph-tile" style="--c:${barColor(c.num)}" data-car="${esc(c.num)}" data-find="${esc([c.num,c.driver||'',c.team||''].join(' ').toLowerCase())}">${carNo(c.num,'')}<span class="${cls.trim()}">${name}</span><small>${s?`${ordinal(s.pos)} · ${byPoints?s.pts+' pts':'avg '+fmt(s.avgFinish,1)}`:'No races yet'}</small></button>`; }).join('')}</div>
+      return `<button class="ph-tile" style="--c:${barColor(c.num)}" data-car="${esc(c.num)}" data-find="${esc([c.num,c.driver||'',c.team||''].join(' ').toLowerCase())}">${carNo(c.num,'')}<span class="${cls.trim()}">${name}</span><small>${s?`${ordinal(s.pos)} · ${byPoints?s.pts+' pts':'avg '+fmt(s.avgFinish,1)}`:'No races yet'}</small></button>`; }).join('')}</div>${goneTiles()}
     <p class="empty" id="carNone" hidden>No car matches that.</p>
     <p class="ph-note">In car number order. Places are from the ${esc(activeSeasonObj().label)} regular season. ${named} of ${cars.length} cars have a driver name. The rest show their team.</p>
     <div class="ph-list">${phoneLink('cars','Edit cars','Add cars, name drivers, set teams')}${phoneLink('teams','Edit teams','Names, colors, logos and team form')}</div>`;
@@ -5150,13 +5186,13 @@ function phoneCarNav(num){
 }
 
 function renderLeague(){
-  const fights = allFights(), pair = rivalPairs(allRuns(), fights)[0];
+  const fights = allFights(), pair = rivalPairs(recordRuns(), fights)[0];
   const group = (t,rows)=>`<div class="ph-list"><h2>${t}</h2>${rows.join('')}</div>`;
   view.innerHTML = `<div class="links3">
     ${group('The paddock',[
       phoneLink('news','News','Race reports, columns and the Dirt Sheet'),
       phoneLink('chat','Garage chat','What the drivers are saying to each other'),
-      phoneLink('fights','Fights and rivalries',[fights.length?`${plural(fights.length,'fight')} logged. Log a new one here`:'Log the first one', pair?`Biggest rivalry: No. ${esc(pair.pair[0])} and No. ${esc(pair.pair[1])}`:''].filter(Boolean).join('. '))])}
+      phoneLink('fights','Fights and rivalries',[fights.length?`${plural(fights.length,'fight')} logged. Log a new one here`:'Log the first one', pair?`Biggest rivalry: No. ${esc(shownNo(pair.pair[0]))} and No. ${esc(shownNo(pair.pair[1]))}`:''].filter(Boolean).join('. '))])}
     ${group('History',[
       phoneLink('trophies','Trophy room','Champions, records and every car’s cabinet'),
       phoneLink('starts','Starting spots','How each place on the grid turns out')])}
