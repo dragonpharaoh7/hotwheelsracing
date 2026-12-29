@@ -313,9 +313,9 @@
   input.bad{border-color:var(--flag);background:rgba(226,35,26,.18)}
   .savebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .draftbar{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--gold);margin-bottom:8px}
-  #fieldPicker{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:18px;width:min(620px,94vw);max-height:88vh;overflow:auto}
-  #fieldPicker::backdrop{background:rgba(0,0,0,.65)}
-  #fieldPicker h3{font-family:var(--disp);font-style:italic;text-transform:uppercase;margin:0}
+  #fieldPicker,#zoneEditor{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:18px;width:min(620px,94vw);max-height:88vh;overflow:auto}
+  #fieldPicker::backdrop,#zoneEditor::backdrop{background:rgba(0,0,0,.65)}
+  #fieldPicker h3,#zoneEditor h3{font-family:var(--disp);font-style:italic;text-transform:uppercase;margin:0}
   .fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px;margin-top:10px}
   .fp{font-family:var(--disp);font-style:italic;font-weight:700;font-size:16px;min-height:42px;border-radius:5px;cursor:pointer;
     background:var(--bg2);color:var(--muted);border:1.5px solid var(--line2)}
@@ -401,6 +401,12 @@
   .tk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px} .tk-item{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
   .tk-item b,.tk-item .mini,.tk-row .mini{display:block} .tk-item .mini,.tk-row .mini{margin-top:3px} .tk-item .cn{flex:none;font-size:26px;min-width:62px} .tk-item > span:first-child{min-width:0}
   .tk-rows{padding:4px 16px} .tk-row{display:flex;align-items:center;gap:14px;min-height:58px;border-bottom:1px solid var(--line)} .tk-row:last-child{border-bottom:0} .tk-row .carlink{flex:none;min-width:70px} .tk-row .cn{font-size:26px}
+  .tk-photos{margin:0 0 22px} .tk-ph-head + .mini{margin-top:0} .tk-ph-head{display:flex;align-items:center;justify-content:space-between;gap:12px} .tk-ph-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin:10px 0} .tk-ph-list figure{margin:0;padding:0;overflow:hidden;max-width:760px}
+  .tk-pic{position:relative;line-height:0;background:#000} .tk-pic img{width:100%;height:auto;display:block} .zones{position:absolute;inset:0;width:100%;height:100%} .nozones .zones{display:none}
+  .zones path{fill:none;stroke-linecap:round;stroke-linejoin:round} .zones g{opacity:.62} .z-edge{stroke:#00e08a} .z-mid{stroke:#fff;stroke-width:5;stroke-dasharray:14 16}
+  .tk-ph-list figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px} .tk-new{display:flex;align-items:flex-end;gap:10px;margin-top:16px;max-width:560px} .tk-new .fld{flex:1;min-width:0} .tk-new input{width:100%}
+  #zoneEditor{width:min(860px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);box-sizing:border-box} .ze-pic{width:min(100%,calc(58dvh * var(--r)));margin:10px auto} .ze-pic .zones{touch-action:none;cursor:crosshair} .ze-pic .erasing{cursor:pointer} .ze-pic img{user-select:none;-webkit-user-select:none;pointer-events:none}
+  .ze-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center} .ze-w{display:flex;gap:4px} .ze-tools button.btn.ghost.sm{padding:5px 9px} #zoneEditor .ze-tools button.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)} .ze-foot{justify-content:flex-end;margin-top:14px}
   .tk-stats{grid-template-columns:repeat(3,minmax(0,1fr))} .tk-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font:600 15px var(--semi)}
   .news-lead{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:500 16px/1.4 var(--semi)} .news-lead b{font:italic 800 25px/1.1 var(--disp);color:#fff} .news-lead span{color:var(--steel)}
   .rc-full{margin-top:14px}
@@ -1241,7 +1247,7 @@ async function connect(){
   sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {persistSession:false, autoRefreshToken:false},
     global: {fetch: (url,opts={})=>{
-      const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 20000);
+      const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), String(url).includes('/storage/') ? 90000 : 20000);   // a photo takes longer
       return fetch(url, {...opts, signal:ctl.signal}).finally(()=>clearTimeout(t));
     }}
   });
@@ -1855,7 +1861,7 @@ function readRoute(){
   if(tab==='trophies' && val) cabinetCar = canonNum(val);
 }
 window.addEventListener('popstate', e=>{
-  closeFieldPicker(); readRoute(); sortState=null;
+  closeFieldPicker(); closeZoneEditor(); readRoute(); sortState=null;
   depth = (e.state && e.state.depth) || 0;
   render();
   window.scrollTo(0, isPhone() && scrollAt[depth] || 0);
@@ -1886,7 +1892,7 @@ let renderQueued = false, pointerIsDown = false;
 const isEditing = ()=>{ const a=document.activeElement; return !!a && view.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && !/^(checkbox|file)$/.test(a.type); };
 function requestRender(){ renderQueued = true; setTimeout(flushRender, 0); }
 function flushRender(){
-  if(!renderQueued || pointerIsDown || isEditing() || document.getElementById('fieldPicker')) return;
+  if(!renderQueued || pointerIsDown || isEditing() || document.getElementById('fieldPicker') || document.getElementById('zoneEditor')) return;
   // Put focus back on the matching control in the new markup (keyboard users).
   const sig = el=> el.tagName+el.id+JSON.stringify(el.dataset), a = document.activeElement;
   const was = a && view.contains(a) ? sig(a) : null;
@@ -2572,7 +2578,7 @@ function trackRuns(){
   allRuns().forEach(x=>{ if(!unnamedRace(x.r)) (map[trackKey(x.r.name)] = map[trackKey(x.r.name)] || []).push(x); });
   return map;
 }
-const trackLink = race=> trackRuns()[trackKey(race.name)] ? `<a href="#" class="tk-link" data-track="${esc(trackKey(race.name))}">Track guide</a>` : '';
+const trackLink = race=> !unnamedRace(race) ? `<a href="#" class="tk-link" data-track="${esc(trackKey(race.name))}">Track guide</a>` : '';
 const winnersOf = r=> r.results.filter(x=>x.finish===1);
 // Average finish of the cars that started in the first four.
 function frontFour(runs){
@@ -2580,13 +2586,21 @@ function frontFour(runs){
   return f.length ? f.reduce((a,b)=>a+b,0)/f.length : null;
 }
 function renderTracks(){
-  const map = trackRuns(), runs = map[trackOpen];
+  loadTrackPhotos();
+  const map = trackRuns(), runs = map[trackOpen], all0 = allTracks(map), here = all0[trackOpen];
+  if(!runs && here) return renderNewTrack(here);
   if(!runs){
-    const list = Object.entries(map).sort((a,b)=> trackName(a[1][0].r.name).localeCompare(trackName(b[1][0].r.name)));
+    const list = Object.entries(all0).sort((a,b)=> a[1].name.localeCompare(b[1].name));
     view.innerHTML = `${subnav()}<h2 class="sec">Track guides</h2>
-      ${list.length ? `<p class="lead">Every named track that has held a race. The number is the latest winner there.</p><div class="tk-list">${list.map(([k,l])=>{ const last = l[l.length-1];
-        return `<button class="card tk-item" data-track="${esc(k)}"><span><b>${esc(trackName(last.r.name))}</b><span class="mini">${[seasonHasTypes(last.s)?esc(last.r.type):'', plural(l.length,'race')].filter(Boolean).join(' · ')}</span></span>${winnersOf(last.r).map(x=>carNo(x.num)).join('')}</button>`; }).join('')}</div>`
-      : '<div class="empty">Tracks show up here once a race with a track name has been scored.</div>'}`;
+      ${list.length ? `<p class="lead">Every named track, with its photos and drafting zones. The number is the latest winner there.</p><div class="tk-list">${list.map(([k,t])=>{ const l = map[k]||[], last = l[l.length-1], pics = photosOf(k).length;
+        return `<button class="card tk-item" data-track="${esc(k)}"><span><b>${esc(t.name)}</b><span class="mini">${[t.type?esc(t.type):'', l.length?plural(l.length,'race'):'No races yet', pics?plural(pics,'photo'):''].filter(Boolean).join(' · ')}</span></span>${last?winnersOf(last.r).map(x=>carNo(x.num)).join(''):''}</button>`; }).join('')}</div>`
+      : '<div class="empty">Tracks show up here once a race has a track name.</div>'}
+      ${CONFIGURED?`<form class="card tk-new" id="tkNew"><label class="fld">Add a track that isn’t listed<input id="tkName" maxlength="80" placeholder="Track name"></label><button class="btn">Add track</button></form>`:''}`;
+    const f = document.getElementById('tkNew');
+    if(f) f.onsubmit = e=>{ e.preventDefault(); const name = trackName(document.getElementById('tkName').value), key = trackKey(name);
+      if(!key) return toast('Type a track name first');
+      if(!all0[key]) newTrack = {key, name};
+      document.activeElement.blur(); go('tracks',{track:key}); };
     return;
   }
   const last = runs[runs.length-1], x = news.find(x=>x.kind==='track' && x.track===trackOpen), note = x && x.stamp===trackStamp(runs) ? x : null;
@@ -2601,6 +2615,7 @@ function renderTracks(){
   view.innerHTML = `<button class="dd-back" id="tkBack">← All tracks</button>
     <h2 class="sec rc-title">${esc(trackName(last.r.name))}</h2>
     <div class="row" style="gap:8px;margin:6px 0 14px">${seasonHasTypes(last.s)?typeChip(last.r.type):''}<span class="mini">${plural(runs.length,'race')} held</span></div>
+    ${photoSection(here)}
     ${storyBlock(note)}
     <div class="stat-cards tk-stats">
       ${tile(wins.length>1?'Winners started':'Winner started', wins.map(q=>q.start==null?'—':ordinal(q.start)).join(', '))}
@@ -2613,8 +2628,193 @@ function renderTracks(){
     ${climbers.length?`<h2 class="sec rc-h">Biggest climb here</h2><div class="card tk-rows">${climbers.map(q=>row(q.num, `<b>${ordinal(q.start)} to ${ordinal(q.finish)}</b>`, [esc(nameOf(q.num)), q.run.r.date?niceDate(q.run.r.date):''].filter(Boolean).join(' · '))).join('')}</div>`:''}
     ${back.length?`<h2 class="sec rc-h">Cars that have been back</h2><div class="card tk-rows">${back.slice(0,8).map(c=>row(c.num, `<b>Average finish ${fmt(c.avg,1)}</b>`, `${plural(c.n,'race')} here · best ${ordinal(c.best)}`)).join('')}</div>`:''}`;
   document.getElementById('tkBack').onclick = ()=>go('tracks');
+  bindPhotos(here);
 }
 const ordinalAvg = v=> fmt(v,1).replace(/\.0$/,'');
+
+/* ===== TRACK PHOTOS =====
+   Photos of the real tracks with the drafting zones marked on top. They live outside the season sync:
+   a row in track_photos (track, size, zones) and the picture itself in the track-photos storage bucket.
+   A zone is a painted line: {w, p:[x,y,x,y,…]}, in thousandths of the photo's width. */
+let trackPhotos = [], photosAt = 0, photosBusy = false;
+let newTrack = null;          // {key, name} of a track added by name that has no race or photo yet
+let zonesHidden = false;
+const PHOTO_URL = id=> `${SUPABASE_URL}/storage/v1/object/public/track-photos/${id}.jpg`;
+const DRAFT_RULE = {short:'No drafting on short tracks', intermediate:'Drafting on the straights only', long:'Drafting everywhere', road:'Drafting in the turns only, left and right'};
+const photosOf = key=> trackPhotos.filter(p=>p.track===key);
+// Anyone with the link can write these rows, so keep only what looks right.
+function readPhotos(rows){
+  return (Array.isArray(rows)?rows:[]).filter(p=> p && /^[0-9a-f-]{36}$/.test(p.id) && p.track && p.name && p.width>0 && p.height>0)
+    .map(p=>({id:p.id, track:String(p.track), name:String(p.name), width:+p.width, height:+p.height, zones:readZones(p.zones)}));
+}
+function readZones(z){
+  return (Array.isArray(z)?z:[]).filter(q=> q && q.w>0 && Array.isArray(q.p) && q.p.length>=4 && q.p.length%2===0 && q.p.every(Number.isFinite)).map(q=>({w:+q.w, p:q.p}));
+}
+try{ trackPhotos = readPhotos(JSON.parse(localStorage.getItem('hwrs:photos')||'[]')); }catch(e){}
+function keepPhotos(list){
+  trackPhotos = list;
+  try{ localStorage.setItem('hwrs:photos', JSON.stringify(list)); }catch(e){}
+}
+async function loadTrackPhotos(force){
+  if(!CONFIGURED || photosBusy || !force && Date.now()-photosAt<30000) return;
+  photosBusy = true; photosAt = Date.now();
+  try{
+    await connect();
+    const {data, error} = await sb.from('track_photos').select('id,track,name,width,height,zones').order('created_at');
+    if(error) throw error;
+    const list = readPhotos(data);
+    if(JSON.stringify(list)!==JSON.stringify(trackPhotos)){ keepPhotos(list); if(currentTab==='tracks') requestRender(); }
+  }catch(e){ photosAt = Date.now()-25000; }     // offline: keep the saved copy, try again soon
+  photosBusy = false;
+}
+// Every named track: raced on, scheduled, or only photographed.
+function allTracks(map){
+  const out = {}, type = r=> raceTypeKnown(r) ? r.type : '';
+  if(newTrack) out[newTrack.key] = {key:newTrack.key, name:newTrack.name, type:''};
+  trackPhotos.forEach(p=>{ out[p.track] = {key:p.track, name:p.name, type:''}; });
+  DB_ROOT.seasons.forEach(s=> s.races.forEach(r=>{ const k = trackKey(r.name||''); if(k && !unnamedRace(r)) out[k] = {key:k, name:trackName(r.name), type:seasonHasTypes(s)?type(r):''}; }));
+  Object.entries(map).forEach(([k,l])=>{ const x = l[l.length-1]; out[k] = {key:k, name:trackName(x.r.name), type:seasonHasTypes(x.s)?x.r.type:''}; });
+  return out;
+}
+function renderNewTrack(t){
+  view.innerHTML = `<button class="dd-back" id="tkBack">← All tracks</button>
+    <h2 class="sec rc-title">${esc(t.name)}</h2>
+    <div class="row" style="gap:8px;margin:6px 0 14px">${t.type?typeChip(t.type):''}<span class="mini">No races here yet</span></div>
+    ${photoSection(t)}
+    ${newTrack && newTrack.key===t.key && !photosOf(t.key).length ? '<p class="mini">This track is saved once it has a photo.</p>' : ''}
+    <p class="mini">Results show up here after a race is recorded with this track name.</p>`;
+  document.getElementById('tkBack').onclick = ()=>go('tracks');
+  bindPhotos(t);
+}
+const zonePath = p=> p.length===2 ? '' : 'M'+p.reduce((o,v,i)=> o+(i?(i%2?',':' L'):'')+v, '');
+const zoneSvg = (p, extra='')=> `<svg class="zones" viewBox="0 0 1000 ${Math.round(p.height/p.width*1000)}" preserveAspectRatio="none" ${extra}>${p.zones.map((z,i)=>zoneMark(z,i)).join('')}</svg>`;
+const zoneMark = (z,i)=> `<g data-zone="${i}"><path class="z-edge" d="${zonePath(z.p)}" stroke-width="${z.w}"/><path class="z-mid" d="${zonePath(z.p)}"/></g>`;
+const zoneCount = n=> n ? plural(n,'drafting zone')+' marked' : 'No zones marked on this photo';
+function photoSection(t){
+  if(!CONFIGURED) return '';
+  const pics = photosOf(t.key), marked = pics.some(p=>p.zones.length);
+  return `<section class="tk-photos"><div class="tk-ph-head"><h2 class="sec rc-h">Track photos</h2>${marked?`<button class="btn ghost sm" id="tkHide" aria-pressed="${zonesHidden}">${zonesHidden?'Show zones':'Hide zones'}</button>`:''}</div>
+    ${t.type?`<p class="mini">${DRAFT_RULE[t.type]} (rule 9).</p>`:''}
+    ${pics.length?`<div class="tk-ph-list${zonesHidden?' nozones':''}">${pics.map((p,i)=>`<figure class="card"><div class="tk-pic"><img src="${PHOTO_URL(p.id)}" width="${p.width}" height="${p.height}" loading="lazy" alt="${esc(t.name)}, photo ${i+1}. ${zoneCount(p.zones.length)}.">${zoneSvg(p,'aria-hidden="true"')}</div>
+      <figcaption><span class="mini">${zoneCount(p.zones.length)}</span><span><button class="btn ghost sm" data-zones-edit="${p.id}">${p.zones.length?'Edit zones':'Mark zones'}</button> <button class="btn ghost sm" data-photo-del="${p.id}" aria-label="Remove photo ${i+1}">Remove</button></span></figcaption></figure>`).join('')}</div>`:''}
+    <button class="btn" id="tkAdd">${pics.length?'Add another photo':'Add a track photo'}</button></section>`;
+}
+function bindPhotos(t){
+  const add = document.getElementById('tkAdd'), hide = document.getElementById('tkHide');
+  if(add) add.onclick = ()=> pickPhoto(t);
+  if(hide) hide.onclick = ()=>{ zonesHidden = !zonesHidden; render(); };
+  view.querySelectorAll('[data-zones-edit]').forEach(b=> b.onclick=()=>{ const p = trackPhotos.find(x=>x.id===b.dataset.zonesEdit); if(p) openZoneEditor(t, p); });
+  view.querySelectorAll('[data-photo-del]').forEach(b=> b.onclick=()=> removePhoto(b.dataset.photoDel));
+}
+// The file box sits outside the page, so a sync redraw while the photo library is open can't remove it.
+function pickPhoto(t){
+  const old = document.getElementById('photoPick'); if(old) old.remove();
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'photoPick'; inp.hidden = true;
+  document.body.appendChild(inp);
+  inp.onchange = async()=>{
+    const file = inp.files[0]; inp.remove(); if(!file) return;
+    try{ openZoneEditor(t, await shrinkPhoto(file)); }catch(e){ toast('Could not read that photo'); }
+  };
+  inp.click();
+}
+// Redrawing the photo makes it small enough to load fast, and drops the location a phone saves inside it.
+async function shrinkPhoto(file){
+  const url = URL.createObjectURL(file), img = new Image();
+  try{
+    img.src = url; await img.decode();
+    const k = Math.min(1, 1800/Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
+    cv.width = Math.round(img.naturalWidth*k); cv.height = Math.round(img.naturalHeight*k);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0,cv.width,cv.height);
+    const blob = await new Promise(r=>cv.toBlob(r,'image/jpeg',.82)); if(!blob) throw new Error('no image');
+    return {blob, width:cv.width, height:cv.height, zones:[]};
+  }finally{ URL.revokeObjectURL(url); }
+}
+function closeZoneEditor(){ const d = document.getElementById('zoneEditor'); if(d){ d.close(); d.remove(); } }
+// p is a saved photo (it has an id) or a new one (it has a blob).
+function openZoneEditor(t, p){
+  closeZoneEditor();
+  let zones = p.zones.slice(), width = 60, erase = false, line = null, busy = false;
+  const past = [], src = p.blob ? URL.createObjectURL(p.blob) : PHOTO_URL(p.id), was = JSON.stringify(zones);
+  const d = document.createElement('dialog'); d.id = 'zoneEditor';
+  d.innerHTML = `<h3>${esc(t.name)}</h3>
+    <p class="mini" id="zeTip"></p>
+    <div class="tk-pic ze-pic" style="--r:${p.width/p.height}"><img src="${src}" alt="">${zoneSvg({...p, zones:[]})}</div>
+    <div class="ze-tools"><span class="ze-w" role="group" aria-label="Line width">${[[30,'Thin'],[60,'Medium'],[110,'Wide']].map(([w,n])=>`<button class="btn ghost sm" data-w="${w}">${n}</button>`).join('')}</span>
+      <button class="btn ghost sm" id="zeErase">Erase</button><button class="btn ghost sm" id="zeUndo">Undo</button></div>
+    <div class="row ze-foot"><button class="btn ghost" id="zeCancel">Cancel</button><button class="btn flag" id="zeSave"></button></div>`;
+  document.body.appendChild(d);
+  const $ = id=> d.querySelector('#'+id), svg = d.querySelector('svg'), high = Math.round(p.height/p.width*1000);
+  const paint = ()=>{
+    svg.innerHTML = [...zones, ...(line?[line]:[])].map(zoneMark).join('');
+    svg.classList.toggle('erasing', erase);
+    $('zeTip').textContent = erase ? 'Tap a zone to erase it.' : 'Drag along the track where cars can draft.' + (t.type ? ` ${DRAFT_RULE[t.type]} (rule 9).` : '') + (p.blob && !zones.length ? ' Skip this if the photo already shows them.' : '');
+    d.querySelectorAll('[data-w]').forEach(b=>{ const on = !erase && +b.dataset.w===width; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+    $('zeErase').classList.toggle('on',erase); $('zeErase').setAttribute('aria-pressed',erase); $('zeErase').disabled = !zones.length && !erase; $('zeUndo').disabled = !past.length;
+    $('zeSave').textContent = busy ? 'Saving…' : p.blob ? (zones.length ? 'Save photo and zones' : 'Save photo') : 'Save zones';
+    d.querySelectorAll('button').forEach(b=>{ if(busy) b.disabled = true; });
+    if(!busy) ['zeSave','zeCancel'].forEach(i=>{ $(i).disabled = false; });
+  };
+  const change = next=>{ past.push(zones); zones = next; };
+  const at = e=>{ const b = svg.getBoundingClientRect(), lim = (v,m)=>Math.max(0,Math.min(m,Math.round(v)));
+    return [lim((e.clientX-b.left)/b.width*1000,1000), lim((e.clientY-b.top)/b.height*high,high)]; };
+  let finger = null;
+  svg.onpointerdown = e=>{
+    if(busy || finger!=null || e.button) return;
+    e.preventDefault();
+    if(erase){ const g = e.target.closest('[data-zone]'); if(g){ change(zones.filter((_,i)=>i!==+g.dataset.zone)); if(!zones.length) erase = false; paint(); } return; }
+    if(zones.length>=60) return toast('That is as many zones as one photo can hold');
+    finger = e.pointerId; svg.setPointerCapture(finger); line = {w:width, p:at(e)};
+  };
+  svg.onpointermove = e=>{
+    if(e.pointerId!==finger || !line) return;
+    const [x,y] = at(e), q = line.p, n = q.length;
+    if(Math.hypot(x-q[n-2], y-q[n-1])>=8 && n<1200){ q.push(x,y); paint(); }
+  };
+  svg.onpointerup = svg.onpointercancel = e=>{
+    if(e.pointerId!==finger) return;
+    const q = line; finger = null; line = null;
+    if(e.type==='pointerup' && q.p.length>=6) change([...zones, q]);      // a tap or a tiny slip isn't a zone
+    paint();
+  };
+  d.querySelector('.ze-w').onclick = e=>{ const b = e.target.closest('[data-w]'); if(b){ width = +b.dataset.w; erase = false; paint(); } };
+  $('zeErase').onclick = ()=>{ erase = !erase; paint(); };
+  $('zeUndo').onclick = ()=>{ if(past.length) zones = past.pop(); paint(); };
+  const leave = ()=>{ if(busy) return; if((p.blob || JSON.stringify(zones)!==was) && !confirm(p.blob?'Leave without saving this photo?':'Leave without saving these zones?')) return; d.close(); };
+  $('zeCancel').onclick = leave;
+  d.oncancel = e=>{ e.preventDefault(); leave(); };
+  d.onclose = ()=>{ if(p.blob) URL.revokeObjectURL(src); d.remove(); flushRender(); };
+  $('zeSave').onclick = async()=>{
+    busy = true; erase = false; paint();
+    try{ await savePhoto(t, p, zones); busy = false; d.close(); render(); toast(p.blob?'Track photo saved':'Zones saved'); }
+    catch(e){ console.error(e); busy = false; paint(); toast('Could not save. Check the connection and try again'); }
+  };
+  paint(); d.showModal();
+}
+async function savePhoto(t, p, zones){
+  await connect();
+  const files = sb.storage.from('track-photos'), rows = sb.from('track_photos');
+  if(!p.blob){
+    const {data, error} = await rows.update({zones}).eq('id',p.id).select('id'); if(error) throw error;
+    if(!data.length) throw new Error('photo was removed');
+    return keepPhotos(trackPhotos.map(x=>x.id===p.id ? {...x, zones} : x));
+  }
+  const id = newId(), row = {id, track:t.key, name:t.name, width:p.width, height:p.height, zones};
+  const up = await files.upload(id+'.jpg', p.blob, {contentType:'image/jpeg', cacheControl:'31536000'}); if(up.error) throw up.error;
+  const {error} = await rows.insert(row);
+  if(error){ files.remove([id+'.jpg']).catch(()=>{}); throw error; }
+  keepPhotos([...trackPhotos, row]);
+}
+const newId = ()=> crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c=>(+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c/4).toString(16));
+async function removePhoto(id){
+  if(!confirm('Remove this photo and its zones for good?')) return;
+  try{
+    await connect();
+    const {error} = await sb.from('track_photos').delete().eq('id',id); if(error) throw error;
+    sb.storage.from('track-photos').remove([id+'.jpg']).catch(()=>{});
+    const gone = trackPhotos.find(p=>p.id===id); if(gone) newTrack = {key:gone.track, name:gone.name};    // stay on the page
+    keepPhotos(trackPhotos.filter(p=>p.id!==id)); render(); toast('Photo removed');
+  }catch(e){ toast('Could not remove it. Check the connection and try again'); }
+}
 
 /* ===== PRE-RACE INTRO =====
    Shown at a race's address until it has a result; after that the recap takes over. */
