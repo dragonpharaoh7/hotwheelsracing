@@ -214,6 +214,10 @@
   .pts{font-weight:800;font-family:var(--disp);color:#fff}
   /* Mathematically out of the playoffs */
   table.data tr.elim td,table.data tr.elim:hover td{background:#43161b} .elim span[style]{color:#ffb3ae!important}
+  /* Seeding chances grid */
+  table.seeds th,table.seeds td:not(.no):not(.l){text-align:center;padding-left:3px;padding-right:3px;cursor:default}
+  table.seeds td:not(.no):not(.l){border-left:1px solid var(--line);min-width:46px;font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap}
+  table.seeds th.l{text-align:left;padding-left:10px} table.seeds td.faint{color:#a3abba!important;font-weight:400!important} table.seeds td.po{min-width:64px;font-weight:700}
   .elim-tag{display:inline-block;font-family:var(--semi);font-size:11px;font-weight:700;background:#d11d15;color:#fff;padding:2px 7px;border-radius:3px;margin-left:6px;vertical-align:1px}
   .cutline td{border-bottom:2px dashed var(--flag)}
   .cutlabel{font-family:var(--disp);font-size:12px;color:var(--flag);letter-spacing:.1em;text-transform:uppercase;font-weight:700;font-style:italic}
@@ -625,10 +629,12 @@
     .ph-all table.data{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
     .ph-all table.data th.hide-sm,.ph-all table.data td.hide-sm{display:table-cell}
     .ph-all table.data th{position:sticky;top:0;z-index:2;background:var(--bg2);height:44px;padding:4px 9px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--steel)}
+    .ph-all table.seeds th.no,.ph-all table.seeds td.no{position:sticky;left:0;z-index:1;min-width:70px;box-sizing:border-box;border-right:1px solid var(--line2)} .ph-all table.seeds .po{position:sticky;right:0;z-index:1;border-left:1px solid var(--line2)!important}
+    .ph-all table.seeds th.no,.ph-all table.seeds th.po{z-index:3}
     .ph-all table.data td{height:50px;padding:4px 9px;white-space:nowrap;background:var(--bg)} .ph-all td.l .dn{display:inline-block;max-width:132px;white-space:normal;line-height:1.1;font-size:16px}
-    .ph-all table.data tr > :nth-child(1){position:sticky;left:0;z-index:1;width:36px;min-width:36px;padding:4px 0 4px 14px;box-sizing:border-box}
-    .ph-all table.data tr > :nth-child(2){position:sticky;left:36px;z-index:1;width:64px;min-width:64px;box-sizing:border-box;border-right:1px solid var(--line2)}
-    .ph-all table.data th:nth-child(-n+2){z-index:3!important} .ph-all td[colspan]{position:static!important;text-align:left!important}
+    .ph-all table.data:not(.seeds) tr > :nth-child(1){position:sticky;left:0;z-index:1;width:36px;min-width:36px;padding:4px 0 4px 14px;box-sizing:border-box}
+    .ph-all table.data:not(.seeds) tr > :nth-child(2){position:sticky;left:36px;z-index:1;width:64px;min-width:64px;box-sizing:border-box;border-right:1px solid var(--line2)}
+    .ph-all table.data:not(.seeds) th:nth-child(-n+2){z-index:3!important} .ph-all td[colspan]{position:static!important;text-align:left!important}
     .ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
     .ph-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:100px;padding:8px 4px;border:1px solid var(--line);border-bottom:4px solid var(--c);border-radius:8px;
       background:var(--panel);color:var(--ink);font:600 14px/1.1 var(--semi);text-align:center;text-wrap:balance;overflow-wrap:anywhere;cursor:pointer}
@@ -1682,10 +1688,10 @@ function runSim(inputs){
 // Redraw the standings with the full odds, if they are still on screen, without moving anything.
 function refreshOdds(){
   if(!view.querySelector('[data-odds]')) return;
-  const boxes = ()=> view.querySelectorAll('.ph-all,.ph-chips,.card.tight'), at = [...boxes()].map(b=>b.scrollLeft), y = scrollY;
-  const f = document.activeElement, sel = f && view.contains(f) ? ['data-phase','data-pstat','data-sort','data-go'].filter(k=>f.hasAttribute(k)).map(k=>`[${k}="${f.getAttribute(k)}"]`)[0] : null;
+  const boxes = ()=> view.querySelectorAll('.ph-all,.ph-chips,.card.tight'), at = [...boxes()].map(b=>[b.scrollLeft,b.scrollTop]), y = scrollY;
+  const f = document.activeElement, sel = f && view.contains(f) ? ['data-phase','data-pstat','data-sort','data-go','data-all-seeds'].filter(k=>f.hasAttribute(k)).map(k=>`[${k}="${f.getAttribute(k)}"]`)[0] : null;
   renderStandings();
-  boxes().forEach((b,i)=> b.scrollLeft = at[i]||0);
+  boxes().forEach((b,i)=>{ if(at[i]) [b.scrollLeft,b.scrollTop] = at[i]; });
   if(sel){ const el = view.querySelector(sel); if(el) el.focus({preventScroll:true}); }
   scrollTo(scrollX, y);
 }
@@ -1752,6 +1758,8 @@ function simulatePlayoffs(){
   const highest = {};
   allNums.forEach((n,x)=> highest[n] = 1+allNums.filter((_,m)=> m!==x && staysAhead(m,x)).length);
   const out = new Set(allNums.filter(n=> highest[n]>cutIdx+1));
+  // Sure of a playoff spot: fewer than 16 other cars could still finish in front.
+  const safe = new Set(allNums.filter((_,x)=> allNums.filter((_,m)=> m!==x && !staysAhead(x,m)).length<=cutIdx));
 
   /* The place each car is likely to finish: the middle of its simulated finishes, with the
      range that covers 8 seasons in 10. The single most common place is no use mid-season:
@@ -1762,9 +1770,10 @@ function simulatePlayoffs(){
     likely[n] = {place:at(.5), lo:at(.1), hi:at(.9)};
   });
 
-  const odds = {}, titles = {};
+  const odds = {}, titles = {}, seeds = {};   // seeds[car][k] = chance of making the playoffs as seed k+1
+  allNums.forEach((n,i)=>{ seeds[n] = Array.from({length:cutIdx+1}, (_,k)=> (res.places[i*allNums.length+k]||0)/res.iters); });
   allNums.forEach((n,i)=>{ odds[n] = res.made[i]/res.iters; titles[n] = res.titles[i]/res.iters; });
-  return { odds, out, highest, likely, title: poRaces ? titles : null, projectedCutoff: Math.round(res.cutSum/res.iters),
+  return { odds, seeds, out, safe, highest, likely, title: poRaces ? titles : null, projectedCutoff: Math.round(res.cutSum/res.iters),
            racesLeft: unscored.length, iters: res.iters, busy: res.busy, formWeight: FORM_WEIGHT };
 }
 
@@ -1975,7 +1984,7 @@ const titleText = (p, out)=> p==null ? '—' : p<0.005 ? (out?'0%':'&lt;1%') : M
 const likelyText = l=> `${ordinal(l.place)}<br><span class="mini" style="white-space:nowrap">${l.lo===l.hi?'settled':l.lo+'–'+l.hi}</span>`;
 const HIGHEST_NOTE = 'Likely finish is the middle of a car&rsquo;s regular-season finishes in the simulations, with the range that covers 8 seasons in 10. Highest finish is the best regular-season place a car can still reach if it wins every race it has left and its rivals score as little as possible.';
 const ELIM_TAG = '<span class="elim-tag">Eliminated</span>';
-let standingsPhase = 'regular';   // 'regular' | 'today' | 'playoff'
+let standingsPhase = 'regular';   // 'regular' | 'today' | 'seeds' | 'playoff'
 function renderStandings(){
   const season = activeSeasonObj();
   const hasPO = seasonHasPlayoffs();
@@ -1986,16 +1995,22 @@ function renderStandings(){
   // The playoff field "if it ended today" only means something mid-season, with seeding by points.
   const todayVisible = season.regularMetric==='points' && season.playoffMetric==='points'
     && !regularSeasonComplete() && regularRaces().some(r=>r.results);
-  if(standingsPhase==='today' && !todayVisible) standingsPhase='regular';
+  if((standingsPhase==='today' || standingsPhase==='seeds') && !todayVisible) standingsPhase='regular';
 
   const phaseToggle = poVisible || todayVisible ? `
-    <div class="pill-toggle" role="group" aria-label="Season phase">${[['regular','Regular season'],...(todayVisible?[['today','If it ended today']]:[]),...(poVisible?[['playoff','Playoffs']]:[])].map(([k,t])=>
+    <div class="pill-toggle" role="group" aria-label="Season phase">${[['regular','Regular season'],...(todayVisible?[['today','If it ended today'],['seeds','Seeding chances']]:[]),...(poVisible?[['playoff','Playoffs']]:[])].map(([k,t])=>
       `<button class="${standingsPhase===k?'on':''}" aria-pressed="${standingsPhase===k}" data-phase="${k}">${t}</button>`).join('')}
     </div>` : '';
   const bindPhase = ()=> view.querySelectorAll('[data-phase]').forEach(b=>{
     b.onclick=()=>{ standingsPhase=b.dataset.phase; sortState=null; renderStandings(); };
   });
   if(standingsPhase==='today'){ view.innerHTML = subnav()+endedToday(phaseToggle); bindPhase(); bindCarLinks(); return; }
+
+  if(standingsPhase==='seeds'){
+    view.innerHTML = subnav()+seedChances(phaseToggle); bindPhase(); bindCarLinks();
+    const more = view.querySelector('[data-all-seeds]'); if(more) more.onclick = ()=>{ allSeeds = !allSeeds; renderStandings(); };
+    return;
+  }
 
   const metric = standingsPhase==='playoff' ? season.playoffMetric : season.regularMetric;
   const byPoints = metric==='points';
@@ -2192,6 +2207,34 @@ function endedToday(toggle){
       <th title="Seeding bonus, the points each car would start the playoffs with">Playoff pts</th><th title="Simulated chance of winning the championship from these seeds">Champ %</th><th>Season pts</th><th>Cut line</th><th>Races</th><th>Diff</th><th title="Simulated chance of finishing top 16">Playoff %</th><th title="Middle of the simulated regular-season finishes">Likely finish</th><th title="Highest regular-season place this car can still reach">Highest finish</th></tr></thead>
       <tbody>${field.map(row).join('')}${out.length?`<tr><td colspan="12" style="text-align:center;padding:4px 0"><span class="cutlabel">— these cars would miss —</span></td></tr>${out.map((r,i)=>row(r,i+16)).join('')}`:''}</tbody></table></div>
     <p class="mini" data-odds style="margin-top:10px">${note}</p>`;
+}
+
+/* The chance of each car taking each playoff seed, from the same simulations as Playoff %.
+   A row adds up to the car's Playoff %, and a seed's column to 100% over all the cars. */
+let allSeeds = false;
+const SEED_ROWS = 24;
+const seedPct = p=> p<0.0005 ? '&lt;0.1%' : (Math.min(p,.999)*100).toFixed(1)+'%';
+function seedChances(toggle){
+  const proj = simulatePlayoffs(), reg = regularRaces(), scored = reg.filter(r=>r.results).length;
+  const place = new Map(phaseStandings('regular').map((r,i)=>[r.num,i])), at = n=> place.has(n) ? place.get(n) : 999;
+  const cars = Object.keys(proj.seeds).sort((a,b)=> proj.odds[b]-proj.odds[a] || at(a)-at(b) || byCarNum(a,b));
+  const shown = allSeeds ? cars : cars.slice(0,SEED_ROWS);
+  // Mid-season every seed is a long shot, so the shading runs up to the likeliest cell on the grid.
+  const top = Math.max(...cars.flatMap(n=>proj.seeds[n])) || 1;
+  const shade = share=> `background-image:linear-gradient(rgba(37,194,116,${(share*.62).toFixed(3)}) 0 0)`;
+  const cell = p=> p ? `<td class="${p<.005?'faint':''}" style="${shade(p/top)}">${seedPct(p)}</td>` : '<td></td>';
+  const last = n=> proj.safe.has(n) ? `<td class="po" style="${shade(1)}"><span role="img" aria-label="In the playoffs">✓</span></td>`
+    : proj.out.has(n) ? '<td class="po">0%</td>' : `<td class="po" style="${shade(proj.odds[n])}">${seedPct(proj.odds[n])}</td>`;
+  const phone = isPhone();
+  const row = n=> `<tr class="${proj.out.has(n)?'elim':''}">${phone ? carTd(n) : carCells(n, proj.out.has(n)?ELIM_TAG:'')}${proj.seeds[n].map(cell).join('')}${last(n)}</tr>`;
+  const table = `<table class="data seeds"><thead><tr><th class="no">No.</th>${phone?'':'<th class="l">Driver</th>'}${Array.from({length:16},(_,k)=>`<th aria-label="Seed ${k+1}">${k+1}</th>`).join('')}<th class="po">Playoff %</th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table>`;
+  const lead = `The chance of each car taking each of the 16 playoff seeds, after ${scored} of ${reg.length} races. Greener is likelier.${phone?' Swipe the grid for the lower seeds.':''}`;
+  const more = cars.length>SEED_ROWS ? `<button class="btn ghost" data-all-seeds="1" style="margin-top:14px">${allSeeds?`Show the top ${SEED_ROWS} only`:`Show all ${cars.length} cars`}</button>` : '';
+  const note = `Cars are listed by Playoff %, not by points. From ${simNote(proj)} of the ${plural(proj.racesLeft,'remaining regular-season race')}, with every entered car equally likely to win. A blank seed never came up. ✓ means a car is sure of a playoff spot.`;
+  return phone
+    ? `${toggle}<p class="ph-note" style="margin:12px 0">${lead}</p><div class="ph-all">${table}</div>${more}<p class="ph-note" data-odds>${note}</p>`
+    : `<div class="flex-head"><div><h2 class="sec">Seeding chances</h2><p class="lead" style="margin:0">${lead}</p></div>${toggle}</div>
+      <div class="card tight" style="overflow-x:auto">${table}</div>${more}<p class="mini" data-odds style="margin-top:10px">${note}</p>`;
 }
 
 /* ===== SCHEDULE ===== */
