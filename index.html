@@ -335,6 +335,18 @@
 
   .only-ph{display:none}
   .teamlink{color:inherit;text-decoration:none;border-bottom:1.5px solid var(--line2)} .teamlink:hover{color:#ffb3ad;border-color:#ffb3ad}
+  .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:center;margin-top:10px}
+  .duel .who{align-self:start} .duel .who .carlink{font-size:40px;line-height:1.1;display:inline-block} .duel .who .driver-name{font-size:14px;margin-top:4px}
+  .duel .num{font:italic 800 24px/1.3 var(--disp);color:#a3abba} .duel .num.up{color:var(--gold)} .duel .lab{font:600 14px var(--semi);color:var(--steel)}
+  .duel-say{margin:12px 0 0} .hr-tag{display:inline-block;padding:2px 8px;border-radius:3px;background:var(--gold);color:#221a00;font:600 14px/1.4 var(--semi)} .hr-tag.q{background:var(--line2);color:#fff}
+  .cmp-row{border-bottom:1px solid var(--line)} .cmp-row:last-child{border-bottom:0}
+  .cmp-row summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 0;cursor:pointer;list-style:none} .cmp-row summary::-webkit-details-marker{display:none}
+  .cmp-no{flex:0 0 58px;font-size:26px} .cmp-nm{flex:1;min-width:0;font-weight:600;font-size:16px;overflow-wrap:anywhere} .cmp-nm small{display:block;font:500 14px/1.35 var(--semi);color:#a3abba}
+  .cmp-pc{font:italic 800 22px var(--disp);color:#fff} .cmp-row summary::after{content:'›';color:#a3abba;font-size:20px;transition:transform .15s} .cmp-row[open] summary::after{transform:rotate(90deg)}
+  .cmp-body{padding:0 0 16px} .cmp-body p{margin:0 0 10px}
+  .cmp-m{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;font:600 14px var(--semi);color:var(--steel);min-height:28px}
+  .cmp-t{position:relative;height:4px;border-radius:2px;background:var(--line2);margin:0 7px} .cmp-t i{position:absolute;top:-5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-sizing:border-box;background:var(--gold)} .cmp-t i.re{background:none;border:3px solid #fff}
+  .cmp-ends{display:flex;justify-content:space-between;margin:2px 0 10px 130px;font-size:14px;color:#a3abba}
   .best-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:3px;background:var(--gold);color:#221a00;font:600 13px/1.35 var(--semi)}
   .ph-row .nm small.need{color:var(--steel)}
   .tl{list-style:none;margin:0 0 0 6px;padding:0;border-left:2px solid var(--line2);max-width:760px}
@@ -1743,7 +1755,7 @@ const isPhone = ()=> PHONE.matches;
 let currentTab = PHONE.matches ? 'home' : 'standings';
 let sortState = null;         // null = the season's official order
 let driverDetailNum = null;   // when set, show the driver detail page instead of the tab
-const TABS = ['home','news','tracks','timeline','team','league','calendar','standings','constructors','trends','starts','schedule','enter','cars','drivers','teams','fights','rivalries','trophies','rules','data'];
+const TABS = ['home','news','tracks','timeline','team','league','calendar','standings','constructors','teammates','comps','trends','starts','schedule','enter','cars','drivers','teams','fights','rivalries','trophies','rules','data'];
 
 /* Every screen has an address (#/S2/enter/r5), so Back and refresh behave. */
 function routeHash(){
@@ -1918,7 +1930,7 @@ function render(){
   redrawTrend = null;
   if(recapRaceId!=null) renderRecap();
   else if(driverDetailNum!=null) renderDriverDetail(driverDetailNum);
-  else ({news:renderNews, tracks:renderTracks, timeline:renderTimeline, team:renderTeam, standings:renderStandings, constructors:renderConstructors, starts:renderStarts, rivalries:renderRivalries, trophies:renderTrophies, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
+  else ({news:renderNews, tracks:renderTracks, timeline:renderTimeline, team:renderTeam, standings:renderStandings, constructors:renderConstructors, teammates:renderTeammates, comps:renderComps, starts:renderStarts, rivalries:renderRivalries, trophies:renderTrophies, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
     cars:renderCars, drivers:renderDrivers, teams:renderTeams, fights:renderFights, rules:renderRules, data:renderData,
     calendar:renderSchedule, home:renderStandings, league:renderStandings, ...(isPhone() ? PHONE_VIEWS : {})}[currentTab])();
   phoneFrame();
@@ -3036,11 +3048,12 @@ function trackRecordCard(num){
 /* ===== SHARED BY CONSTRUCTORS, STARTING SPOTS, RIVALRIES AND TROPHIES ===== */
 // Views that sit under another tab: the tab stays lit and a switch at the top moves between them.
 const SUBVIEWS = {
-  standings:[['standings','Cars'],['constructors','Constructors']],
+  standings:[['standings','Cars'],['constructors','Constructors'],['teammates','Teammates']],
+  drivers:[['drivers','Roster'],['comps','Real-life comps']],
   trends:[['trends','Trends'],['starts','Starting spots'],['tracks','Tracks'],['timeline','Timeline']],
   fights:[['fights','Fights'],['rivalries','Rivalries']]
 };
-const PARENT_TAB = {constructors:'standings', starts:'trends', tracks:'trends', timeline:'trends', team:'teams', rivalries:'fights', calendar:'schedule', home:'standings', league:'standings'};
+const PARENT_TAB = {constructors:'standings', teammates:'standings', comps:'drivers', starts:'trends', tracks:'trends', timeline:'trends', team:'teams', rivalries:'fights', calendar:'schedule', home:'standings', league:'standings'};
 function subnav(){
   const list = SUBVIEWS[PARENT_TAB[currentTab] || currentTab] || [];
   return `<div class="subnav" role="group" aria-label="View">${list.map(([k,t])=>`<button class="${k===currentTab?'on':''}" aria-pressed="${k===currentTab}" data-go="${k}">${t}</button>`).join('')}</div>`;
@@ -3773,7 +3786,7 @@ function renderDrivers(){
 
   view.innerHTML = `
     <div class="flex-head">
-      <div><h2 class="sec">Roster</h2>
+      <div>${subnav()}<h2 class="sec">Roster</h2>
         <p class="lead" style="margin:0">Tap any car for its full driver page: results, career and upcoming races. In ${esc(activeSeasonObj().label)} regular-season order. ${named} of ${cars.length} cars named; edit names on the Cars tab.</p>
       </div>
     </div>
@@ -3916,6 +3929,7 @@ function renderDriverDetail(num){
     <h2 class="sec" style="font-size:20px;margin:26px 0 10px">Upcoming Races</h2>
     ${upcomingList}` : ''}
     ${isPhone()?careerSection+trackRecordCard(num):''}
+    ${compCard(num)}
     ${fightCard([num])}
     ${isPhone()?phoneCarNav(num):''}
   `;
@@ -4051,6 +4065,329 @@ function renderTeams(){
   });
 }
 
+/* ===== TEAMMATES ===== */
+/* A team's No. 1 is its highest car in the regular-season standings. The second car's case
+   rests on points, points per race and who finished ahead when they shared a race.
+   "Hamilton and Rosberg" needs both: within 10% on points, and both in the top 16. */
+const CLOSE_GAP = 0.1;
+function peckingOrder(t){
+  const place = Object.fromEntries(phaseStandings('regular').map((r,i)=>[r.num,i+1]));
+  const cars = t.cars.map(c=>({num:c.num, pts:c.pts, races:c.races, per:c.pts/c.races, pos:place[c.num]})).sort((a,b)=>a.pos-b.pos), [first,second] = cars;
+  if(!second) return {team:t, cars, first};
+  const met = raceTimeline('regular').map(({r})=> [first,second].map(c=> (r.results.find(x=>x.num===c.num)||{}).finish)).filter(([a,b])=>a&&b);
+  const h2h = [met.filter(([a,b])=>a<b).length, met.filter(([a,b])=>b<a).length], gap = first.pts-second.pts;
+  const inFight = allFights().filter(f=> [f.winner,f.loser].includes(first.num) && [f.winner,f.loser].includes(second.num)).length;
+  const tight = gap <= first.pts*CLOSE_GAP;
+  return {team:t, cars, first, second, gap, h2h, inFight, tight, both:tight && second.pos<=16, also:cars.slice(2).filter(c=> first.pts-c.pts <= first.pts*CLOSE_GAP)};
+}
+function duelBody(o){
+  const {first:a, second:b, h2h, gap} = o, no = c=>'No. '+esc(c.num);
+  const line = (x,y,label,fx=String)=> `<span class="num${x>y?' up':''}">${fx(x)}</span><span class="lab">${label}</span><span class="num${y>x?' up':''}">${fx(y)}</span>`;
+  const who = c=> `<div class="who">${carNoLink(c.num,"bar")}<div class="driver-name">${esc(carDriver(c.num)||'Unnamed driver')}</div></div>`;
+  const per = +b.per.toFixed(1)>+a.per.toFixed(1), head = h2h[1]>h2h[0];
+  const lead = gap ? `${no(a)} leads by ${plural(gap,'point')}` : `${no(a)} is ahead on the tiebreaker`;
+  const claim = [per?'scores more per race':'', head?`has finished ahead in ${h2h[1]} of the ${h2h[0]+h2h[1]} races they shared`:''].filter(Boolean).join(' and ');
+  const say = [claim ? `${lead}, but ${no(b)} ${claim}.` : `${lead}.`,
+    o.also.length ? `${listNames(o.also,no)} ${o.also.length>1?'are':'is'} just as close.` : '', o.inFight ? `They have fought ${o.inFight===1?'once':plural(o.inFight,'time')}.` : ''].filter(Boolean).join(' ');
+  return `${o.both?'<span class="hr-tag">Hamilton and Rosberg</span>':o.tight?'<span class="hr-tag q">Too close to call</span>':''}
+    <div class="duel">${who(a)}<span class="vs" style="font-size:22px">vs</span>${who(b)}
+      ${line(a.pts,b.pts,'Points')}${line(+a.per.toFixed(1),+b.per.toFixed(1),'Per race',x=>x.toFixed(1))}${h2h[0]+h2h[1]?line(h2h[0],h2h[1],'Head to head'):''}</div>
+    <p class="duel-say">${say}</p>`;
+}
+function renderTeammates(){
+  const s = activeSeasonObj(), all = s.regularMetric==='points' ? constructorData().rows.map(peckingOrder) : [];
+  const head = `${subnav()}<h2 class="sec">Teammates</h2>`;
+  if(!all.length){
+    view.innerHTML = head+`<div class="empty">${s.regularMetric!=='points' ? `${esc(s.label)} had no points and no teams, so there is no order inside a team to show.` : 'This starts once cars on a team have scored races.'}</div>`;
+    return bindCarLinks();
+  }
+  const duels = all.filter(o=>o.second), close = duels.filter(o=>o.tight).sort((x,y)=> y.both-x.both || x.gap/x.first.pts-y.gap/y.first.pts || x.first.pos-y.first.pos);
+  const rows = [...all].sort((x,y)=>x.first.pos-y.first.pos), shown = close.length ? close : duels.sort((x,y)=>x.gap/x.first.pts-y.gap/y.first.pts).slice(0,1);
+  view.innerHTML = head+`<p class="lead">Who is the #1 driver at each team, and who is close enough to argue about it.</p>
+    <h2 class="sec rc-h">${close.length?'The closest battles':'The closest there is'}</h2>
+    ${shown.map(o=>`<div class="card"><div class="rc-k" style="margin-bottom:8px">${teamLink(o.team.name)}</div>${duelBody(o)}</div>`).join('')}
+    <p class="note">“Hamilton and Rosberg” means the top two are within 10% on points and both in the top 16. “Too close to call” is the same gap further back.</p>
+    <h2 class="sec rc-h">Every team’s #1 driver</h2>
+    <div class="ph-list">${rows.map(o=>`<button class="ph-row" data-team="${esc(o.team.name)}"><span class="ps">${o.first.pos}</span>${phoneNo(o.first.num)}<span class="nm${carDriver(o.first.num)?'':' none'}">${esc(carDriver(o.first.num)||'Unnamed driver')}<small>${esc(o.team.name)}</small><small>${o.second?`${o.gap?plural(o.gap,'point')+' up on':'Level with'} No. ${esc(o.second.num)}`:'Only car to race'}</small></span><span class="vl">${o.first.pts}</span></button>`).join('')}</div>
+    <p class="note">In standings order. The #1 is the team’s highest car in the regular-season standings. Tap a team for its page.</p>`;
+  bindCarLinks();
+}
+
+/* ===== REAL-LIFE COMPS ===== */
+/* Real careers: name | series | starts | wins | average finish and start as a share of the field
+   (0 is first) | spread of finishes | average finish | first and last season counted.
+   N: NASCAR Cup, 200 starts or more, to 2025 (nascaR.data). F: Formula 1, 60 starts or more, to 2026 (Jolpica F1). */
+const REAL = `A.J. Allmendinger|N|482|3|0.496|0.481|0.255|20.7|2007|2025
+Alan Kulwicki|N|207|5|0.413|0.292|0.286|16.4|1985|1993
+Alex Bowman|N|361|8|0.471|0.428|0.293|19.2|2014|2025
+Aric Almirola|N|460|3|0.460|0.445|0.250|19.1|2007|2023
+Austin Dillon|N|444|6|0.464|0.446|0.249|18.7|2011|2025
+Benny Parsons|N|526|21|0.371|0.228|0.320|14.5|1964|1988
+Bill Elliott|N|828|44|0.389|0.351|0.284|16.4|1976|2012
+Bobby Allison|N|718|85|0.299|0.212|0.306|11.5|1961|1988
+Bobby Hamilton|N|371|4|0.504|0.561|0.257|21.3|1989|2005
+Bobby Hillin Jr.|N|334|1|0.527|0.614|0.254|21.0|1982|2000
+Bobby Labonte|N|729|21|0.449|0.448|0.287|19.6|1991|2016
+Brad Keselowski|N|593|36|0.343|0.325|0.282|14.4|2008|2025
+Brett Bodine|N|480|1|0.560|0.503|0.248|23.5|1986|2003
+Brian Vickers|N|323|3|0.458|0.392|0.277|20.2|2003|2016
+Bubba Wallace|N|291|3|0.502|0.488|0.264|19.6|2017|2025
+Buddy Arrington|N|561|0|0.505|0.641|0.234|18.1|1964|1988
+Buddy Baker|N|700|19|0.442|0.324|0.334|15.6|1959|1992
+Cale Yarborough|N|562|83|0.329|0.213|0.319|12.6|1957|1988
+Carl Edwards|N|445|28|0.301|0.314|0.264|13.6|2004|2016
+Casey Mears|N|494|1|0.544|0.558|0.230|23.7|2003|2025
+Cecil Gordon|N|450|0|0.489|0.586|0.246|17.3|1968|1985
+Chad Little|N|217|0|0.573|0.671|0.236|24.1|1986|2002
+Chase Elliott|N|358|21|0.316|0.288|0.283|12.9|2015|2025
+Chris Buescher|N|365|6|0.461|0.494|0.244|18.3|2015|2025
+Christopher Bell|N|216|13|0.365|0.330|0.303|14.5|2020|2025
+Clint Bowyer|N|541|10|0.360|0.387|0.262|15.6|2005|2020
+Corey LaJoie|N|276|0|0.665|0.737|0.216|25.7|2014|2025
+D.K. Ulrich|N|273|0|0.575|0.686|0.213|20.6|1971|1992
+Dale Earnhardt|N|676|76|0.266|0.308|0.274|11.1|1975|2001
+Dale Earnhardt Jr.|N|631|26|0.356|0.362|0.285|15.8|1999|2017
+Dale Jarrett|N|668|32|0.407|0.449|0.311|17.2|1984|2008
+Daniel Suarez|N|323|2|0.486|0.492|0.258|19.1|2017|2025
+Darrell Waltrip|N|809|84|0.366|0.325|0.316|15.1|1972|2000
+Dave Blaney|N|473|0|0.649|0.644|0.235|28.2|1992|2014
+Dave Marcis|N|883|5|0.520|0.513|0.275|20.1|1968|2002
+David Gilliland|N|333|0|0.651|0.721|0.189|28.3|2006|2018
+David Pearson|N|574|105|0.302|0.162|0.329|11.0|1960|1986
+David Ragan|N|477|2|0.572|0.592|0.228|24.2|2006|2024
+David Reutimann|N|235|2|0.548|0.538|0.243|24.0|2005|2014
+David Stremme|N|200|0|0.682|0.681|0.213|29.6|2005|2014
+Denny Hamlin|N|721|60|0.307|0.272|0.280|13.2|2005|2025
+Derrike Cope|N|428|2|0.651|0.602|0.264|26.7|1982|2021
+Dick Brooks|N|357|1|0.459|0.391|0.313|17.2|1969|1985
+Dick Trickle|N|303|0|0.589|0.535|0.258|24.2|1970|2002
+Donnie Allison|N|242|10|0.425|0.225|0.344|16.7|1966|1988
+Elliott Sadler|N|438|3|0.519|0.488|0.254|22.8|1998|2017
+Erik Jones|N|325|3|0.461|0.490|0.280|18.1|2015|2025
+Ernie Irvan|N|313|15|0.421|0.389|0.312|17.3|1987|1999
+Geoff Bodine|N|575|18|0.454|0.333|0.307|18.6|1979|2011
+Greg Biffle|N|515|19|0.378|0.366|0.263|16.7|2002|2022
+Greg Sacks|N|263|1|0.672|0.573|0.246|27.1|1983|2005
+Harry Gant|N|474|18|0.406|0.312|0.312|15.9|1973|1994
+Hut Stricklin|N|328|0|0.593|0.605|0.243|24.4|1987|2002
+J.D. McDuffie|N|653|0|0.565|0.685|0.240|19.9|1963|1991
+J.J. Yeley|N|396|0|0.748|0.785|0.203|31.1|2004|2025
+James Hylton|N|602|2|0.368|0.469|0.264|13.5|1964|1993
+Jamie McMurray|N|584|7|0.416|0.412|0.261|18.2|2002|2021
+Jeff Burton|N|695|21|0.373|0.484|0.275|16.5|1993|2014
+Jeff Gordon|N|805|93|0.278|0.229|0.290|12.5|1992|2016
+Jeff Green|N|270|0|0.589|0.605|0.223|25.7|1994|2015
+Jeremy Mayfield|N|432|5|0.495|0.481|0.284|21.5|1993|2009
+Jimmie Johnson|N|700|83|0.308|0.287|0.297|13.5|2001|2025
+Jimmy Means|N|455|0|0.620|0.781|0.222|23.2|1976|1993
+Jimmy Spencer|N|478|2|0.531|0.582|0.265|22.5|1989|2006
+Joe Nemechek|N|674|4|0.656|0.558|0.270|28.3|1993|2019
+Joe Ruttman|N|225|0|0.535|0.453|0.305|20.9|1963|2004
+Joey Logano|N|615|37|0.337|0.275|0.278|14.3|2008|2025
+John Andretti|N|393|2|0.584|0.552|0.257|25.2|1993|2010
+Johnny Benson Jr.|N|274|1|0.484|0.533|0.263|21.2|1996|2007
+Juan Pablo Montoya|N|256|2|0.450|0.405|0.256|19.9|2006|2024
+Kasey Kahne|N|529|18|0.406|0.330|0.286|17.7|2004|2018
+Ken Schrader|N|763|4|0.484|0.464|0.268|20.5|1984|2013
+Kenny Wallace|N|344|0|0.605|0.571|0.247|25.9|1990|2008
+Kevin Harvick|N|826|60|0.291|0.337|0.262|12.8|2001|2023
+Kevin Lepage|N|201|0|0.650|0.646|0.239|28.3|1997|2007
+Kurt Busch|N|776|34|0.369|0.326|0.290|16.1|2000|2022
+Kyle Busch|N|750|63|0.334|0.295|0.310|14.2|2004|2025
+Kyle Larson|N|402|32|0.340|0.274|0.315|14.0|2013|2025
+Kyle Petty|N|829|8|0.514|0.561|0.270|21.3|1979|2008
+Lake Speed|N|402|1|0.527|0.532|0.265|20.9|1980|1998
+Landon Cassill|N|343|0|0.701|0.774|0.174|29.1|2010|2022
+Lennie Pond|N|234|1|0.474|0.407|0.312|17.9|1969|1989
+Marcos Ambrose|N|227|2|0.457|0.426|0.245|20.2|2008|2014
+Mark Martin|N|882|40|0.321|0.274|0.284|13.9|1981|2013
+Martin Truex Jr.|N|694|34|0.356|0.315|0.275|15.3|2004|2025
+Matt DiBenedetto|N|248|0|0.583|0.625|0.248|23.6|2015|2021
+Matt Kenseth|N|697|39|0.329|0.390|0.279|14.6|1998|2020
+Michael McDowell|N|537|2|0.643|0.585|0.259|26.3|2008|2025
+Michael Waltrip|N|784|4|0.519|0.533|0.260|21.9|1985|2017
+Mike Skinner|N|286|0|0.600|0.511|0.278|26.0|1986|2012
+Morgan Shepherd|N|516|4|0.494|0.485|0.314|19.7|1970|2014
+Neil Bonnett|N|361|18|0.422|0.298|0.312|16.4|1974|1993
+Paul Menard|N|471|1|0.471|0.465|0.222|20.2|2003|2019
+Phil Parsons|N|203|1|0.516|0.548|0.276|20.2|1983|1997
+Reed Sorenson|N|346|0|0.707|0.750|0.229|29.7|2005|2020
+Regan Smith|N|224|1|0.579|0.558|0.215|24.9|2007|2018
+Richard Petty|N|1185|200|0.308|0.252|0.314|11.3|1958|1992
+Rick Mast|N|364|0|0.584|0.529|0.246|24.2|1988|2002
+Rick Wilson|N|206|0|0.578|0.493|0.255|22.9|1980|1997
+Ricky Craven|N|278|2|0.568|0.536|0.277|24.5|1991|2004
+Ricky Rudd|N|906|23|0.397|0.368|0.294|16.5|1975|2007
+Ricky Stenhouse Jr.|N|472|4|0.516|0.513|0.253|20.8|2011|2025
+Robby Gordon|N|396|3|0.608|0.646|0.260|26.5|1991|2012
+Robert Pressley|N|205|0|0.629|0.598|0.245|26.9|1994|2002
+Ross Chastain|N|259|6|0.492|0.553|0.292|19.2|2017|2025
+Rusty Wallace|N|706|55|0.339|0.312|0.294|14.5|1980|2005
+Ryan Blaney|N|378|17|0.378|0.291|0.304|15.3|2014|2025
+Ryan Newman|N|733|18|0.385|0.320|0.270|16.6|2000|2023
+Ryan Preece|N|223|0|0.556|0.619|0.245|21.7|2015|2025
+Scott Riggs|N|208|0|0.645|0.549|0.258|28.1|2004|2013
+Sterling Marlin|N|748|10|0.456|0.470|0.285|19.2|1976|2009
+Ted Musgrave|N|305|0|0.480|0.574|0.245|20.2|1990|2003
+Terry Labonte|N|890|22|0.397|0.429|0.291|16.6|1978|2014
+Todd Bodine|N|241|0|0.646|0.576|0.274|27.6|1992|2011
+Tommy Gale|N|246|0|0.598|0.734|0.194|22.1|1968|1986
+Tony Stewart|N|618|49|0.314|0.347|0.277|14.1|1999|2016
+Travis Kvapil|N|271|0|0.654|0.751|0.198|28.5|2004|2015
+Ty Dillon|N|281|0|0.596|0.701|0.196|23.2|2014|2025
+Tyler Reddick|N|218|8|0.397|0.319|0.293|15.6|2019|2025
+Wally Dallenbach Jr.|N|226|0|0.592|0.607|0.248|24.8|1991|2001
+Ward Burton|N|375|5|0.517|0.467|0.297|22.4|1994|2007
+William Byron|N|288|16|0.379|0.298|0.293|15.1|2018|2025
+Adrian Sutil|F|128|0|0.653|0.665|0.245|14.5|2007|2014
+Aguri Suzuki|F|65|0|0.608|0.638|0.257|16.1|1988|1995
+Alain Prost|F|201|51|0.266|0.132|0.321|7.4|1980|1993
+Alessandro Nannini|F|77|1|0.556|0.465|0.311|14.8|1986|1990
+Alexander Albon|F|152|0|0.595|0.602|0.244|12.5|2019|2026
+Alexander Wurz|F|69|0|0.499|0.534|0.264|11.4|1997|2007
+Andrea de Cesaris|F|208|0|0.598|0.546|0.264|15.6|1980|1994
+Antonio Giovinazzi|F|62|0|0.677|0.716|0.156|13.9|2017|2021
+Ayrton Senna|F|161|41|0.289|0.088|0.328|8.1|1984|1994
+Carlos Sainz|F|255|4|0.464|0.441|0.281|10.0|2015|2026
+Charles Leclerc|F|196|9|0.330|0.269|0.304|7.3|2018|2026
+Damon Hill|F|116|22|0.364|0.236|0.336|8.9|1992|1999
+Daniel Ricciardo|F|257|8|0.463|0.450|0.285|10.2|2011|2024
+Daniil Kvyat|F|112|0|0.572|0.565|0.229|12.2|2014|2020
+David Coulthard|F|247|13|0.416|0.332|0.317|9.5|1994|2008
+Derek Warwick|F|148|0|0.517|0.437|0.276|13.7|1981|1993
+Eddie Irvine|F|147|4|0.467|0.392|0.315|11.0|1993|2002
+Esteban Ocon|F|198|1|0.548|0.587|0.233|11.6|2016|2026
+Felipe Massa|F|271|11|0.392|0.366|0.272|9.0|2002|2017
+Fernando Alonso|F|451|32|0.409|0.413|0.312|9.1|2001|2026
+George Russell|F|175|8|0.427|0.394|0.316|9.2|2019|2026
+Gerhard Berger|F|210|10|0.413|0.227|0.325|10.9|1984|1997
+Giancarlo Fisichella|F|231|3|0.499|0.520|0.287|11.0|1996|2009
+Gianni Morbidelli|F|68|0|0.583|0.612|0.247|15.2|1990|1997
+Guanyu Zhou|F|68|0|0.719|0.781|0.162|14.6|2022|2024
+Heikki Kovalainen|F|112|1|0.564|0.580|0.246|13.3|2007|2013
+Heinz-Harald Frentzen|F|157|3|0.471|0.377|0.305|10.9|1994|2003
+Ivan Capelli|F|94|0|0.616|0.565|0.272|16.4|1985|1993
+Jacques Villeneuve|F|165|11|0.458|0.404|0.283|10.3|1996|2006
+Jarno Trulli|F|256|1|0.547|0.449|0.276|12.4|1997|2011
+Jean Alesi|F|202|1|0.452|0.364|0.304|11.3|1989|2001
+Jenson Button|F|309|15|0.426|0.442|0.294|9.7|2000|2017
+Johnny Herbert|F|162|3|0.517|0.537|0.288|12.6|1989|2000
+Jonathan Palmer|F|84|0|0.543|0.793|0.259|14.5|1983|1989
+Jos Verstappen|F|107|0|0.634|0.740|0.224|14.2|1994|2003
+Juan Pablo Montoya|F|95|7|0.379|0.223|0.327|8.5|2001|2006
+Jyrki Järvilehto|F|62|0|0.519|0.603|0.242|13.9|1989|1994
+Kamui Kobayashi|F|76|0|0.584|0.597|0.268|14.0|2009|2014
+Kevin Magnussen|F|186|0|0.651|0.644|0.214|13.6|2014|2024
+Kimi Räikkönen|F|352|21|0.380|0.336|0.315|8.5|2001|2021
+Lance Stroll|F|214|0|0.632|0.700|0.231|13.2|2017|2026
+Lando Norris|F|175|14|0.323|0.280|0.277|7.2|2019|2026
+Lewis Hamilton|F|403|106|0.210|0.187|0.267|5.2|2007|2026
+Marcus Ericsson|F|97|0|0.705|0.802|0.160|15.0|2014|2018
+Mark Blundell|F|61|0|0.494|0.498|0.269|13.0|1991|1995
+Mark Webber|F|217|9|0.434|0.360|0.318|9.8|2002|2013
+Martin Brundle|F|158|0|0.453|0.530|0.258|11.9|1984|1996
+Maurício Gugelmin|F|75|0|0.569|0.594|0.253|15.2|1988|1992
+Max Verstappen|F|256|76|0.232|0.203|0.307|5.5|2015|2026
+Michael Schumacher|F|308|91|0.267|0.178|0.318|6.9|1991|2012
+Michele Alboreto|F|194|5|0.487|0.502|0.295|13.0|1981|1994
+Mika Häkkinen|F|163|20|0.384|0.264|0.338|9.7|1991|2001
+Mika Salo|F|111|0|0.529|0.654|0.246|12.1|1994|2002
+Nicholas Latifi|F|61|0|0.782|0.855|0.148|15.9|2020|2022
+Nick Heidfeld|F|184|0|0.482|0.515|0.266|10.7|2000|2011
+Nico Hülkenberg|F|277|0|0.554|0.512|0.251|12.1|2010|2026
+Nico Rosberg|F|206|23|0.344|0.280|0.296|8.3|2006|2016
+Nigel Mansell|F|188|31|0.404|0.221|0.336|10.9|1980|1995
+Olivier Panis|F|158|1|0.528|0.534|0.259|11.9|1994|2004
+Oscar Piastri|F|93|9|0.304|0.259|0.283|6.9|2023|2026
+Pastor Maldonado|F|96|1|0.661|0.624|0.215|15.0|2011|2015
+Patrick Tambay|F|82|2|0.480|0.356|0.326|12.5|1981|1986
+Pedro Diniz|F|99|0|0.644|0.764|0.258|14.6|1995|2000
+Pedro de la Rosa|F|106|0|0.662|0.709|0.242|15.3|1999|2012
+Philippe Alliot|F|109|0|0.601|0.687|0.242|16.0|1984|1994
+Piercarlo Ghinzani|F|76|0|0.688|0.849|0.241|18.0|1981|1989
+Pierluigi Martini|F|119|0|0.573|0.622|0.267|15.2|1985|1995
+Pierre Gasly|F|201|1|0.554|0.537|0.246|11.6|2017|2026
+Ralf Schumacher|F|180|6|0.434|0.335|0.302|9.9|1997|2007
+Robert Kubica|F|99|1|0.485|0.450|0.312|10.6|2006|2021
+Romain Grosjean|F|181|0|0.612|0.548|0.267|13.1|2009|2020
+Rubens Barrichello|F|325|11|0.436|0.374|0.300|10.3|1993|2011
+Satoru Nakajima|F|74|0|0.557|0.562|0.280|14.9|1987|1991
+Sebastian Vettel|F|300|53|0.307|0.270|0.320|7.1|2007|2022
+Sergio Pérez|F|306|6|0.443|0.477|0.277|9.9|2011|2026
+Stefan Johansson|F|79|0|0.445|0.552|0.306|12.0|1983|1991
+Stefano Modena|F|70|0|0.578|0.565|0.239|15.4|1987|1992
+Takuma Sato|F|91|0|0.618|0.666|0.224|13.5|2002|2008
+Teo Fabi|F|64|0|0.583|0.419|0.272|15.1|1982|1987
+Thierry Boutsen|F|163|3|0.439|0.466|0.269|11.9|1983|1993
+Timo Glock|F|95|0|0.649|0.743|0.237|15.2|2004|2012
+Ukyo Katayama|F|95|0|0.657|0.714|0.222|16.0|1992|1997
+Valtteri Bottas|F|270|10|0.448|0.406|0.323|9.8|2013|2026
+Vitantonio Liuzzi|F|80|0|0.685|0.727|0.219|15.8|2005|2011
+Yuki Tsunoda|F|117|0|0.646|0.617|0.208|13.3|2021|2026`.split('\n').map(l=>{ const [name,series,starts,wins,fin,start,sd,avg,y0,y1] = l.split('|'); return {name,series,starts:+starts,wins:+wins,win:wins/starts,fin:+fin,start:+start,gain:start-fin,sd:+sd,avg:+avg,y0,y1}; });
+const COMP_PARTS = [['fin',2,'Finishing','finish near the front','tend to finish well back'],['start',1,'Starting','start near the front','start deep in the field'],
+  ['win',1,'Winning','win more than most','have few wins'],['gain',1,'Gaining places','pick up places during a race','lose places during a race'],['sd',.75,'Ups and downs','are up and down from race to race','are steady from race to race']];
+// Where each one stands in its own group, 0 to 1 with 1 the most. Ties share the middle.
+function compRanks(list){
+  const low = {fin:1, start:1};
+  COMP_PARTS.forEach(([k])=>{ const v = list.map(x=>low[k]?-x[k]:x[k]);
+    list.forEach((x,i)=>{ x.rk = x.rk||{}; x.rk[k] = (v.filter(q=>q<v[i]-1e-9).length + v.filter(q=>Math.abs(q-v[i])<=1e-9).length/2)/v.length; }); });
+  return list;
+}
+let compMemo = null;
+/* Every scored race of every season counts. A car with few races is pulled toward the league
+   average (as if it had run four average races more), so one good day doesn't make a champion. */
+function compData(){
+  const runs = allRuns().filter(x=>x.n>1), stamp = JSON.stringify(runs.map(x=>x.r.results.map(q=>[q.num,q.start,q.finish])));
+  if(compMemo && compMemo.stamp===stamp) return compMemo.list;
+  if(!REAL[0].rk) ['N','F'].forEach(k=> compRanks(REAL.filter(x=>x.series===k)));
+  const by = {}, mean = a=> a.reduce((t,x)=>t+x,0)/(a.length||1), sq = (a,m)=> a.reduce((t,x)=>t+(x-m)**2,0), PULL = 4;
+  runs.forEach(({r,n})=> r.results.forEach(q=>{ (by[q.num]=by[q.num]||[]).push({f:(q.finish-1)/(n-1), s:q.start?(q.start-1)/(n-1):null, fin:q.finish}); }));
+  const all = Object.values(by).flat(), mf = mean(all.map(x=>x.f)), ms = mean(all.filter(x=>x.s!=null).map(x=>x.s)), mw = mean(all.map(x=>+(x.fin===1))), mv = sq(all.map(x=>x.f),mf)/(all.length||1);
+  const list = Object.entries(by).map(([num,v])=>{
+    const k = v.length+PULL, f = v.map(x=>x.f), st = v.filter(x=>x.s!=null).map(x=>x.s), wins = v.filter(x=>x.fin===1).length;
+    const fin = (mean(f)*v.length+PULL*mf)/k, start = (mean(st)*st.length+PULL*ms)/(st.length+PULL);
+    return {num, races:v.length, wins, avg:mean(v.map(x=>x.fin)), fin, start, gain:start-fin, win:(wins+PULL*mw)/k, sd:Math.sqrt((sq(f,mean(f))+PULL*mv)/k)};
+  });
+  compRanks(list);
+  const total = COMP_PARTS.reduce((t,p)=>t+p[1],0);
+  list.forEach(c=>{ c.near = REAL.map(x=>({x, match:Math.round(100*(1-Math.sqrt(COMP_PARTS.reduce((t,[k,w])=>t+w*(c.rk[k]-x.rk[k])**2,0)/total)))})).sort((a,b)=>b.match-a.match || b.x.starts-a.x.starts).slice(0,3); });
+  compMemo = {stamp, list};
+  return list;
+}
+const realLine = x=> `${x.series==='N'?'NASCAR Cup':'Formula 1'}, ${x.y0} to ${x.y1}`;
+function compWhy(c){
+  const x = c.near[0].x, both = COMP_PARTS.map(p=>({p, a:c.rk[p[0]]-.5, b:x.rk[p[0]]-.5}));
+  const same = both.filter(q=> q.a*q.b>0 && Math.min(Math.abs(q.a),Math.abs(q.b))>=.12).sort((m,n)=> Math.min(Math.abs(n.a),Math.abs(n.b))-Math.min(Math.abs(m.a),Math.abs(m.b))).slice(0,2);
+  const off = both.filter(q=>!same.includes(q)).map(q=>({q, d:Math.abs(q.a-q.b)})).sort((m,n)=>n.d-m.d)[0];
+  return (same.length ? `Both ${same.map(q=> q.p[q.a>0?3:4]).join(' and ')}.` : 'Both sit near the middle of their field on most measures.')
+    + (off.d>=.25 ? ` They differ most on ${off.q.p[2].toLowerCase()}.` : '');
+}
+function compBody(c){
+  const [{x},...rest] = c.near, no = 'No. '+esc(c.num);
+  return `<p>${compWhy(c)}</p>
+    ${COMP_PARTS.map(([k,,label])=>`<div class="cmp-m"><span>${label}</span><div class="cmp-t" role="img" aria-label="${no}: ${Math.round(c.rk[k]*100)} out of 100. ${esc(x.name)}: ${Math.round(x.rk[k]*100)}."><i class="re" style="left:${x.rk[k]*100}%"></i><i style="left:${c.rk[k]*100}%;${Math.abs(c.rk[k]-x.rk[k])<.06?'transform:scale(.6)':''}"></i></div></div>`).join('')}
+    <div class="cmp-ends"><span>Least</span><span>Most</span></div>
+    <div class="key" style="margin-bottom:12px"><span><i style="background:var(--gold);border-radius:50%;width:12px;height:12px;flex:none"></i>${no}: ${plural(c.races,'race')}, ${plural(c.wins,'win')}, average finish ${fmt(c.avg,1)}</span><span><i style="background:none;border:2.5px solid #fff;border-radius:50%;box-sizing:border-box;width:12px;height:12px;flex:none"></i>${esc(x.name)}: ${x.starts} races, ${plural(x.wins,'win')}, average finish ${fmt(x.avg,1)}</span></div>
+    <p class="mini" style="font-size:14px">Next closest: ${rest.map(q=>`${esc(q.x.name)} (${q.match}%)`).join(', ')}.${c.races<5?` ${no} has only run ${plural(c.races,'race')}, so this could change quickly.`:''}</p>`;
+}
+function compCard(num){
+  const c = compData().find(x=>x.num===num); if(!c) return '';
+  return `<h2 class="sec rc-h">Races like</h2><div class="card"><div class="flex-head" style="margin:0 0 10px;align-items:baseline"><div><p class="big-line" style="margin:0;font-size:30px">${esc(c.near[0].x.name)}</p><div class="mini" style="font-size:14px">${realLine(c.near[0].x)}</div></div><span class="cmp-pc">${c.near[0].match}%</span></div>
+    <div class="cmp-body" style="padding:0">${compBody(c)}</div><button class="btn ghost" data-go="comps">Everyone’s comps</button></div>`;
+}
+let compOpen = null;
+function renderComps(){
+  const list = [...compData()].sort((a,b)=> b.near[0].match-a.near[0].match || byCarNum(a.num,b.num));
+  view.innerHTML = `${subnav()}<h2 class="sec">Real-life comps</h2>
+    <p class="lead">The NASCAR or Formula 1 driver each of yours races like, going only by results. Closest matches first. Tap one to see why.</p>
+    ${!list.length?'<div class="empty">Comps start with the first scored race.</div>':`<div class="card" style="padding:2px 14px">${list.map(c=>`<details class="cmp-row" data-comp="${esc(c.num)}"${compOpen===c.num?' open':''}><summary><span class="cmp-no">${carNo(c.num)}</span><span class="cmp-nm">${esc(c.near[0].x.name)}<small>${esc(nameOf(c.num)||'Unnamed driver')} · ${c.near[0].x.series==='N'?'NASCAR':'F1'}</small></span><span class="cmp-pc">${c.near[0].match}%</span></summary>
+      <div class="cmp-body">${compBody(c)}<button class="btn ghost sm" data-car="${esc(c.num)}">No. ${esc(c.num)}’s page</button></div></details>`).join('')}</div>
+    <p class="note">Each driver is ranked inside their own field on five things: finishing, starting, winning, gaining places, and how much their finishes move around. Yours are ranked against the rest of this league, and the real ones against ${REAL.length} NASCAR Cup and Formula 1 careers. The match is how close those rankings are. Every season here counts. Names play no part.</p>
+    <p class="note">Real results: nascaR.data (Cup to 2025) and Jolpica F1 (to 2026).</p>`}`;
+  view.querySelectorAll('[data-comp]').forEach(d=> d.ontoggle=()=>{ if(d.open) compOpen=d.dataset.comp; else if(compOpen===d.dataset.comp) compOpen=null; });
+  bindCarLinks();
+}
+
 /* ===== TEAM PAGE ===== */
 let teamOpen = null;          // the name of the team being read
 const teamLink = name=> `<a href="#" class="teamlink" data-team="${esc(name)}">${esc(name)}</a>`;
@@ -4083,6 +4420,7 @@ function renderTeam(){
   const best = byPoints && days.length>1 ? Math.max(...days.map(d=>d.pts)) : null, bestOnce = days.filter(d=>d.pts===best).length===1;
   const next = sortedRaces().filter(({r})=>!r.results).map(({r,num})=>({r,num,cars:(r.entries||[]).filter(n=>cars.includes(n))})).filter(x=>x.cars.length);
   const stat = (k,v)=> `<div class="stat" style="border-left-color:${col}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const order2 = me ? peckingOrder(me) : null;
   const ahead = con[at-1], behind = con[at+1];
   const gap = (a,b)=> a.pts===b.pts ? 'level on points' : plural(Math.abs(a.pts-b.pts),'point');
   const where = !me ? '' : at===0 ? `Leading the constructors championship${behind?me.pts===behind.pts?`, level on points with ${teamLink(behind.name)}`:`, ${gap(me,behind)} clear of ${teamLink(behind.name)}`:''}.`
@@ -4102,6 +4440,7 @@ function renderTeam(){
       ${stat('Starts',reg.length)}${stat('Avg finish',fmt(reg.reduce((q,x)=>q+x.finish,0)/reg.length))}${byPoints&&me?stat('Pts per start',me.per.toFixed(1)):''}</div>`:''}
     ${where?`<p class="rc-story" style="margin-top:0">${where[0].toUpperCase()+where.slice(1)}</p>`:''}
     <h2 class="sec rc-h">Cars</h2>
+    ${order2 && order2.second ? `<div class="card" style="margin-bottom:14px">${duelBody(order2)}</div>` : ''}
     ${!order.length?'<p class="mini">No cars are on this team yet.</p>': isPhone() ? `<div class="ph-list">${order.map(n=>`<button class="ph-row" data-car="${esc(n)}"><span class="ps">${stand[n]?stand[n].pos:'—'}</span>${phoneNo(n)}<span class="nm${carDriver(n)?'':' none'}">${nm(n)}<small>${line(n)}</small></span>${stand[n]?`<span class="vl">${byPoints?stand[n].pts:fmt(stand[n].avgFinish)}</span>`:''}</button>`).join('')}</div>`
     : `<div class="card tight"><table class="data"><thead><tr><th class="l">Pos</th><th class="no">No.</th><th class="l">Driver</th>${byPoints?'<th>Pts</th>':''}<th class="l">Season</th></tr></thead>
       <tbody>${order.map(n=>`<tr><td class="l pos">${stand[n]?stand[n].pos:'—'}</td>${carTd(n)}<td class="l"><span class="dn${carDriver(n)?'':' none'}">${nm(n)}</span></td>${byPoints?`<td class="pts">${stand[n]?stand[n].pts:0}</td>`:''}<td class="l mini">${line(n)}</td></tr>`).join('')}</tbody></table></div>`}
@@ -4400,7 +4739,7 @@ const PHONE_VIEWS = {home:renderHome, schedule:renderPhoneRaces, drivers:renderP
 const PHONE_PAGES = {   // tab: [title, bottom tab it belongs to]
   home:['Racing Series','home'], news:['News','home'], tracks:['Track guides','league'], timeline:['Timeline','league'], schedule:['Races','schedule'], calendar:['Edit schedule','schedule'], enter:['Enter race','schedule'],
   standings:['Standings','standings'], constructors:['Standings','standings'], drivers:['Cars','drivers'], cars:['Manage cars','drivers'],
-  league:['League','league'], teams:['Teams','league'], team:['Team','league'], trends:['Trends','league'], starts:['Starting spots','league'], fights:['Fights','league'],
+  league:['League','league'], teammates:['Teammates','standings'], comps:['Real-life comps','drivers'], teams:['Teams','league'], team:['Team','league'], trends:['Trends','league'], starts:['Starting spots','league'], fights:['Fights','league'],
   rivalries:['Rivalries','league'], trophies:['Trophy room','league'], rules:['Rulebook','league'], data:['Backup and sync','league']};
 const NO_SEASON = ['enter','rules','fights','rivalries'];   // the season makes no difference on these
 
@@ -4529,7 +4868,7 @@ function renderPhoneCars(){
       return `<button class="ph-tile" style="--c:${barColor(c.num)}" data-car="${esc(c.num)}" data-find="${esc([c.num,c.driver||'',c.team||''].join(' ').toLowerCase())}">${carNo(c.num,'')}<span class="${cls.trim()}">${name}</span><small>${s?`${ordinal(s.pos)} · ${byPoints?s.pts+' pts':'avg '+fmt(s.avgFinish,1)}`:'No races yet'}</small></button>`; }).join('')}</div>
     <p class="empty" id="carNone" hidden>No car matches that.</p>
     <p class="ph-note">In car number order. Places are from the ${esc(activeSeasonObj().label)} regular season. ${named} of ${cars.length} cars have a driver name. The rest show their team.</p>
-    <div class="ph-list">${phoneLink('cars','Manage cars','Add cars, name drivers, set teams')}${phoneLink('teams','Teams','Names, colors, logos and team form')}</div>`;
+    <div class="ph-list">${phoneLink('cars','Manage cars','Add cars, name drivers, set teams')}${phoneLink('teams','Teams','Names, colors, logos and team form')}${phoneLink('comps','Real-life comps','The NASCAR or F1 driver each of yours races like')}</div>`;
   const box = document.getElementById('carFind');
   const filter = ()=>{ carFind = box.value; const q = carFind.trim().toLowerCase().replace(/^(#|no\.?\s+)/,''); let n=0;
     view.querySelectorAll('.ph-tile').forEach(t=>{ const hit=t.dataset.find.includes(q); t.style.display=hit?'':'none'; n+=hit; });
@@ -4578,13 +4917,15 @@ function renderLeague(){
     ${group('League life',[
       phoneLink('fights','Fights',fights.length?`${plural(fights.length,'fight')} logged. Log a new one here`:'Log the first one'),
       phoneLink('rivalries','Rivalries',pair?`Biggest: No. ${esc(pair.pair[0])} and No. ${esc(pair.pair[1])}`:''),
-      phoneLink('trophies','Trophy room','Champions, records and every car’s cabinet')])}
+      phoneLink('trophies','Trophy room','Champions, records and every car’s cabinet'),
+      phoneLink('comps','Real-life comps','The NASCAR or F1 driver each of yours races like')])}
     ${group('Stats',[
       phoneLink('trends','Trends','Season chart and track-type records'),
       phoneLink('timeline','Season timeline','Every winner, lead change and big climb in order'),
       phoneLink('starts','Starting spots','How each place on the grid turns out'),
       phoneLink('tracks','Track guides','Winners and what a good start is worth at each track'),
-      phoneLink('constructors','Constructors',con?`${esc(con.name)} lead${regularSeasonComplete()?' at the end':''} with ${con.pts} points`:'Team championship')])}
+      phoneLink('constructors','Constructors',con?`${esc(con.name)} lead${regularSeasonComplete()?' at the end':''} with ${con.pts} points`:'Team championship'),
+      phoneLink('teammates','Teammates','The #1 driver at every team, and who is pushing them')])}
     ${group('Run the league',[
       phoneLink('rules','Rulebook','Rules, points tables and open rulings'),
       phoneLink('calendar','Edit schedule','Races, tracks, types and dates'),
