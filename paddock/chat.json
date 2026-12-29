@@ -1,0 +1,1311 @@
+{
+ "season": "S2",
+ "races": [
+  "r1",
+  "r2",
+  "r3",
+  "r4",
+  "r8",
+  "r10",
+  "r11",
+  "r15",
+  "r16",
+  "r17",
+  "r18",
+  "r21",
+  "r26"
+ ],
+ "fights": 26,
+ "cast": {
+  "0 1/2": {
+   "name": "Grimace",
+   "about": "Rarely says more than one syllable. Ronald Shwarzenegger is the only one who claims to know what it means.",
+   "win": [
+    "Mm!"
+   ],
+   "good": [
+    "Mm."
+   ],
+   "bad": [
+    "Hm."
+   ]
+  },
+  "1": {
+   "name": "Donnie Bogdanowitz",
+   "about": "Shares a garage with Dan Stubernik and has heard about Ann Arbor Alley more than anyone alive. Keeps a tally.",
+   "win": [
+    "Somebody tell Dan. Actually I will tell Dan."
+   ],
+   "good": [
+    "That’ll do. Dan, I said that’ll do."
+   ],
+   "bad": [
+    "Before Dan says anything: I know."
+   ]
+  },
+  "2": {
+   "name": "Rusty Phillips",
+   "about": "Holds a grudge the way other people hold a coffee. Friendly right up until the entry list comes out.",
+   "win": [
+    "No hard feelings, everybody."
+   ],
+   "good": [
+    "I’ve had worse afternoons with worse people."
+   ],
+   "bad": [
+    "I’ve got a list. It got longer."
+   ]
+  },
+  "03": {
+   "name": "Ernest O’Reilly",
+   "about": "Knows what aisle everything is in. Has never once given a teammate a discount.",
+   "win": [
+    "Right part, right day."
+   ],
+   "good": [
+    "Good runner. Needs a filter."
+   ],
+   "bad": [
+    "Something on that car is out of stock."
+   ]
+  },
+  "3": {
+   "name": "Edmund “Junior” Rodriguez",
+   "about": "Sends apology cards in bulk. Types everything in lower case, including the cards.",
+   "win": [
+    "nobody hit anybody!! and i won!!"
+   ],
+   "good": [
+    "clean race. want that written down"
+   ],
+   "bad": [
+    "ok who do i need to apologize to"
+   ]
+  },
+  "4": {
+   "name": "Gunther Goodrich",
+   "about": "Will talk about tires until you leave. Will then text you about tires.",
+   "win": [
+    "It was the tires."
+   ],
+   "good": [
+    "Tires held up nicely."
+   ],
+   "bad": [
+    "It was not the tires. I checked the tires."
+   ]
+  },
+  "5": {
+   "name": "Paul Kellogg",
+   "about": "Up before five and pleased about it. Has a standing good morning with John Deere.",
+   "win": [
+    "Early night, early start, first place."
+   ],
+   "good": [
+    "Up at 4:50, home by lunch, good points."
+   ],
+   "bad": [
+    "Going to bed. It’s 6 p.m."
+   ]
+  },
+  "6": {
+   "name": "Luther Wyndam",
+   "about": "One of three owners’ names on the door, and lately the one in the biggest letters. Says it was a printing decision.",
+   "win": [
+    "I don’t intend to make a fuss. There’ll be a small reception."
+   ],
+   "good": [
+    "Respectable. The team has been informed."
+   ],
+   "bad": [
+    "We will not be putting that one on the door."
+   ]
+  },
+  "07": {
+   "name": "Mark Richmond",
+   "about": "Reads the rulebook for pleasure. Will correct your grammar and then your line through turn two.",
+   "win": [
+    "I’d like to thank section 4 of the rulebook."
+   ],
+   "good": [
+    "Within expectations."
+   ],
+   "bad": [
+    "I’ve reviewed it and it was my fault."
+   ]
+  },
+  "7": {
+   "name": "Dan Stubernik",
+   "about": "Won at Ann Arbor Alley on New Year’s Eve 2025 and has not finished telling people about it.",
+   "win": [
+    "That’s TWO things to talk about."
+   ],
+   "good": [
+    "Reminded me a little of Ann Arbor."
+   ],
+   "bad": [
+    "Nobody mention this one. Mention Ann Arbor."
+   ]
+  },
+  "8": {
+   "name": "Crisper “Bud” Dupree",
+   "about": "Brings chips to everything. Nobody has ever seen the bag empty.",
+   "win": [
+    "Chips are on me."
+   ],
+   "good": [
+    "Good day. Still got chips."
+   ],
+   "bad": [
+    "Eating my feelings. They’re sour cream and onion."
+   ]
+  },
+  "10": {
+   "name": "Tyrone Norstrichdt",
+   "about": "Was leading on Christmas Day when both wrecks happened, and has the footage.",
+   "win": [
+    "And NOBODY wrecked behind me. See how that works?"
+   ],
+   "good": [
+    "I’ll take it. I was also leading at Christmas."
+   ],
+   "bad": [
+    "Adding this to the footage."
+   ]
+  },
+  "11": {
+   "name": "Cale Korbachek",
+   "about": "Has the calmest garage in the league and will not explain how.",
+   "win": [
+    "Nice day for it."
+   ],
+   "good": [
+    "Nice day."
+   ],
+   "bad": [
+    "Still a nice day."
+   ]
+  },
+  "13": {
+   "name": "Luke Van Starr",
+   "about": "Navigates by the stars, which is hard indoors. Not superstitious. Has moved shelf twice.",
+   "win": [
+    "The number was never the problem. I always said that."
+   ],
+   "good": [
+    "Venus was in a good spot."
+   ],
+   "bad": [
+    "I’m not superstitious but I am moving shelf again."
+   ]
+  },
+  "15": {
+   "name": "Tommy Crisco",
+   "about": "Keeps ending up level with teammate Thomas Peck, and would like that looked at.",
+   "win": [
+    "Thomas, what’s the site say now?"
+   ],
+   "good": [
+    "More points than Thomas had this morning."
+   ],
+   "bad": [
+    "Don’t show Thomas."
+   ]
+  },
+  "16": {
+   "name": "Larry Pear-son",
+   "about": "Runs a family team with one other driver in it. Fernando Flock is not one of the sons.",
+   "win": [
+    "The sons would be proud."
+   ],
+   "good": [
+    "Good clean family racing."
+   ],
+   "bad": [
+    "It was Junior. I don’t care if Junior was there."
+   ]
+  },
+  "17": {
+   "name": "Carlos Zayn",
+   "about": "The peacemaker at DIY Depot. Usually also the one everybody at DIY Depot is trying to beat.",
+   "win": [
+    "Good day for the whole team. Mostly me, but the whole team."
+   ],
+   "good": [
+    "Everybody at DIY Depot is happy for everybody."
+   ],
+   "bad": [
+    "Nobody at DIY Depot is to bring this up."
+   ]
+  },
+  "20": {
+   "name": "Francesco Depot",
+   "about": "Measures twice, cuts once, and then measures you.",
+   "win": [
+    "Measured it twice. First both times."
+   ],
+   "good": [
+    "Square and level. Good job."
+   ],
+   "bad": [
+    "Going to need a bigger clamp."
+   ]
+  },
+  "21": {
+   "name": "Cleetus Citgo",
+   "about": "Asks the questions nobody else will. Currently investigating who drives the No. 33.",
+   "win": [
+    "WHO WON? me. finally got an answer to something"
+   ],
+   "good": [
+    "good one today. still got questions"
+   ],
+   "bad": [
+    "how. genuinely how"
+   ]
+  },
+  "33": {
+   "name": "",
+   "about": "Has raced for Team 6 all season without anybody getting a name. Replies to most things with “hi”.",
+   "win": [
+    "oh nice"
+   ],
+   "good": [
+    "hi"
+   ],
+   "bad": [
+    "whoops"
+   ]
+  },
+  "35": {
+   "name": "Paul Demarcus Bosch",
+   "about": "Owns every tool except the one needed. Has been looking for a 10mm socket since before the season.",
+   "win": [
+    "Won it with the wrong socket. Imagine if I had the right one."
+   ],
+   "good": [
+    "Held together the whole way."
+   ],
+   "bad": [
+    "Something came off. Not telling you what until I find it."
+   ]
+  },
+  "40": {
+   "name": "“Late” Larry Langferd",
+   "about": "Arrives for conversations several hours after they end. Usually in a very good mood.",
+   "win": [
+    "wait did i win"
+   ],
+   "good": [
+    "just got here. how’d i do"
+   ],
+   "bad": [
+    "has it started"
+   ]
+  },
+  "43": {
+   "name": "",
+   "about": "Drives for Cereal Winners. Has no name on file either, and would like the same attention the No. 33 gets.",
+   "win": [
+    "Would anyone like to know my name NOW"
+   ],
+   "good": [
+    "Good result for the No. 43, whoever that is."
+   ],
+   "bad": [
+    "For once I’m glad nobody knows who I am."
+   ]
+  },
+  "44": {
+   "name": "Joe Cool",
+   "about": "Has never used a capital letter or raised a voice. Reads everything.",
+   "win": [
+    "cool"
+   ],
+   "good": [
+    "fine by me"
+   ],
+   "bad": [
+    "it happens"
+   ]
+  },
+  "46": {
+   "name": "Woody Woodpecker",
+   "about": "Laughs at own jokes before telling them. Kept Christmas tinsel on the car well into January.",
+   "win": [
+    "HA ha ha ha HA ha"
+   ],
+   "good": [
+    "Ha ha! Not bad!"
+   ],
+   "bad": [
+    "Ha. Ha."
+   ]
+  },
+  "47": {
+   "name": "Butch Yoakan",
+   "about": "The car makes a noise. It is a different noise each time you ask.",
+   "win": [
+    "Won it, squeak and all."
+   ],
+   "good": [
+    "Ran great. Making a sort of clicking now."
+   ],
+   "bad": [
+    "You could all hear that, right?"
+   ]
+  },
+  "64": {
+   "name": "Elmo",
+   "about": "Has been in more fights than anyone in the league. Refers to Elmo as Elmo. Do not mention fenders.",
+   "win": [
+    "ELMO WIN. ELMO NOT MAD AT ANYONE TODAY"
+   ],
+   "good": [
+    "ELMO PLEASED. ELMO SUSPICIOUS"
+   ],
+   "bad": [
+    "ELMO GOING FOR A WALK"
+   ]
+  },
+  "68": {
+   "name": "John Stockar",
+   "about": "Sensible. Has the spare keys to every garage in the building.",
+   "win": [
+    "I’ll lock up tonight. Happy to."
+   ],
+   "good": [
+    "Solid day, everyone get home safe."
+   ],
+   "bad": [
+    "Someone left the lights on in bay 3. That’s all I have to say about today."
+   ]
+  },
+  "75": {
+   "name": "Sir John Maxwell Remington",
+   "about": "Signs every text message. Believes the group chat is a kind of telegram.",
+   "win": [
+    "Victory. Regards, Sir John Maxwell Remington"
+   ],
+   "good": [
+    "A creditable afternoon. Regards, Sir John Maxwell Remington"
+   ],
+   "bad": [
+    "I should prefer not to discuss it. Regards, Sir John Maxwell Remington"
+   ]
+  },
+  "88": {
+   "name": "Url P. Slow",
+   "about": "Sees messages eventually. Fast in the car, days behind on the phone.",
+   "win": [
+    "good luck today everyone"
+   ],
+   "good": [
+    "are we racing today"
+   ],
+   "bad": [
+    "loading"
+   ]
+  },
+  "90": {
+   "name": "Jimmithy Peck",
+   "about": "Sets goals small enough to be reached and then misses them narrowly.",
+   "win": [
+    "I only wanted to beat 15th!"
+   ],
+   "good": [
+    "Well above target."
+   ],
+   "bad": [
+    "Still within the margin of error."
+   ]
+  },
+  "92": {
+   "name": "Richard Stanley",
+   "about": "Won three times last season. Is being very measured about this one.",
+   "win": [
+    "Been a while. Measured it."
+   ],
+   "good": [
+    "On the level. Close, too."
+   ],
+   "bad": [
+    "Off by a hair. Several hairs."
+   ]
+  },
+  "94": {
+   "name": "Ronald Shwarzenegger",
+   "about": "Won twice, lost the points lead while sitting at home, and thinks about it daily.",
+   "win": [
+    "I said I would return. I have returned."
+   ],
+   "good": [
+    "The comeback is on schedule."
+   ],
+   "bad": [
+    "This was not the comeback. The comeback is later."
+   ]
+  },
+  "96": {
+   "name": "Thomas Peck",
+   "about": "Would like it known that the tiebreaker is an official part of the rules.",
+   "win": [
+    "The site has me well ahead of Tommy."
+   ],
+   "good": [
+    "Ahead of Tommy? Checking."
+   ],
+   "bad": [
+    "Tommy doesn’t need to see this one."
+   ]
+  },
+  "97": {
+   "name": "John Deere",
+   "about": "Up at five. Says “Morning”. Has now said most of what there is to say.",
+   "win": [
+    "Good harvest."
+   ],
+   "good": [
+    "Fair yield."
+   ],
+   "bad": [
+    "Bad patch."
+   ]
+  },
+  "98": {
+   "name": "Reginald Hunt",
+   "about": "Third at Maxwell Hunt Wyndham on points and first on gossip.",
+   "win": [
+    "They’ll have to redo the door."
+   ],
+   "good": [
+    "Better than one of the other two. I won’t say which."
+   ],
+   "bad": [
+    "Nobody asked, and I’m grateful."
+   ]
+  },
+  "99": {
+   "name": "Jeb Boston",
+   "about": "Keeps finishing third. Has bought a frame that holds three.",
+   "win": [
+    "What do you even do with a first?"
+   ],
+   "good": [
+    "Close to third. I like third."
+   ],
+   "bad": [
+    "That’s third if you count from the back and squint."
+   ]
+  },
+  "300": {
+   "name": "Fernando Flock",
+   "about": "The other half of Larry Pear-son & Sons. Has questions about the name.",
+   "win": [
+    "larry can i be a son now"
+   ],
+   "good": [
+    "decent! larry said well done. larry never says well done"
+   ],
+   "bad": [
+    "larry’s not talking to me. it’s nice"
+   ]
+  },
+  "26": {
+   "name": "",
+   "about": "One of the quieter Cereal Winners. Came off worse against Rusty Phillips and remembers it.",
+   "win": [
+    "Anyone seen Rusty? Just curious."
+   ],
+   "good": [
+    "That’ll annoy somebody."
+   ],
+   "bad": [
+    "Fine. It’s fine."
+   ]
+  }
+ },
+ "messages": [
+  {
+   "t": "2026-12-25T16:10:00-05:00",
+   "n": "46",
+   "x": "Won it. On CHRISTMAS. Ha ha ha HA ha",
+   "r": {
+    "🎄": 9
+   }
+  },
+  {
+   "t": "2026-12-25T16:12:00-05:00",
+   "n": "10",
+   "x": "I’d like it noted that I was leading when both wrecks happened"
+  },
+  {
+   "t": "2026-12-25T16:12:00-05:00",
+   "n": "10",
+   "x": "both"
+  },
+  {
+   "t": "2026-12-25T16:13:00-05:00",
+   "n": "44",
+   "x": "noted"
+  },
+  {
+   "t": "2026-12-25T16:15:00-05:00",
+   "n": "64",
+   "x": "ELMO NOT TALKING TO LARRY"
+  },
+  {
+   "t": "2026-12-25T16:15:00-05:00",
+   "n": "64",
+   "x": "ELMO WANT LARRY TO KNOW ELMO NOT TALKING TO LARRY",
+   "r": {
+    "👀": 12
+   }
+  },
+  {
+   "t": "2026-12-25T16:17:00-05:00",
+   "n": "16",
+   "x": "I said it on pit road and I’ll say it here. It was Junior."
+  },
+  {
+   "t": "2026-12-25T16:20:00-05:00",
+   "n": "3",
+   "x": "i apologized. twice. once for each wreck"
+  },
+  {
+   "t": "2026-12-25T16:21:00-05:00",
+   "n": "16",
+   "x": "You apologized to my bumper.",
+   "r": {
+    "😂": 14
+   }
+  },
+  {
+   "t": "2026-12-25T16:24:00-05:00",
+   "n": "64",
+   "x": "JUNIOR OWE ELMO A FENDER"
+  },
+  {
+   "t": "2026-12-25T16:41:00-05:00",
+   "n": "75",
+   "x": "My compliments to Mr. Woodpecker. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2026-12-25T16:42:00-05:00",
+   "n": "44",
+   "x": "you don’t have to sign them"
+  },
+  {
+   "t": "2026-12-25T16:47:00-05:00",
+   "n": "75",
+   "x": "I am aware. Regards, Sir John Maxwell Remington",
+   "r": {
+    "👍": 11
+   }
+  },
+  {
+   "t": "2026-12-25T20:05:00-05:00",
+   "n": "40",
+   "x": "what time’s the race"
+  },
+  {
+   "t": "2026-12-25T20:06:00-05:00",
+   "n": "10",
+   "x": "Larry"
+  },
+  {
+   "t": "2026-12-25T20:07:00-05:00",
+   "n": "40",
+   "x": "oh no"
+  },
+  {
+   "t": "2026-12-25T20:07:00-05:00",
+   "n": "40",
+   "x": "was i in it"
+  },
+  {
+   "t": "2026-12-25T20:09:00-05:00",
+   "n": "68",
+   "x": "You weren’t in it, Larry."
+  },
+  {
+   "t": "2026-12-25T20:10:00-05:00",
+   "n": "40",
+   "x": "oh great"
+  },
+  {
+   "t": "2026-12-25T23:36:00-05:00",
+   "n": "88",
+   "x": "good luck today everyone",
+   "r": {
+    "💀": 17
+   }
+  },
+  {
+   "t": "2026-12-26T05:02:00-05:00",
+   "n": "5",
+   "x": "Morning"
+  },
+  {
+   "t": "2026-12-26T05:03:00-05:00",
+   "n": "97",
+   "x": "Morning."
+  },
+  {
+   "t": "2026-12-26T05:04:00-05:00",
+   "n": "5",
+   "x": "Nice to have company"
+  },
+  {
+   "t": "2026-12-26T09:31:00-05:00",
+   "n": "10",
+   "x": "can we please have a rule about messages before 8"
+  },
+  {
+   "t": "2026-12-26T10:15:00-05:00",
+   "n": "6",
+   "x": "I see I am now first at Maxwell Hunt Wyndham, by a point. I don’t intend to mention it."
+  },
+  {
+   "t": "2026-12-26T10:16:00-05:00",
+   "n": "98",
+   "x": "he’s had the door repainted"
+  },
+  {
+   "t": "2026-12-26T10:20:00-05:00",
+   "n": "75",
+   "x": "One point, from one more race. Regards, Sir John Maxwell Remington",
+   "r": {
+    "🔥": 8
+   }
+  },
+  {
+   "t": "2026-12-26T10:22:00-05:00",
+   "n": "6",
+   "x": "As I said. Not mentioning it."
+  },
+  {
+   "t": "2026-12-26T14:02:00-05:00",
+   "n": "46",
+   "x": "The tinsel stays on the car"
+  },
+  {
+   "t": "2026-12-26T14:03:00-05:00",
+   "n": "5",
+   "x": "Nobody said anything"
+  },
+  {
+   "t": "2026-12-26T14:03:00-05:00",
+   "n": "26",
+   "x": "it’s in my wheels, Woody"
+  },
+  {
+   "t": "2026-12-26T14:05:00-05:00",
+   "n": "46",
+   "x": "FESTIVE wheels ha ha"
+  },
+  {
+   "t": "2026-12-27T11:00:00-05:00",
+   "n": "35",
+   "x": "Has anybody seen my 10mm"
+  },
+  {
+   "t": "2026-12-27T11:01:00-05:00",
+   "n": "20",
+   "x": "which one"
+  },
+  {
+   "t": "2026-12-27T11:01:00-05:00",
+   "n": "35",
+   "x": "The 10mm"
+  },
+  {
+   "t": "2026-12-27T11:04:00-05:00",
+   "n": "21",
+   "x": "nobody has ever seen a 10mm twice",
+   "r": {
+    "💯": 10
+   }
+  },
+  {
+   "t": "2026-12-27T11:12:00-05:00",
+   "n": "03",
+   "x": "We’ve got those. Aisle 4."
+  },
+  {
+   "t": "2026-12-27T11:13:00-05:00",
+   "n": "35",
+   "x": "How much for a friend"
+  },
+  {
+   "t": "2026-12-27T11:13:00-05:00",
+   "n": "03",
+   "x": "Same as it says on the shelf."
+  },
+  {
+   "t": "2026-12-27T15:30:00-05:00",
+   "n": "47",
+   "x": "Squeak’s back"
+  },
+  {
+   "t": "2026-12-27T15:31:00-05:00",
+   "n": "4",
+   "x": "Is it the tires"
+  },
+  {
+   "t": "2026-12-27T15:32:00-05:00",
+   "n": "47",
+   "x": "It’s the front axle. Only does it when I turn"
+  },
+  {
+   "t": "2026-12-27T15:36:00-05:00",
+   "n": "99",
+   "x": "so don’t turn"
+  },
+  {
+   "t": "2026-12-27T15:38:00-05:00",
+   "n": "47",
+   "x": "There’s a fair bit of turning, Jeb"
+  },
+  {
+   "t": "2026-12-27T20:11:00-05:00",
+   "n": "33",
+   "x": "hi"
+  },
+  {
+   "t": "2026-12-27T20:12:00-05:00",
+   "n": "21",
+   "x": "who’s that"
+  },
+  {
+   "t": "2026-12-27T20:12:00-05:00",
+   "n": "20",
+   "x": "that’s the 33"
+  },
+  {
+   "t": "2026-12-27T20:13:00-05:00",
+   "n": "21",
+   "x": "yeah but WHO"
+  },
+  {
+   "t": "2026-12-27T20:15:00-05:00",
+   "n": "92",
+   "x": "You’ve raced five times this year. Did nobody get your name?"
+  },
+  {
+   "t": "2026-12-27T20:19:00-05:00",
+   "n": "33",
+   "x": "it hasn’t come up",
+   "r": {
+    "😂": 19,
+    "👀": 6
+   }
+  },
+  {
+   "t": "2026-12-28T05:00:00-05:00",
+   "n": "97",
+   "x": "Morning."
+  },
+  {
+   "t": "2026-12-28T05:01:00-05:00",
+   "n": "5",
+   "x": "Beat me to it!"
+  },
+  {
+   "t": "2026-12-28T08:45:00-05:00",
+   "n": "16",
+   "x": "Team photo Saturday. Shirts tucked in, Fernando."
+  },
+  {
+   "t": "2026-12-28T08:52:00-05:00",
+   "n": "300",
+   "x": "it was ONE time"
+  },
+  {
+   "t": "2026-12-28T12:30:00-05:00",
+   "n": "96",
+   "x": "Tommy and I have 30 points each so we’ve agreed to call it a tie"
+  },
+  {
+   "t": "2026-12-28T12:31:00-05:00",
+   "n": "15",
+   "x": "We have not agreed that"
+  },
+  {
+   "t": "2026-12-28T12:33:00-05:00",
+   "n": "96",
+   "x": "The site has me ahead"
+  },
+  {
+   "t": "2026-12-28T12:34:00-05:00",
+   "n": "15",
+   "x": "On a TIEBREAKER"
+  },
+  {
+   "t": "2026-12-28T12:34:00-05:00",
+   "n": "96",
+   "x": "On the site, yes",
+   "r": {
+    "🍿": 9
+   }
+  },
+  {
+   "t": "2026-12-28T17:21:00-05:00",
+   "n": "40",
+   "x": "merry christmas everybody",
+   "r": {
+    "🎄": 13
+   }
+  },
+  {
+   "t": "2026-12-28T19:30:00-05:00",
+   "n": "7",
+   "x": "Thursday makes it a year since I won Ann Arbor Alley. I’ll be taking questions."
+  },
+  {
+   "t": "2026-12-28T19:33:00-05:00",
+   "n": "1",
+   "x": "I was last that day"
+  },
+  {
+   "t": "2026-12-28T19:34:00-05:00",
+   "n": "7",
+   "x": "That’s not a question, Donnie"
+  },
+  {
+   "t": "2026-12-28T21:15:00-05:00",
+   "n": "64",
+   "x": "ELMO STILL UP"
+  },
+  {
+   "t": "2026-12-28T21:16:00-05:00",
+   "n": "68",
+   "x": "Go to bed, Elmo."
+  },
+  {
+   "t": "2026-12-29T05:01:00-05:00",
+   "n": "5",
+   "x": "Morning"
+  },
+  {
+   "t": "2026-12-29T05:09:00-05:00",
+   "n": "97",
+   "x": "Overslept."
+  },
+  {
+   "t": "2026-12-29T05:10:00-05:00",
+   "n": "5",
+   "x": "I was about to call someone"
+  },
+  {
+   "t": "2026-12-29T12:10:00-05:00",
+   "n": "94",
+   "x": "I have not raced since August. I want you all to sit with that."
+  },
+  {
+   "t": "2026-12-29T12:12:00-05:00",
+   "n": "0 1/2",
+   "x": "Mm."
+  },
+  {
+   "t": "2026-12-29T12:12:00-05:00",
+   "n": "94",
+   "x": "Thank you, Grimace.",
+   "r": {
+    "💜": 15
+   }
+  },
+  {
+   "t": "2026-12-29T18:40:00-05:00",
+   "n": "10",
+   "x": "Watched Christmas back again. I’m a full car length clear before the second wreck"
+  },
+  {
+   "t": "2026-12-29T18:41:00-05:00",
+   "n": "3",
+   "x": "here we go"
+  },
+  {
+   "t": "2026-12-29T18:41:00-05:00",
+   "n": "10",
+   "x": "A FULL car length, Junior"
+  },
+  {
+   "t": "2026-12-29T18:43:00-05:00",
+   "n": "3",
+   "x": "i sent a card"
+  },
+  {
+   "t": "2026-12-29T18:44:00-05:00",
+   "n": "16",
+   "x": "I didn’t get a card."
+  },
+  {
+   "t": "2026-12-29T18:44:00-05:00",
+   "n": "64",
+   "x": "ELMO DIDN’T GET A CARD"
+  },
+  {
+   "t": "2026-12-29T18:46:00-05:00",
+   "n": "3",
+   "x": "they’re in the mail!!"
+  },
+  {
+   "t": "2026-12-29T22:04:00-05:00",
+   "n": "88",
+   "x": "what 10mm"
+  },
+  {
+   "t": "2026-12-30T09:02:00-05:00",
+   "n": "75",
+   "x": "I am told the younger drivers use this channel for “banter”. I have prepared some. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2026-12-30T09:03:00-05:00",
+   "n": "44",
+   "x": "go on"
+  },
+  {
+   "t": "2026-12-30T09:07:00-05:00",
+   "n": "75",
+   "x": "Wyndam."
+  },
+  {
+   "t": "2026-12-30T09:08:00-05:00",
+   "n": "44",
+   "x": "that’s it?"
+  },
+  {
+   "t": "2026-12-30T09:09:00-05:00",
+   "n": "75",
+   "x": "I thought it rather strong. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2026-12-30T09:15:00-05:00",
+   "n": "6",
+   "x": "It was.",
+   "r": {
+    "😂": 16
+   }
+  },
+  {
+   "t": "2026-12-30T13:15:00-05:00",
+   "n": "2",
+   "x": "Looked at the Race 9 list. See the 26 is on it."
+  },
+  {
+   "t": "2026-12-30T13:18:00-05:00",
+   "n": "26",
+   "x": "so are you"
+  },
+  {
+   "t": "2026-12-30T13:19:00-05:00",
+   "n": "2",
+   "x": "No hard feelings"
+  },
+  {
+   "t": "2026-12-30T13:24:00-05:00",
+   "n": "26",
+   "x": "some"
+  },
+  {
+   "t": "2026-12-30T19:50:00-05:00",
+   "n": "47",
+   "x": "Squeak update: it’s a hum now"
+  },
+  {
+   "t": "2026-12-31T08:00:00-05:00",
+   "n": "7",
+   "x": "One year."
+  },
+  {
+   "t": "2026-12-31T08:01:00-05:00",
+   "n": "1",
+   "x": "Dan"
+  },
+  {
+   "t": "2026-12-31T08:02:00-05:00",
+   "n": "7",
+   "x": "Started fourth. Finished first. I’ve still got the tires"
+  },
+  {
+   "t": "2026-12-31T08:03:00-05:00",
+   "n": "4",
+   "x": "What kind of tires"
+  },
+  {
+   "t": "2026-12-31T08:03:00-05:00",
+   "n": "1",
+   "x": "GUNTHER",
+   "r": {
+    "😂": 18
+   }
+  },
+  {
+   "t": "2026-12-31T08:30:00-05:00",
+   "n": "6",
+   "x": "I was second that day, from last on the grid. Since we’re reminiscing."
+  },
+  {
+   "t": "2026-12-31T08:31:00-05:00",
+   "n": "98",
+   "x": "fifth. nobody asked"
+  },
+  {
+   "t": "2026-12-31T17:01:00-05:00",
+   "n": "20",
+   "x": "anybody got plans tonight"
+  },
+  {
+   "t": "2026-12-31T17:02:00-05:00",
+   "n": "97",
+   "x": "Bed."
+  },
+  {
+   "t": "2026-12-31T17:02:00-05:00",
+   "n": "5",
+   "x": "Bed"
+  },
+  {
+   "t": "2026-12-31T17:05:00-05:00",
+   "n": "8",
+   "x": "I’ve got chips"
+  },
+  {
+   "t": "2026-12-31T17:06:00-05:00",
+   "n": "64",
+   "x": "ELMO STAY UP TILL MIDNIGHT"
+  },
+  {
+   "t": "2026-12-31T23:51:00-05:00",
+   "n": "64",
+   "x": "ELMO STILL UP",
+   "r": {
+    "👏": 8
+   }
+  },
+  {
+   "t": "2027-01-01T00:00:00-05:00",
+   "n": "46",
+   "x": "HAPPY NEW YEAR ha ha ha HA"
+  },
+  {
+   "t": "2027-01-01T00:01:00-05:00",
+   "n": "64",
+   "x": "ELMO DID IT"
+  },
+  {
+   "t": "2027-01-01T00:03:00-05:00",
+   "n": "75",
+   "x": "A prosperous new year to all, and to Wyndam. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2027-01-01T00:44:00-05:00",
+   "n": "40",
+   "x": "is it midnight yet",
+   "r": {
+    "💀": 14
+   }
+  },
+  {
+   "t": "2027-01-01T05:00:00-05:00",
+   "n": "97",
+   "x": "Morning."
+  },
+  {
+   "t": "2027-01-01T05:00:00-05:00",
+   "n": "5",
+   "x": "Morning! Same time!"
+  },
+  {
+   "t": "2027-01-01T10:30:00-05:00",
+   "n": "90",
+   "x": "Resolution: finish better than 15th"
+  },
+  {
+   "t": "2027-01-01T10:34:00-05:00",
+   "n": "35",
+   "x": "Mine’s the 10mm"
+  },
+  {
+   "t": "2027-01-01T10:36:00-05:00",
+   "n": "99",
+   "x": "Mine is second"
+  },
+  {
+   "t": "2027-01-01T10:41:00-05:00",
+   "n": "13",
+   "x": "13 races on record, no wins, car number 13. I don’t believe in any of that"
+  },
+  {
+   "t": "2027-01-01T10:55:00-05:00",
+   "n": "13",
+   "x": "I’ve moved shelf anyway"
+  },
+  {
+   "t": "2027-01-01T14:20:00-05:00",
+   "n": "88",
+   "x": "merry christmas"
+  },
+  {
+   "t": "2027-01-02T11:00:00-05:00",
+   "n": "16",
+   "x": "Photo day! Where is everybody?"
+  },
+  {
+   "t": "2027-01-02T11:02:00-05:00",
+   "n": "300",
+   "x": "there’s two of us, larry"
+  },
+  {
+   "t": "2027-01-02T11:03:00-05:00",
+   "n": "16",
+   "x": "It says “& Sons”."
+  },
+  {
+   "t": "2027-01-02T11:04:00-05:00",
+   "n": "300",
+   "x": "yeah i’ve been meaning to ask about that",
+   "r": {
+    "😂": 15
+   }
+  },
+  {
+   "t": "2027-01-02T15:10:00-05:00",
+   "n": "3",
+   "x": "did anyone get their card"
+  },
+  {
+   "t": "2027-01-02T15:12:00-05:00",
+   "n": "64",
+   "x": "ELMO GOT CARD"
+  },
+  {
+   "t": "2027-01-02T15:12:00-05:00",
+   "n": "64",
+   "x": "CARD SAYS “DEAR CLEETUS”"
+  },
+  {
+   "t": "2027-01-02T15:15:00-05:00",
+   "n": "21",
+   "x": "why am i getting an apology"
+  },
+  {
+   "t": "2027-01-02T15:16:00-05:00",
+   "n": "3",
+   "x": "that one’s for later",
+   "r": {
+    "👀": 21
+   }
+  },
+  {
+   "t": "2027-01-03T19:02:00-05:00",
+   "n": "21",
+   "x": "right. the 33. i’ve asked around and NOBODY at team 6 knows"
+  },
+  {
+   "t": "2027-01-03T19:04:00-05:00",
+   "n": "33",
+   "x": "hi"
+  },
+  {
+   "t": "2027-01-03T19:04:00-05:00",
+   "n": "21",
+   "x": "WHO ARE YOU"
+  },
+  {
+   "t": "2027-01-03T19:05:00-05:00",
+   "n": "33",
+   "x": "the 33"
+  },
+  {
+   "t": "2027-01-03T19:11:00-05:00",
+   "n": "43",
+   "x": "I don’t have a name on file either. Six races. Nobody’s said a word."
+  },
+  {
+   "t": "2027-01-03T19:12:00-05:00",
+   "n": "21",
+   "x": "who’s this now",
+   "r": {
+    "💀": 20
+   }
+  },
+  {
+   "t": "2027-01-04T05:30:00-05:00",
+   "n": "300",
+   "x": "john. we never settled that fight"
+  },
+  {
+   "t": "2027-01-04T05:31:00-05:00",
+   "n": "97",
+   "x": "It was a draw."
+  },
+  {
+   "t": "2027-01-04T05:31:00-05:00",
+   "n": "300",
+   "x": "that’s what i’m saying"
+  },
+  {
+   "t": "2027-01-04T05:33:00-05:00",
+   "n": "97",
+   "x": "Morning, Fernando."
+  },
+  {
+   "t": "2027-01-04T12:40:00-05:00",
+   "n": "68",
+   "x": "Whoever has the bay 3 key, I’d like it back. I know I have a spare. That’s not the point."
+  },
+  {
+   "t": "2027-01-05T16:05:00-05:00",
+   "n": "47",
+   "x": "New wheels came! Squeak’s gone"
+  },
+  {
+   "t": "2027-01-05T16:20:00-05:00",
+   "n": "47",
+   "x": "There’s a rattle",
+   "r": {
+    "🙏": 12
+   }
+  },
+  {
+   "t": "2027-01-05T18:30:00-05:00",
+   "n": "17",
+   "x": "One point between me and Cleetus at the top of DIY Depot, and everybody’s being very normal about it"
+  },
+  {
+   "t": "2027-01-05T18:31:00-05:00",
+   "n": "21",
+   "x": "why wouldn’t we be normal"
+  },
+  {
+   "t": "2027-01-05T18:31:00-05:00",
+   "n": "17",
+   "x": "Exactly"
+  },
+  {
+   "t": "2027-01-05T18:33:00-05:00",
+   "n": "10",
+   "x": "I was leading at Christmas"
+  },
+  {
+   "t": "2027-01-06T20:14:00-05:00",
+   "n": "40",
+   "x": "happy new year!!"
+  },
+  {
+   "t": "2027-01-06T20:15:00-05:00",
+   "n": "88",
+   "x": "thanks larry you too"
+  },
+  {
+   "t": "2027-01-06T20:16:00-05:00",
+   "n": "44",
+   "x": "url that’s the fastest you’ve ever done anything",
+   "r": {
+    "😂": 24
+   }
+  }
+ ]
+}

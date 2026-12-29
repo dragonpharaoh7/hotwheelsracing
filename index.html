@@ -346,6 +346,14 @@
   .pw:last-child{border-bottom:0} .pw:hover{background:var(--line)} .pw .pos{font:italic 800 20px var(--disp);color:#fff} .pw .mv{font:600 14px var(--semi);color:#a3abba;white-space:nowrap} .pw .mv.up{color:#4ee39a} .pw .mv.dn{color:#ff9b94}
   .pw .pw-no{font-size:22px} .pw .pw-nm{font-weight:600;font-size:15px;overflow-wrap:anywhere} .fm{display:flex;gap:3px} .fm .fin-badge{min-width:24px;height:24px;padding:0 4px;font-size:14px}
   @media(max-width:719px){.pw{grid-template-columns:24px 42px 54px minmax(0,1fr)} .pw .fm{grid-column:3 / -1}}
+  .ct-day{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font:600 14px var(--semi);color:#a3abba} .ct-day::before,.ct-day::after{content:'';flex:1;height:1px;background:var(--line)} .ct-day.new{color:var(--gold)} .ct-day.new::before,.ct-day.new::after{background:var(--gold)}
+  .ct{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px;margin-top:12px;max-width:640px} .ct.more{margin-top:3px} .ct-av{border:0;background:none;padding:0;min-height:44px;font-size:22px;cursor:pointer;text-align:left;color:inherit;align-self:start}
+  .ct-who{display:flex;gap:8px;align-items:baseline;font:600 14px var(--semi);color:var(--steel);margin:0 0 4px} .ct-who time{font-weight:500;color:#a3abba}
+  .ct-b{display:inline-block;max-width:100%;padding:9px 13px;border-radius:4px 14px 14px 14px;background:var(--panel2,var(--panel));border:1px solid var(--line);font-size:16px;line-height:1.4;color:#fff;overflow-wrap:anywhere} .ct.more .ct-b{border-radius:14px}
+  .ct-r{display:flex;gap:6px;margin-top:5px} .ct-r span{padding:1px 8px;border:1px solid var(--line2);border-radius:12px;font:600 13px/1.6 var(--semi);color:var(--steel)}
+  .ct-typing{margin:16px 0 0;font:500 15px var(--semi);color:#a3abba;min-height:22px} .ct-typing i{display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:#a3abba;animation:ctdot 1.2s infinite} .ct-typing i:nth-child(2){animation-delay:.2s} .ct-typing i:nth-child(3){animation-delay:.4s;margin-right:9px}
+  @keyframes ctdot{0%,60%,100%{opacity:.3}30%{opacity:1}} @media(prefers-reduced-motion:reduce){.ct-typing i{animation:none}}
+  .ct-count{display:inline-block;margin-left:8px;padding:0 8px;border-radius:11px;background:var(--gold);color:#221a00;font:600 14px/1.55 var(--semi);text-transform:none;vertical-align:middle}
   .best-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:3px;background:var(--gold);color:#221a00;font:600 13px/1.35 var(--semi)}
   .ph-row .nm small.need{color:var(--steel)}
   .tl{list-style:none;margin:0 0 0 6px;padding:0;border-left:2px solid var(--line2);max-width:760px}
@@ -1234,7 +1242,7 @@ async function checkVersion(){
 }
 function wakeHandlers(){
   document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState==='visible'){ checkVersion(); loadNews(); }
+    if(document.visibilityState==='visible'){ checkVersion(); loadNews(); loadChat(); }
     else if(saveTimer) syncNow();         // leaving: don't sit on a queued save
   });
   window.addEventListener('online', ()=>{ retryDelay=0; syncNow(); });
@@ -1268,6 +1276,7 @@ async function boot(){
   if(!CONFIGURED) return;
   wakeHandlers();
   loadNews();
+  loadChat();
   await syncNow();
   if(!DB_ROOT) render();
 }
@@ -1754,7 +1763,7 @@ const isPhone = ()=> PHONE.matches;
 let currentTab = PHONE.matches ? 'home' : 'standings';
 let sortState = null;         // null = the season's official order
 let driverDetailNum = null;   // when set, show the driver detail page instead of the tab
-const TABS = ['home','news','tracks','timeline','team','league','calendar','standings','constructors','teammates','now','trends','starts','schedule','enter','cars','drivers','teams','fights','rivalries','trophies','rules','data'];
+const TABS = ['home','news','chat','tracks','timeline','team','league','calendar','standings','constructors','teammates','now','trends','starts','schedule','enter','cars','drivers','teams','fights','rivalries','trophies','rules','data'];
 
 /* Every screen has an address (#/S2/enter/r5), so Back and refresh behave. */
 function routeHash(){
@@ -1809,7 +1818,9 @@ function go(tab, opts={}){
   if(tab==='tracks') trackOpen = opts.track || null;
   if(tab==='team') teamOpen = opts.team || null;
   if(tab==='news') newsOpen = opts.story || null;
+  if(tab==='chat'){ chatFrom = null; chatAll = false; }
   render(); pushRoute(); window.scrollTo(0,0);
+  if(tab==='chat') chatLand();
 }
 function openDriver(num){ driverDetailNum = num; recapRaceId = null; render(); pushRoute(); window.scrollTo(0,0); }
 function setActiveSeason(id){
@@ -1929,7 +1940,7 @@ function render(){
   redrawTrend = null;
   if(recapRaceId!=null) renderRecap();
   else if(driverDetailNum!=null) renderDriverDetail(driverDetailNum);
-  else ({news:renderNews, tracks:renderTracks, timeline:renderTimeline, team:renderTeam, standings:renderStandings, constructors:renderConstructors, teammates:renderTeammates, now:renderNow, starts:renderStarts, rivalries:renderRivalries, trophies:renderTrophies, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
+  else ({news:renderNews, tracks:renderTracks, timeline:renderTimeline, team:renderTeam, standings:renderStandings, constructors:renderConstructors, teammates:renderTeammates, now:renderNow, chat:renderChat, starts:renderStarts, rivalries:renderRivalries, trophies:renderTrophies, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
     cars:renderCars, drivers:renderDrivers, teams:renderTeams, fights:renderFights, rules:renderRules, data:renderData,
     calendar:renderSchedule, home:renderStandings, league:renderStandings, ...(isPhone() ? PHONE_VIEWS : {})}[currentTab])();
   phoneFrame();
@@ -2470,7 +2481,7 @@ function renderNews(){
     document.getElementById('newsBack').onclick = ()=>go('news');
     return;
   }
-  view.innerHTML = `<h2 class="sec">News</h2>
+  view.innerHTML = `${subnav()}<h2 class="sec">News</h2>
     ${list.length ? `<div class="news">${list.map((o,i)=>{ const won = o.r && o.r.results ? o.r.results.filter(x=>x.finish===1).map(x=>x.num) : [];
       return `<button class="card news-item${i?'':' first'}" ${storyTo(o)}><span class="mini">${storyMeta(o)}</span>${won.length?`<span class="news-no">${won.map(n=>carNo(n,'big')).join('')}</span>`:''}<b>${copy(o.x.headline)}</b><span class="news-dek">${copy(o.x.dek||'')}</span><span class="mini news-by">${WRITERS[writerOf(o.x)].name}</span></button>`; }).join('')}</div>
       <p class="mini" style="margin-top:16px">Claude writes these stories from the league’s results. The writers are characters.</p>`
@@ -3050,9 +3061,10 @@ function trackRecordCard(num){
 const SUBVIEWS = {
   standings:[['standings','Cars'],['constructors','Constructors'],['teammates','Teammates'],['now','Right now']],
   trends:[['trends','Trends'],['starts','Starting spots'],['tracks','Tracks'],['timeline','Timeline']],
+  news:[['news','Stories'],['chat','Garage chat']],
   fights:[['fights','Fights'],['rivalries','Rivalries']]
 };
-const PARENT_TAB = {constructors:'standings', teammates:'standings', now:'standings', starts:'trends', tracks:'trends', timeline:'trends', team:'teams', rivalries:'fights', calendar:'schedule', home:'standings', league:'standings'};
+const PARENT_TAB = {constructors:'standings', teammates:'standings', now:'standings', chat:'news', starts:'trends', tracks:'trends', timeline:'trends', team:'teams', rivalries:'fights', calendar:'schedule', home:'standings', league:'standings'};
 function subnav(){
   const list = SUBVIEWS[PARENT_TAB[currentTab] || currentTab] || [];
   return `<div class="subnav" role="group" aria-label="View">${list.map(([k,t])=>`<button class="${k===currentTab?'on':''}" aria-pressed="${k===currentTab}" data-go="${k}">${t}</button>`).join('')}</div>`;
@@ -3929,6 +3941,7 @@ function renderDriverDetail(num){
     ${upcomingList}` : ''}
     ${isPhone()?careerSection+trackRecordCard(num):''}
     ${formCard(num)}
+    ${offTrack(num)}
     ${fightCard([num])}
     ${isPhone()?phoneCarNav(num):''}
   `;
@@ -4265,6 +4278,114 @@ function formCard(num){
   const own = [...d.events, ...d.live, ...d.over].filter(x=>x.num===num);
   return `<h2 class="sec rc-h">Current form</h2><div class="card"><div class="flex-head" style="margin:0;align-items:center"><div><p class="big-line" style="margin:0;font-size:30px">${ordinal(p.pos)} <span style="font-size:18px;color:#a3abba">of ${d.power.length}</span></p><button class="mini teamlink" data-go="now" style="background:none;border:0;border-bottom:1.5px solid var(--line2);padding:6px 0 0;font-size:14px;cursor:pointer">Power rankings</button> ${p.move?moveMark(p.move).replace('class="mv ','style="font:600 14px var(--semi)" class="mv '):''}</div>${formBadges(p.last)}</div>
     ${own.map(x=>`<p style="margin:12px 0 0">${oneStop(x.text)}</p>`).join('')}</div>`;
+}
+
+/* ===== GARAGE CHAT ===== */
+/* Made up, and kept apart from the league's data: nothing here is saved to the database or counted.
+   paddock/chat.json holds the characters and messages with a date and time. A message appears once
+   its time has come. When a race is scored that the file doesn't know about, the drivers in it react
+   with their own lines, and later messages written before that race are dropped. */
+let chat = null;
+try{ chat = readChat(JSON.parse(localStorage.getItem('hwrs:chat'))); }catch(e){}
+function readChat(f){
+  const str = x=> typeof x==='string';
+  if(!f || !str(f.season) || !Array.isArray(f.races) || !Array.isArray(f.messages) || !f.cast || typeof f.cast!=='object') return null;
+  return {...f, messages:f.messages.filter(m=> m && str(m.n) && str(m.x) && !isNaN(Date.parse(m.t)) && Object.hasOwn(f.cast,m.n)).sort((a,b)=>Date.parse(a.t)-Date.parse(b.t))};
+}
+async function loadChat(){
+  try{
+    const res = await fetch('paddock/chat.json',{cache:'no-cache'}); if(!res.ok) return;
+    const text = await res.text(), next = readChat(JSON.parse(text)); if(!next || JSON.stringify(next)===JSON.stringify(chat)) return;
+    chat = next; try{ localStorage.setItem('hwrs:chat',text); }catch(e){}
+    if(DB_ROOT) requestRender();
+  }catch(e){}                                  // offline: keep the saved copy
+}
+const chatOn = ()=> chat && DB_ROOT.seasons[DB_ROOT.seasons.length-1].id===chat.season;
+const plainQuotes = t=> (t||'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
+// A character belongs to a named driver. If the car's driver changes, the character steps back.
+const castOf = num=>{ const c = chat && Object.hasOwn(chat.cast,num) ? chat.cast[num] : null; return c && plainQuotes(c.name)===plainQuotes(nameOf(num)) ? c : null; };
+const chatName = num=> esc((chat.cast[num]||{}).name || 'No. '+num);
+const chatStamp = m=> m.race ? m.race+'~'+m.n : m.t+'~'+m.n+'~'+m.x.length;
+// Lines the drivers send by themselves after a race the file hasn't caught up with.
+function raceTalk(race, num){
+  const res = [...race.results].sort((a,b)=>a.finish-b.finish), n = res.length, out = [], say = (x,k)=>{
+    const c = castOf(x.num), lines = c && c[k]; if(!Array.isArray(lines) || !lines.length) return false;
+    out.push({race:race.id, title:raceTitle(race,num), n:x.num, x:lines[parseInt(digest(race.id+x.num+x.finish),36)%lines.length]}); return true; };
+  res.filter(x=>x.finish===1).forEach(x=>say(x,'win'));
+  let good = 0, bad = 0;
+  res.filter(x=>x.finish>1 && x.finish<=5).forEach(x=>{ if(good<2 && say(x,'good')) good++; });
+  [...res].reverse().filter(x=>x.finish>Math.max(5,n*.6)).forEach(x=>{ if(bad<3 && say(x,'bad')) bad++; });
+  return out;
+}
+function chatFeed(now=Date.now()){
+  if(!chatOn()) return {list:[], next:null};
+  return inSeason(chat.season, ()=>{
+    const fresh = sortedRaces().filter(({r})=> r.results && !chat.races.includes(r.id));
+    const dates = fresh.map(({r})=>r.date).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||'')).sort(), stop = dates.length ? new Date(dates[0]+'T23:59:59').getTime() : fresh.length ? now : Infinity;
+    const all = chat.messages.map(m=>({...m, at:Date.parse(m.t)})).filter(m=>m.at<=stop);
+    return {list:[...all.filter(m=>m.at<=now), ...fresh.flatMap(({r,num})=>raceTalk(r,num))], next:fresh.length ? null : all.find(m=>m.at>now)||null};
+  });
+}
+const chatSeen = ()=>{ try{ return new Set(JSON.parse(localStorage.getItem('hwrs:chatseen'))||[]); }catch(e){ return new Set(); } };
+// Always the league's own clock, so a 5 a.m. message reads as 5 a.m. wherever you are.
+const ZONE = {timeZone:'America/New_York'};
+const chatTime = at=> new Date(at).toLocaleTimeString('en-US',{...ZONE,hour:'numeric',minute:'2-digit'});
+const zoneDay = at=> Date.parse(new Date(at).toLocaleDateString('en-US',{...ZONE,year:'numeric',month:'numeric',day:'numeric'})+' UTC')/864e5;
+function chatDay(at){
+  const gap = zoneDay(Date.now())-zoneDay(at);
+  return gap===0 ? 'Today' : gap===1 ? 'Yesterday' : new Date(at).toLocaleDateString('en-US',{...ZONE,weekday:'long',month:'short',day:'numeric'});
+}
+function chatRows(list, seen){
+  let day = '', prev = null, marked = false;
+  return list.map(m=>{
+    const d = m.race ? 'After '+esc(m.title) : chatDay(m.at), isNew = seen && seen.size && !seen.has(chatStamp(m)) && !marked; let top = '';
+    if(d!==day){ top += `<div class="ct-day">${d}</div>`; day = d; prev = null; }
+    if(isNew){ top += '<div class="ct-day new" id="ctNew">New</div>'; marked = true; prev = null; }
+    const more = prev && prev.n===m.n && (m.race || m.at-prev.at<6e5); prev = m;
+    return `${top}<div class="ct${more?' more':''}">${more?'<span></span>':`<button class="ct-av" data-car="${esc(m.n)}" aria-label="Car ${esc(m.n)}">${carNo(m.n)}</button>`}<div>${more?'':`<p class="ct-who">${chatName(m.n)}${m.race?'':` <time>${chatTime(m.at)}</time>`}</p>`}<span class="ct-b">${esc(m.x)}</span>${m.r?`<div class="ct-r">${Object.entries(m.r).map(([e,k])=>`<span>${esc(e)} ${+k||1}</span>`).join('')}</div>`:''}</div></div>`;
+  }).join('');
+}
+let chatTimer = 0, chatShown = '', chatAll = false;
+const chatTyping = next=> next && next.at-Date.now()<18e4 ? `<i></i><i></i><i></i>${chatName(next.n)} is typing` : '';
+let chatFrom = null;           // what had been read when the page was opened, so the New line stays put
+function renderChat(){
+  clearInterval(chatTimer);
+  const {list,next} = chatFeed(), seen = chatFrom = chatFrom || chatSeen(), PAGE = 40;
+  if(!list.length){ view.innerHTML = `${subnav()}<h2 class="sec">Garage chat</h2><div class="empty">Nobody is talking yet.</div>`; return; }
+  const firstNew = seen.size ? list.findIndex(m=>!seen.has(chatStamp(m))) : -1, from = chatAll ? 0 : Math.max(0, Math.min(list.length-PAGE, firstNew<0?Infinity:firstNew-4));
+  view.innerHTML = `${subnav()}<h2 class="sec">Garage chat</h2>
+    <p class="lead">The drivers’ group chat. New messages turn up through the day.</p>
+    ${from?`<button class="btn ghost ft-more" id="ctAll">Show ${plural(from,'older message')}</button>`:''}
+    <div id="ctList">${chatRows(list.slice(from),seen)}</div>
+    <p class="ct-typing" id="ctType" aria-live="polite">${chatTyping(next)}</p>
+    <p class="mini nil" style="margin-top:26px">Made up for fun, about a toy car league. The results the drivers talk about are real, and the rest is invented. Names here are the league’s characters. Any match to a real person or brand is not a claim about them.</p>`;
+  const b = document.getElementById('ctAll'); if(b) b.onclick = ()=>{ chatAll = true; renderChat(); window.scrollTo(0,0); };
+  try{ localStorage.setItem('hwrs:chatseen', JSON.stringify(list.map(chatStamp))); }catch(e){}
+  bindCarLinks();
+  chatShown = list.length;
+  chatTimer = setInterval(()=>{
+    const el = document.getElementById('ctType'); if(!el || currentTab!=='chat'){ clearInterval(chatTimer); return; }
+    const f = chatFeed(); if(f.list.length!==chatShown){ const low = innerHeight+scrollY > document.body.scrollHeight-260; renderChat(); if(low) window.scrollTo(0,document.body.scrollHeight); return; }
+    const t = chatTyping(f.next); if(el.innerHTML!==t) el.innerHTML = t;
+  }, 5000);
+}
+// Opening the page lands on the first new message, or the latest.
+function chatLand(){
+  const mark = document.getElementById('ctNew'), end = document.getElementById('ctType'); if(!end) return;
+  const y = mark ? mark.getBoundingClientRect().top+scrollY-140 : end.getBoundingClientRect().bottom+scrollY-innerHeight+(isPhone()?90:40);
+  window.scrollTo(0,Math.max(0,y));
+}
+function chatCard(){
+  const {list,next} = chatFeed(); if(!list.length || activeSeasonObj().id!==chat.season) return '';
+  const seen = chatSeen(), fresh = list.filter(m=>!seen.has(chatStamp(m))).length, typing = chatTyping(next);
+  return `<div class="ph-list" style="padding-bottom:0"><h2>Garage chat${seen.size&&fresh?`<span class="ct-count">${fresh} new</span>`:''}</h2><button class="nw" data-go="chat" style="display:block;padding:0 14px 14px">${list.slice(-3).map(m=>`<span class="ct"><span style="font-size:20px">${carNo(m.n)}</span><span><span class="ct-who">${chatName(m.n)}</span><span class="ct-b">${esc(m.x)}</span></span></span>`).join('')}${typing?`<span class="ct-typing" style="display:block">${typing}</span>`:''}</button>
+    <button class="ph-row" data-go="chat" style="border-top:1px solid var(--line)"><span class="nm">Open the chat</span><span class="go" aria-hidden="true">›</span></button></div>`;
+}
+function offTrack(num){
+  const c = chatOn() && castOf(num); if(!c || !c.about) return '';
+  const last = chatFeed().list.filter(m=>m.n===num).pop();
+  return `<h2 class="sec rc-h">Off the track</h2><div class="card"><p style="margin:0">${esc(c.about)}</p>${last?`<p class="ct-who" style="margin:14px 0 6px">Last in the garage chat</p><span class="ct-b">${esc(last.x)}</span>`:''}
+    <div class="row" style="margin-top:14px"><button class="btn ghost" data-go="chat">Garage chat</button></div><p class="mini nil" style="margin:12px 0 0">Made up for fun. Not a claim about any real person or brand.</p></div>`;
 }
 
 /* ===== TEAM PAGE ===== */
@@ -4616,7 +4737,7 @@ function replaceLeague(root){
    every other page is the same page restyled by the phone CSS. */
 const PHONE_VIEWS = {home:renderHome, schedule:renderPhoneRaces, drivers:renderPhoneCars, league:renderLeague};
 const PHONE_PAGES = {   // tab: [title, bottom tab it belongs to]
-  home:['Racing Series','home'], news:['News','home'], tracks:['Track guides','league'], timeline:['Timeline','league'], schedule:['Races','schedule'], calendar:['Edit schedule','schedule'], enter:['Enter race','schedule'],
+  home:['Racing Series','home'], news:['News','home'], chat:['Garage chat','home'], tracks:['Track guides','league'], timeline:['Timeline','league'], schedule:['Races','schedule'], calendar:['Edit schedule','schedule'], enter:['Enter race','schedule'],
   standings:['Standings','standings'], constructors:['Standings','standings'], drivers:['Cars','drivers'], cars:['Manage cars','drivers'],
   league:['League','league'], teammates:['Teammates','standings'], now:['Right now','standings'], teams:['Teams','league'], team:['Team','league'], trends:['Trends','league'], starts:['Starting spots','league'], fights:['Fights','league'],
   rivalries:['Rivalries','league'], trophies:['Trophy room','league'], rules:['Rulebook','league'], data:['Backup and sync','league']};
@@ -4685,6 +4806,7 @@ function renderHome(){
       <button class="btn flag" id="homeRec">${drafts[next.race.id]?'Resume race entry':'Record race'}</button>
       <button class="btn" data-race-link="${esc(next.race.id)}">Race preview</button></div>` : ''}
     ${nowCard()}
+    ${chatCard()}
     ${newsCard()}
     ${last ? `<div class="ph-list"><h2>Last race: ${esc(raceTitle(last.r,last.num))}</h2>
       ${[...last.r.results].sort((a,b)=>a.finish-b.finish).slice(0,3).map(x=>phoneRow(x.num,{lead:x.finish, fin:true, value:metricFor(last.r.phase==='playoff'?'playoff':'regular')==='points'?'+'+pointsForFinish(x.finish):'', sub:x.start!=null?`<small>Started ${ordinal(x.start)}</small>`:''})).join('')}
@@ -4795,6 +4917,7 @@ function renderLeague(){
   const group = (t,rows)=>`<div class="ph-list"><h2>${t}</h2>${rows.join('')}</div>`;
   view.innerHTML = `
     ${group('League life',[
+      phoneLink('chat','Garage chat','What the drivers are saying to each other'),
       phoneLink('fights','Fights',fights.length?`${plural(fights.length,'fight')} logged. Log a new one here`:'Log the first one'),
       phoneLink('rivalries','Rivalries',pair?`Biggest: No. ${esc(pair.pair[0])} and No. ${esc(pair.pair[1])}`:''),
       phoneLink('trophies','Trophy room','Champions, records and every car’s cabinet')])}
