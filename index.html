@@ -334,6 +334,8 @@
   .in-go .in-title,.in-go .in-car,.in-go .in-stats .card{animation:inRise .4s ease-out backwards;animation-delay:calc(var(--i,0)*45ms)}
 
   .only-ph{display:none}
+  .teamlink{color:inherit;text-decoration:none;border-bottom:1.5px solid var(--line2)} .teamlink:hover{color:#ffb3ad;border-color:#ffb3ad}
+  .best-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:3px;background:var(--gold);color:#221a00;font:600 13px/1.35 var(--semi)}
   .ph-row .nm small.need{color:var(--steel)}
   .tl{list-style:none;margin:0 0 0 6px;padding:0;border-left:2px solid var(--line2);max-width:760px}
   .tl li{position:relative;padding:0 0 24px 20px} .tl li:last-child{padding-bottom:4px} .tl li::before{content:'';position:absolute;left:-7px;top:5px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:var(--bg);border:2px solid #8b93a3}
@@ -550,6 +552,7 @@
     table.stack.teams td:not(.fold) :is(.team-dot,.team-logo,.logo-ph){display:none}
     table.stack .only-ph{display:inline} table.stack.teams .teamname{flex:1 1 100%}
     .rc-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px} .rc-nav .btn{width:100%} .rc-nav .btn:last-child:nth-child(odd){grid-column:1/3}
+    .dd-meta a.carno-pill{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;margin-bottom:4px}
     .dd-meta .carno-pill{font:600 14px/1.3 var(--semi)}
     #toStandings{display:none}
 
@@ -1740,13 +1743,14 @@ const isPhone = ()=> PHONE.matches;
 let currentTab = PHONE.matches ? 'home' : 'standings';
 let sortState = null;         // null = the season's official order
 let driverDetailNum = null;   // when set, show the driver detail page instead of the tab
-const TABS = ['home','news','tracks','timeline','league','calendar','standings','constructors','trends','starts','schedule','enter','cars','drivers','teams','fights','rivalries','trophies','rules','data'];
+const TABS = ['home','news','tracks','timeline','team','league','calendar','standings','constructors','trends','starts','schedule','enter','cars','drivers','teams','fights','rivalries','trophies','rules','data'];
 
 /* Every screen has an address (#/S2/enter/r5), so Back and refresh behave. */
 function routeHash(){
   const part = recapRaceId!=null ? 'race/'+encodeURIComponent(recapRaceId)
     : driverDetailNum!=null ? 'driver/'+encodeURIComponent(driverDetailNum)
     : currentTab==='enter' && enterTargetId ? 'enter/'+encodeURIComponent(enterTargetId)
+    : currentTab==='team' && teamOpen ? 'team/'+encodeURIComponent(teamOpen)
     : currentTab==='tracks' && trackOpen ? 'tracks/'+encodeURIComponent(trackOpen)
     : currentTab==='news' && newsOpen ? 'news/'+encodeURIComponent(newsOpen)
     : currentTab==='rivalries' && rivals ? 'rivalries/'+encodeURIComponent(rivals.join('|'))
@@ -1776,6 +1780,7 @@ function readRoute(){
   if(TABS.includes(tab)) currentTab = tab;
   if(tab==='enter') enterTargetId = val;
   if(tab==='tracks') trackOpen = val;
+  if(tab==='team') teamOpen = val;
   if(tab==='news') newsOpen = val;
   if(tab==='rivalries') rivals = val && val.split('|').length===2 ? val.split('|') : null;
   if(tab==='trophies' && val) cabinetCar = canonNum(val);
@@ -1791,6 +1796,7 @@ function go(tab, opts={}){
   currentTab = tab; driverDetailNum = null; recapRaceId = null; sortState = null;
   if(tab==='enter') enterTargetId = opts.race || null;
   if(tab==='tracks') trackOpen = opts.track || null;
+  if(tab==='team') teamOpen = opts.team || null;
   if(tab==='news') newsOpen = opts.story || null;
   render(); pushRoute(); window.scrollTo(0,0);
 }
@@ -1851,6 +1857,8 @@ function bindCarLinks(){
   view.querySelectorAll('[data-go]').forEach(b=> b.onclick=()=> go(b.dataset.go));
   view.querySelectorAll('[data-story]').forEach(b=> b.onclick=()=> go('news',{story:b.dataset.story}));
   view.querySelectorAll('[data-track]').forEach(b=> b.onclick=e=>{ e.preventDefault(); go('tracks',{track:b.dataset.track}); });
+  view.querySelectorAll('[data-team]').forEach(b=> b.onclick=e=>{ e.preventDefault(); go('team',{team:b.dataset.team}); });
+  view.querySelectorAll('[data-rivals]').forEach(b=> b.onclick=()=> openRivals(...b.dataset.rivals.split('|')));
   view.querySelectorAll('[data-car]').forEach(b=> b.onclick=()=> openDriver(b.dataset.car));
 }
 
@@ -1910,7 +1918,7 @@ function render(){
   redrawTrend = null;
   if(recapRaceId!=null) renderRecap();
   else if(driverDetailNum!=null) renderDriverDetail(driverDetailNum);
-  else ({news:renderNews, tracks:renderTracks, timeline:renderTimeline, standings:renderStandings, constructors:renderConstructors, starts:renderStarts, rivalries:renderRivalries, trophies:renderTrophies, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
+  else ({news:renderNews, tracks:renderTracks, timeline:renderTimeline, team:renderTeam, standings:renderStandings, constructors:renderConstructors, starts:renderStarts, rivalries:renderRivalries, trophies:renderTrophies, trends:renderTrends, schedule:renderSchedule, enter:renderEnter,
     cars:renderCars, drivers:renderDrivers, teams:renderTeams, fights:renderFights, rules:renderRules, data:renderData,
     calendar:renderSchedule, home:renderStandings, league:renderStandings, ...(isPhone() ? PHONE_VIEWS : {})}[currentTab])();
   phoneFrame();
@@ -3032,7 +3040,7 @@ const SUBVIEWS = {
   trends:[['trends','Trends'],['starts','Starting spots'],['tracks','Tracks'],['timeline','Timeline']],
   fights:[['fights','Fights'],['rivalries','Rivalries']]
 };
-const PARENT_TAB = {constructors:'standings', starts:'trends', tracks:'trends', timeline:'trends', rivalries:'fights', calendar:'schedule', home:'standings', league:'standings'};
+const PARENT_TAB = {constructors:'standings', starts:'trends', tracks:'trends', timeline:'trends', team:'teams', rivalries:'fights', calendar:'schedule', home:'standings', league:'standings'};
 function subnav(){
   const list = SUBVIEWS[PARENT_TAB[currentTab] || currentTab] || [];
   return `<div class="subnav" role="group" aria-label="View">${list.map(([k,t])=>`<button class="${k===currentTab?'on':''}" aria-pressed="${k===currentTab}" data-go="${k}">${t}</button>`).join('')}</div>`;
@@ -3095,7 +3103,7 @@ function renderConstructors(){
   view.innerHTML = head+`
     <p class="lead">Every point a team’s cars score in the regular season.</p>
     <div class="card rc-card win"><div class="rc-k">${done?'Constructors champion':`Leader after ${tl.length} of ${total} races`}</div>
-      <div class="rc-who">${lead.logo?`<img class="team-logo" src="${lead.logo}" style="width:44px;height:44px" alt="">`:''}<p class="big-line" style="margin:0;font-size:36px">${esc(lead.name)}</p></div>
+      <div class="rc-who">${lead.logo?`<img class="team-logo" src="${lead.logo}" style="width:44px;height:44px" alt="">`:''}<p class="big-line" style="margin:0;font-size:36px">${teamLink(lead.name)}</p></div>
       <p style="margin:0">${plural(lead.pts,'point')} and ${plural(lead.wins,'win')}${next ? lead.pts>next.pts ? `, ${lead.pts-next.pts} clear of ${esc(next.name)}` : `, level with ${esc(next.name)} and ahead on differential` : ''}.</p></div>
     <h2 class="sec rc-h">The title race</h2>
     <div class="card tr-card"><div class="tr-plot" id="conPlot"></div>
@@ -3106,10 +3114,10 @@ function renderConstructors(){
       <div class="pill-toggle" role="group" aria-label="Rank teams by">${[['pts','Total points'],['per','Per start']].map(([k,t])=>`<button class="${conMode===k?'on':''}" aria-pressed="${conMode===k}" data-con="${k}">${t}</button>`).join('')}</div></div>
     <div class="card" style="padding:2px 16px">${list.map((t,i)=>`<div class="con-row">
       <div class="con-top"><span class="pos">${i+1}</span>${t.logo?`<img class="team-logo" src="${t.logo}" style="width:26px;height:26px" alt="">`:`<span class="team-dot" style="background:${t.color}"></span>`}
-        <span class="nm">${esc(t.name)}${t.wins?`<span class="win-badge">${t.wins}W</span>`:''}</span><span class="val">${conMode==='per'?t.per.toFixed(1):t.pts}</span></div>
+        <span class="nm">${teamLink(t.name)}${t.wins?`<span class="win-badge">${t.wins}W</span>`:''}</span><span class="val">${conMode==='per'?t.per.toFixed(1):t.pts}</span></div>
       <div class="con-bar" aria-hidden="true">${t.cars.map((c,k)=>`<i style="width:${c.pts/t.pts*t[conMode]/max*100}%;background:${shades[Math.min(k,3)]}"></i>`).join('')}</div>
       <div class="con-cars">${t.cars.map(c=>`<span>${carLink(c.num)}: ${c.pts}</span>`).join('')}<span style="color:#a3abba">${plural(t.starts,'start')}</span></div></div>`).join('')}</div>
-    <p class="note">${conMode==='per'?'Points per start is for comparison. The title goes on total points.':'Teams with more cars get more chances to score. Per start evens that out.'}${loose.length?` Not counted, no team: ${loose.map(n=>'No. '+esc(n)).join(', ')}.`:''}</p>`;
+    <p class="note">${conMode==='per'?'Points per start is for comparison. The title goes on total points.':'Teams with more cars get more chances to score. Per start evens that out.'} Tap a team’s name for its page.${loose.length?` Not counted, no team: ${loose.map(n=>'No. '+esc(n)).join(', ')}.`:''}</p>`;
   view.querySelectorAll('[data-con]').forEach(b=> b.onclick=()=>{ conMode=b.dataset.con; const y=window.scrollY; renderConstructors(); window.scrollTo(0,y); });
   const plot = document.getElementById('conPlot');
   redrawTrend = ()=>{
@@ -3891,7 +3899,7 @@ function renderDriverDetail(num){
         ${logoImg(num,44)}
         <div>
           <h2>${driver? esc(driver) : 'Unnamed Driver'}</h2>
-          <div class="mini" style="margin-top:4px">${team? `<span class="carno-pill" style="border-color:${col};color:${col}">${esc(team)}</span>`:'No team assigned'} · Viewing ${esc(activeSeasonObj().label)} (${esc(activeSeasonObj().year)})</div>
+          <div class="mini" style="margin-top:4px">${team? `<a href="#" class="carno-pill" data-team="${esc(team)}" style="border-color:${col};color:${col};text-decoration:none">${esc(team)}${isPhone()?'\u00a0›':''}</a>`:'No team assigned'} · Viewing ${esc(activeSeasonObj().label)} (${esc(activeSeasonObj().year)})</div>
         </div>
       </div>
     </div>
@@ -3907,7 +3915,9 @@ function renderDriverDetail(num){
     ${activeSeasonObj().races.some(r=>!r.results && r.entries && r.entries.includes(num)) ? `
     <h2 class="sec" style="font-size:20px;margin:26px 0 10px">Upcoming Races</h2>
     ${upcomingList}` : ''}
-    ${isPhone()?careerSection+trackRecordCard(num)+phoneCarNav(num):''}
+    ${isPhone()?careerSection+trackRecordCard(num):''}
+    ${fightCard([num])}
+    ${isPhone()?phoneCarNav(num):''}
   `;
 
   document.getElementById('ddBack').onclick=()=>{
@@ -3967,7 +3977,7 @@ function renderTeams(){
       <td class="hide-sm" data-l="Avg fin">${fmt(row.avgFinish)}</td>
       <td class="hide-sm" data-l="Diff">${row.diff>0?'+':''}${row.diff}</td>
       <td class="hide-sm" data-l="Cars">${row.members.length}</td>
-      <td class="l"><button class="btn ghost sm" data-delteam="${esc(t.name)}" aria-label="Remove team">✕<span class="only-ph">&nbsp;Remove team</span></button></td>
+      <td class="l c-act"><button class="btn sm" data-team="${esc(t.name)}">Team page</button> <button class="btn ghost sm" data-delteam="${esc(t.name)}" aria-label="Remove team">✕<span class="only-ph">&nbsp;Remove team</span></button></td>
     </tr>`;
   }).join('')
     : `<tr><td colspan="8" class="empty" style="padding:26px">No teams yet. Add one below, then assign cars ${isPhone()?'under Cars, Manage cars':'on the Cars tab'}.</td></tr>`;
@@ -3975,7 +3985,7 @@ function renderTeams(){
   view.innerHTML = `
     <div class="flex-head">
       <div><h2 class="sec">Teams</h2>
-        <p class="lead" style="margin:0">${isPhone()?'Combined points, wins and form. Tap a team to change its name, color or logo.':"Combined points, wins, and form. Edit a name by typing in it; click the swatch to change the team's color. That color highlights teammates on the Enter Race screen."}</p>
+        <p class="lead" style="margin:0">${isPhone()?'Combined points, wins and form. Tap a team to open its page or change its name, color or logo.':"Combined points, wins, and form. Edit a name by typing in it; click the swatch to change the team's color. That color highlights teammates on the Enter Race screen."}</p>
       </div>
       <div class="row">
         <input id="newTeam" placeholder="Team name" maxlength="40" style="min-width:160px">
@@ -4039,6 +4049,76 @@ function renderTeams(){
     DB.cars.forEach(c=>{ if(c.team===name) c.team=''; });
     saveDB(); render(); toast('Team removed');
   });
+}
+
+/* ===== TEAM PAGE ===== */
+let teamOpen = null;          // the name of the team being read
+const teamLink = name=> `<a href="#" class="teamlink" data-team="${esc(name)}">${esc(name)}</a>`;
+/* All-time fights of one car, or of a team's cars. A fight between two teammates is listed
+   but left out of the team's record, since it is a win and a loss at once. */
+function fightCard(nums){
+  const list = allFights().filter(f=> nums.includes(f.winner) || nums.includes(f.loser)).reverse(); if(!list.length) return '';
+  const inside = f=> nums.includes(f.winner) && nums.includes(f.loser), out = list.filter(f=>!inside(f));
+  const t = out.filter(f=>f.tie).length, w = out.filter(f=>!f.tie && nums.includes(f.winner)).length, l = out.length-w-t, own = list.length-out.length;
+  const side = (n,lost)=> `<span class="${lost?'lost':''}">${carNo(n)}${nameOf(n)?`<span class="driver-name">${esc(nameOf(n))}</span>`:''}</span>`;
+  const row = f=> `<div class="ft-log"><button class="ft-open" data-rivals="${esc(f.winner)}|${esc(f.loser)}" aria-label="No. ${esc(f.winner)} ${f.tie?'tied':'beat'} No. ${esc(f.loser)}. See the rivalry">${side(f.winner)}<span class="ft-res${f.tie?' tie':''}">${f.tie?'tied':'beat'}</span>${side(f.loser,!f.tie)}</button></div>`;
+  const text = [out.length ? `Won ${w}, lost ${l}${t?`, tied ${t}`:''}.` : '', own ? `${plural(own,'fight')} between teammates${out.length?', not counted in that record':''}.` : ''].filter(Boolean).join(' ');
+  return `<h2 class="sec rc-h">Fights</h2><p class="lead" style="margin-bottom:10px">${text} Every season counts.</p><div class="card" style="padding:4px 12px">${list.map(row).join('')}</div>`;
+}
+function renderTeam(){
+  const s = activeSeasonObj(), t = teamByName(teamOpen), byPoints = s.regularMetric==='points';
+  if(!t){
+    view.innerHTML = `<div class="empty">${teamOpen?`${esc(teamOpen)} isn’t a team in ${esc(s.label)}.`:'Pick a team to see its page.'}<br><br><button class="btn" data-go="teams">All teams</button></div>`;
+    return bindCarLinks();
+  }
+  const cars = DB.cars.filter(c=>c.team===t.name).map(c=>c.num), stand = {}, col = inkColor(safeColor(t.color)), logo = safeLogo(t.logo);
+  phaseStandings('regular').forEach((r,i)=> stand[r.num]={...r, pos:i+1});
+  const ran = cars.filter(n=>stand[n]).sort((a,b)=>stand[a].pos-stand[b].pos), order = [...ran, ...cars.filter(n=>!stand[n]).sort(byCarNum)];
+  const con = byPoints ? constructorData().rows : [], at = con.findIndex(x=>x.name===t.name), me = con[at];
+  // One entry per race the team ran, newest first.
+  const days = ['regular','playoff'].flatMap(phase=> raceTimeline(phase).map(({r,num})=>{
+    const res = r.results.filter(x=>cars.includes(x.num)).sort((a,b)=>a.finish-b.finish);
+    return {r, num, phase, res, pts:res.reduce((q,x)=>q+pointsForFinish(x.finish),0)}; })).filter(d=>d.res.length).reverse();
+  const reg = days.filter(d=>d.phase==='regular').flatMap(d=>d.res), wins = reg.filter(x=>x.finish===1).length;
+  const best = byPoints && days.length>1 ? Math.max(...days.map(d=>d.pts)) : null, bestOnce = days.filter(d=>d.pts===best).length===1;
+  const next = sortedRaces().filter(({r})=>!r.results).map(({r,num})=>({r,num,cars:(r.entries||[]).filter(n=>cars.includes(n))})).filter(x=>x.cars.length);
+  const stat = (k,v)=> `<div class="stat" style="border-left-color:${col}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const ahead = con[at-1], behind = con[at+1];
+  const gap = (a,b)=> a.pts===b.pts ? 'level on points' : plural(Math.abs(a.pts-b.pts),'point');
+  const where = !me ? '' : at===0 ? `Leading the constructors championship${behind?me.pts===behind.pts?`, level on points with ${teamLink(behind.name)}`:`, ${gap(me,behind)} clear of ${teamLink(behind.name)}`:''}.`
+    : `${me.pts===ahead.pts?'Level on points with':gap(me,ahead)+' behind'} ${teamLink(ahead.name)} in ${ordinal(at)}${behind?`, and ${me.pts===behind.pts?'level with':gap(me,behind)+' ahead of'} ${teamLink(behind.name)} in ${ordinal(at+2)}`:''}.`;
+  const finishes = d=> d.res.map(x=>`${isPhone()?'No. '+esc(x.num):carLink(x.num)} ${ordinal(x.finish)}`).join(', ');
+  const tag = d=> bestOnce && d.pts===best ? ' <span class="best-tag">Best day</span>' : '';
+  const nm = n=> carDriver(n) ? esc(carDriver(n)) : 'Unnamed driver';
+  const line = n=>{ const x=stand[n]; return x ? `${plural(x.races,'race')} · ${plural(x.wins,'win')} · avg finish ${fmt(x.avgFinish)}` : 'No races yet'; };
+  const chart = ran.slice(0,TREND_COLORS.length);
+  view.innerHTML = `
+    <button class="dd-back" data-go="teams">← All teams</button>
+    <div class="dd-head" style="border-left:6px solid ${col};padding-left:16px">
+      ${logo?`<img class="team-logo" src="${logo}" style="width:72px;height:72px" alt="">`:''}
+      <div class="dd-meta"><h2>${esc(t.name)}</h2><div class="mini" style="margin-top:6px">${[plural(cars.length,'car'), me?ordinal(at+1)+' of '+con.length+' in constructors':'', esc(s.label)].filter(Boolean).join(' · ')}</div></div>
+    </div>
+    ${reg.length?`<div class="stat-cards" style="margin-top:16px">${byPoints&&me?stat('Points',me.pts):''}${stat('Wins',wins)}${stat('Top fives',reg.filter(x=>x.finish<=5).length)}
+      ${stat('Starts',reg.length)}${stat('Avg finish',fmt(reg.reduce((q,x)=>q+x.finish,0)/reg.length))}${byPoints&&me?stat('Pts per start',me.per.toFixed(1)):''}</div>`:''}
+    ${where?`<p class="rc-story" style="margin-top:0">${where[0].toUpperCase()+where.slice(1)}</p>`:''}
+    <h2 class="sec rc-h">Cars</h2>
+    ${!order.length?'<p class="mini">No cars are on this team yet.</p>': isPhone() ? `<div class="ph-list">${order.map(n=>`<button class="ph-row" data-car="${esc(n)}"><span class="ps">${stand[n]?stand[n].pos:'—'}</span>${phoneNo(n)}<span class="nm${carDriver(n)?'':' none'}">${nm(n)}<small>${line(n)}</small></span>${stand[n]?`<span class="vl">${byPoints?stand[n].pts:fmt(stand[n].avgFinish)}</span>`:''}</button>`).join('')}</div>`
+    : `<div class="card tight"><table class="data"><thead><tr><th class="l">Pos</th><th class="no">No.</th><th class="l">Driver</th>${byPoints?'<th>Pts</th>':''}<th class="l">Season</th></tr></thead>
+      <tbody>${order.map(n=>`<tr><td class="l pos">${stand[n]?stand[n].pos:'—'}</td>${carTd(n)}<td class="l"><span class="dn${carDriver(n)?'':' none'}">${nm(n)}</span></td>${byPoints?`<td class="pts">${stand[n]?stand[n].pts:0}</td>`:''}<td class="l mini">${line(n)}</td></tr>`).join('')}</tbody></table></div>`}
+    ${chart.length?`<div class="flex-head" style="margin:22px 0 10px"><p class="lead" style="margin:0">${trendLead(byPoints)}</p>${trendToggle(byPoints)}</div><div class="card tr-card" id="trBox"></div>`:''}
+    ${days.length?`<h2 class="sec rc-h">Race by race</h2>
+    ${isPhone() ? `<div class="ph-list">${days.map(d=>`<button class="ph-row" data-race-link="${esc(d.r.id)}"><span class="nm">${esc(raceTitle(d.r,d.num))}${tag(d)}<small>${[d.phase==='playoff'?'playoff':'', d.r.date?esc(niceDate(d.r.date)):''].filter(Boolean).join(' · ')}</small><small style="color:var(--steel)">${finishes(d)}</small></span>${byPoints?`<span class="vl">+${d.pts}</span>`:''}<span class="go" aria-hidden="true">›</span></button>`).join('')}</div>`
+    : `<div class="card tight"><table class="data"><thead><tr><th class="l">Race</th><th class="l">Finishes</th>${byPoints?'<th>Pts</th>':''}</tr></thead><tbody>${days.map(d=>`<tr><td class="l"><a href="#" class="carlink" data-race-link="${esc(d.r.id)}">${esc(raceTitle(d.r,d.num))}</a>${tag(d)}${d.phase==='playoff'?' <span class="chip playoff">Playoff</span>':''}${d.r.date?`<br><span class="mini">${esc(niceDate(d.r.date))}</span>`:''}</td><td class="l">${finishes(d)}</td>${byPoints?`<td class="pts">+${d.pts}</td>`:''}</tr>`).join('')}</tbody></table></div>`}`:''}
+    ${next.length?`<details class="rulebox" style="margin-top:22px"><summary>Races to come (${next.length})</summary><div class="body">${next.map(x=>`<p><a href="#" class="carlink" data-race-link="${esc(x.r.id)}"><strong>${esc(raceTitle(x.r,x.num))}</strong></a>${x.r.date?' · '+esc(niceDate(x.r.date)):''}<br>${listNames(x.cars,n=>'No. '+esc(n))}</p>`).join('')}</div></details>`:''}
+    ${fightCard(cars)}
+    <p class="note">These figures cover the cars on the team now, including races they ran before joining.</p>
+    <button class="btn ghost" id="tmEdit" style="margin-top:14px">Edit team</button>`;
+  document.getElementById('tmEdit').onclick = ()=>{ go('teams'); showFold(t.name); };
+  if(chart.length){
+    mountTrend(document.getElementById('trBox'), 'regular', chart.map((num,i)=>({num, color:TREND_COLORS[i]})));
+    bindMetric(()=>{ const y=window.scrollY; renderTeam(); window.scrollTo(0,y); });
+  }
+  bindCarLinks();
 }
 
 /* ===== FIGHTS ===== */
@@ -4320,7 +4400,7 @@ const PHONE_VIEWS = {home:renderHome, schedule:renderPhoneRaces, drivers:renderP
 const PHONE_PAGES = {   // tab: [title, bottom tab it belongs to]
   home:['Racing Series','home'], news:['News','home'], tracks:['Track guides','league'], timeline:['Timeline','league'], schedule:['Races','schedule'], calendar:['Edit schedule','schedule'], enter:['Enter race','schedule'],
   standings:['Standings','standings'], constructors:['Standings','standings'], drivers:['Cars','drivers'], cars:['Manage cars','drivers'],
-  league:['League','league'], teams:['Teams','league'], trends:['Trends','league'], starts:['Starting spots','league'], fights:['Fights','league'],
+  league:['League','league'], teams:['Teams','league'], team:['Team','league'], trends:['Trends','league'], starts:['Starting spots','league'], fights:['Fights','league'],
   rivalries:['Rivalries','league'], trophies:['Trophy room','league'], rules:['Rulebook','league'], data:['Backup and sync','league']};
 const NO_SEASON = ['enter','rules','fights','rivalries'];   // the season makes no difference on these
 
