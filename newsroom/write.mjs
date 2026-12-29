@@ -17,6 +17,7 @@ import { facts, trackFacts, seasonFacts, nextRace, stamp, noteStamp, featureStam
 const MODEL = 'claude-opus-5-6', MAX_PER_RUN = 6, MAX_PER_DAY = 12;
 const COLUMN_DAYS = 3;         // columns on other topics are only written within this many days of a race
 const COLUMNISTS = ['data','opinion','rumor'];      // race reports are the race reporter's, see style.md
+const MAX_PICTURES = 8;        // per story
 const QUIET_MINUTES = 10;      // wait for whoever is entering a race to finish fixing it
 
 export async function loadLeague(sb){
@@ -29,9 +30,10 @@ export async function loadLeague(sb){
       out.push(...data); if(data.length<1000) return out;
     }
   };
-  const [sync, seasons, cars, races, results, fights, drivers] = await Promise.all([
+  const [sync, seasons, cars, races, results, fights, drivers, photos] = await Promise.all([
     all('sync_state'), all('seasons','sort_order','id'), all('season_cars','season_id','car_num'), all('races','season_id','orig_number','id'),
-    all('results','race_id','finish','car_num'), all('fights','id'), all('drivers','car_num')]);
+    all('results','race_id','finish','car_num'), all('fights','id'), all('drivers','car_num'), all('race_photos','created_at','id')]);
+  const photoUrl = p=> sb.storage.from('race-photos').getPublicUrl(p.id+'.jpg').data.publicUrl;
   const num = n=> n==='0.5' ? '0 1/2' : n;       // the same alias index.html uses
   const root = {
     savedAt: sync.find(x=>x.id===1)?.updated_at,
@@ -42,7 +44,7 @@ export async function loadLeague(sb){
         cars: cars.filter(mine).map(c=>({num:num(c.car_num), team:c.team||''})),
         races: races.filter(mine).map(r=>{
           const res = results.filter(x=>x.race_id===r.id).map(x=>({num:num(x.car_num), start:x.start_pos, lap1:x.lap1, lap2:x.lap2, finish:x.finish}));
-          return { id:r.id, name:r.name, type:r.type||'short', date:r.race_date||'', phase:r.phase||'regular', entries:(r.entries||[]).map(num), note:r.note||'', results:res.length?res:null };
+          return { id:r.id, name:r.name, type:r.type||'short', date:r.race_date||'', phase:r.phase||'regular', entries:(r.entries||[]).map(num), note:r.note||'', photos:photos.filter(p=>p.race_id===r.id).map(photoUrl), results:res.length?res:null };
         }),
         fights: fights.filter(mine).map(f=>({winner:num(f.winner), loser:num(f.loser), tie:!!f.tie})) };
     })
@@ -101,11 +103,13 @@ export async function writeStory(client, style, item, stories){
   const desk = x=> x.kind==='feature' ? 'column' : x.kind==='track' ? 'track' : 'race';
   const recent = stories.filter(x=>desk(x)===desk(item) && slot(x)!==slot(item)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const show = x=> [x.headline, x.dek, ...x.body].filter(Boolean).join('\n');
-  const file = JSON.stringify(item.facts(), null, 1);
+  const known = item.facts(), file = JSON.stringify(known, null, 1);
+  // The pictures from the race notes go along with the facts.
+  const withPictures = text=> [...(known.pictures||[]).slice(0,MAX_PICTURES).map(url=>({type:'image', source:{type:'url', url}})), {type:'text', text}];
   const writer = `You are writing as the "${item.writer||WRITER[item.kind]}" writer.`;
   const brief = `Write a ${item.kind}. ${writer}\n\n<facts>\n${file}\n</facts>\n\n<recent_stories>\n${recent.slice(0,4).map(show).join('\n\n---\n\n')}\n</recent_stories>\n\n<older_headlines>\n${recent.slice(4,30).map(x=>x.headline).join('\n')}\n</older_headlines>`;
-  const draft = await ask(client, style, brief);
-  return ask(client, style, `Check this ${item.kind} before it runs. ${writer}\n\n<facts>\n${file}\n</facts>\n\n<draft>\n${JSON.stringify(draft)}\n</draft>\n\nGo through every claim: numbers, places, names, who raced, who did not, firsts, streaks and comparisons. Fix anything the facts do not support, with as little rewriting as you can. In a rumor column, invented gossip is allowed within the rumor writer's rules; anything it says about a result, a standing or a fight must still be true. Return the story. If nothing is wrong, return it unchanged.`);
+  const draft = await ask(client, style, withPictures(brief));
+  return ask(client, style, withPictures(`Check this ${item.kind} before it runs. ${writer}\n\n<facts>\n${file}\n</facts>\n\n<draft>\n${JSON.stringify(draft)}\n</draft>\n\nGo through every claim: numbers, places, names, who raced, who did not, firsts, streaks and comparisons. Fix anything the facts do not support, with as little rewriting as you can. In a rumor column, invented gossip is allowed within the rumor writer's rules; anything it says about a result, a standing or a fight must still be true. Return the story. If nothing is wrong, return it unchanged.`));
 }
 
 export async function run({root, dir, client, now=new Date(), log=console.log}){
