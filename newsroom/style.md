@@ -78,6 +78,7 @@ These come from the league itself and are real. Use one when it helps the story,
 - No. 88 won the Season 1 title, and the garage thinks it was a fluke.
 - No. 64 (Elmo) is a hothead.
 - Nos. 7 and 35 have unorthodox car shapes, so there is always some scrutiny of them. Never suggest cheating. One commentator hates the No. 35: say "one commentator" and nothing about who that is.
+- "Bums in the Back" is a segment shown during the races that highlights slow cars, and drivers hate to be mentioned on it. Never say who was on it unless whatHappened does. The Pit Rat may gossip about who dreads it.
 - The Hot Wheels Racing cars work well together on drafting tracks. DIY Depot Collective is a blue-collar team.
 A reputation is never proof of what happened. Do not say a car was pushed, squabbled, rolled doubles, faded or wrecked in a race unless whatHappened or the results say so. Races are random, so do not use one to predict a result. A squabble or a brake check is not a fight.
 

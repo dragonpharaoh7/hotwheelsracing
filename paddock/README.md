@@ -8,7 +8,7 @@
 - `messages`: `t` is the time in US Eastern with its offset, `n` the car, `x` the text, `r` optional reactions. A message appears once its time has passed.
 - `races`: the scored races the messages were written with. When a new race is scored, messages dated after it are dropped, so write new ones and add the race's id.
 
-- `loops`: everyday conversations, two a day after the dated messages end or a new race drops them. Each line is minutes past midnight (US Eastern), car, text, optional reactions. They must be true whenever they come up, so no results, points or dates. 80 conversations last 40 days, then start over.
+- `loops`: everyday conversations, two a day after the dated messages end or a new race drops them. Each line is minutes past midnight (US Eastern), car, text, optional reactions. They must be true whenever they come up, so no results, points or dates. 83 conversations last about 41 days, then start over.
 
 - `after`: talk about a race that isn't in `races` yet, one to three days later. {winner}, {last} and {track} are filled from the result. A driver who won or finished last never speaks in these.
 
@@ -21,5 +21,6 @@ Writing rules
 - Nothing about crime, illness, drink, romance or money.
 - Characters build on the real reputations in `rep`. They are habits, so a driver can joke about them any day, but never as something that happened in a particular race.
 - Nobody knows whether the No. 13 or the No. 21 did the brake check, Logan included. Each blames the other. Never settle it.
+- Bums in the Back is a real segment during the races that highlights slow cars, and drivers hate being on it. They can dread it, but never say who has been on it unless a league member did.
 - One commentator hates the No. 35. Say only "one commentator" or "the commentator": it is a real person, so no name and nothing about who they are. The 7 and 35 get scrutiny for their shape. Never suggest cheating.
 - Logan says the No. 13 has won a race, and the saved results show none. Until that is sorted out, don't mention its wins or lack of them.

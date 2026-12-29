@@ -996,6 +996,10 @@
     ],
     "off": [
      [
+      "Are you worried about Bums in the Back?",
+      "is that on now"
+     ],
+     [
       "Why are you always late?",
       "i’m not late i’m early for the next one"
      ],
@@ -1381,6 +1385,10 @@
     ],
     "off": [
      [
+      "Do you ever watch Bums in the Back?",
+      "From behind the sofa. I’ve set a goal of coming out from behind the sofa."
+     ],
+     [
       "What’s your goal for this interview?",
       "Finish it without saying “um”. Um."
      ],
@@ -1474,6 +1482,10 @@
      ]
     ],
     "off": [
+     [
+      "What do you make of Bums in the Back?",
+      "I do not say its name. Neither should you."
+     ],
      [
       "What do you talk about in the carpool?",
       "I say “I’ll be back” when I get out. Then I forget my bag, so it’s true."
@@ -2367,6 +2379,34 @@
    }
   },
   {
+   "t": "2026-12-31T14:30:00-05:00",
+   "n": "98",
+   "x": "new year’s wish: nobody from this chat on bums in the back"
+  },
+  {
+   "t": "2026-12-31T14:31:00-05:00",
+   "n": "90",
+   "x": "Please"
+  },
+  {
+   "t": "2026-12-31T14:31:00-05:00",
+   "n": "15",
+   "x": "Please"
+  },
+  {
+   "t": "2026-12-31T14:32:00-05:00",
+   "n": "6",
+   "x": "I don’t watch it."
+  },
+  {
+   "t": "2026-12-31T14:33:00-05:00",
+   "n": "98",
+   "x": "he watches it through his fingers",
+   "r": {
+    "😂": 23
+   }
+  },
+  {
    "t": "2026-12-31T17:01:00-05:00",
    "n": "20",
    "x": "anybody got plans tonight"
@@ -2745,6 +2785,18 @@
  "loops": [
   [
    [
+    840,
+    "40",
+    "has richard gone past yet"
+   ],
+   [
+    841,
+    "1",
+    "Twice"
+   ]
+  ],
+  [
+   [
     301,
     "5",
     "Morning"
@@ -2779,36 +2831,6 @@
   ],
   [
    [
-    735,
-    "7",
-    "Hot Wheels lunch?"
-   ],
-   [
-    736,
-    "68",
-    "Going."
-   ],
-   [
-    736,
-    "44",
-    "going"
-   ],
-   [
-    737,
-    "1",
-    "Why do we walk everywhere in a line"
-   ],
-   [
-    738,
-    "44",
-    "it’s faster",
-    {
-     "😂": 18
-    }
-   ]
-  ],
-  [
-   [
     1100,
     "35",
     "Found a 10mm"
@@ -2825,6 +2847,18 @@
     {
      "😂": 9
     }
+   ]
+  ],
+  [
+   [
+    555,
+    "3",
+    "morning elmo"
+   ],
+   [
+    556,
+    "64",
+    "WHAT THAT SUPPOSED TO MEAN"
    ]
   ],
   [
@@ -2866,23 +2900,6 @@
   ],
   [
    [
-    675,
-    "68",
-    "Reminder: the 41 and the 45 do not share a ramp."
-   ],
-   [
-    700,
-    "40",
-    "which ramp"
-   ],
-   [
-    701,
-    "68",
-    "We used to have two, Larry."
-   ]
-  ],
-  [
-   [
     850,
     "4",
     "Does anyone want to talk about tires"
@@ -2891,6 +2908,31 @@
     871,
     "4",
     "Okay"
+   ]
+  ],
+  [
+   [
+    1215,
+    "96",
+    "Ran Url’s title through the spreadsheet"
+   ],
+   [
+    1216,
+    "15",
+    "And?"
+   ],
+   [
+    1217,
+    "96",
+    "It says fluke"
+   ],
+   [
+    1410,
+    "88",
+    "what’s a spreadsheet",
+    {
+     "💀": 14
+    }
    ]
   ],
   [
@@ -2937,23 +2979,6 @@
   ],
   [
    [
-    870,
-    "17",
-    "I’ve offered to sit down with the 9 and the 19"
-   ],
-   [
-    871,
-    "20",
-    "and"
-   ],
-   [
-    880,
-    "17",
-    "They’re arguing about the chairs"
-   ]
-  ],
-  [
-   [
     780,
     "8",
     "Who ate my chips"
@@ -2970,6 +2995,33 @@
     {
      "👀": 14
     }
+   ]
+  ],
+  [
+   [
+    790,
+    "21",
+    "how does the 2001 roll that many doubles"
+   ],
+   [
+    792,
+    "35",
+    "Good dice"
+   ],
+   [
+    792,
+    "20",
+    "good wrist"
+   ],
+   [
+    794,
+    "13",
+    "Good stars"
+   ],
+   [
+    795,
+    "21",
+    "ok so nobody knows"
    ]
   ],
   [
@@ -3003,26 +3055,6 @@
   ],
   [
    [
-    1000,
-    "6",
-    "I’ve always said I get there under my own power."
-   ],
-   [
-    1003,
-    "98",
-    "read that back to yourself"
-   ],
-   [
-    1009,
-    "75",
-    "You are most welcome, Wyndam. Regards, Sir John Maxwell Remington",
-    {
-     "😂": 20
-    }
-   ]
-  ],
-  [
-   [
     300,
     "97",
     "Morning."
@@ -3036,6 +3068,36 @@
     303,
     "97",
     "Morning."
+   ]
+  ],
+  [
+   [
+    735,
+    "7",
+    "Hot Wheels lunch?"
+   ],
+   [
+    736,
+    "68",
+    "Going."
+   ],
+   [
+    736,
+    "44",
+    "going"
+   ],
+   [
+    737,
+    "1",
+    "Why do we walk everywhere in a line"
+   ],
+   [
+    738,
+    "44",
+    "it’s faster",
+    {
+     "😂": 18
+    }
    ]
   ],
   [
@@ -3077,23 +3139,6 @@
   ],
   [
    [
-    950,
-    "21",
-    "whoever braked. just say it. no one will be mad"
-   ],
-   [
-    958,
-    "13",
-    "Go ahead, Cleetus"
-   ],
-   [
-    959,
-    "21",
-    "I’M ASKING YOU"
-   ]
-  ],
-  [
-   [
     905,
     "98",
     "door update: they’ve ordered a bigger door"
@@ -3107,6 +3152,23 @@
     918,
     "98",
     "it’s a matter of the letter W"
+   ]
+  ],
+  [
+   [
+    675,
+    "68",
+    "Reminder: the 41 and the 45 do not share a ramp."
+   ],
+   [
+    700,
+    "40",
+    "which ramp"
+   ],
+   [
+    701,
+    "68",
+    "We used to have two, Larry."
    ]
   ],
   [
@@ -3143,41 +3205,6 @@
   ],
   [
    [
-    905,
-    "35",
-    "Had the commentary on. He’s started on my car again"
-   ],
-   [
-    906,
-    "44",
-    "what did he say"
-   ],
-   [
-    907,
-    "35",
-    "“That thing”"
-   ],
-   [
-    909,
-    "35",
-    "It’s got a name"
-   ],
-   [
-    910,
-    "21",
-    "what’s its name"
-   ],
-   [
-    925,
-    "35",
-    "I’ll think of one",
-    {
-     "😂": 19
-    }
-   ]
-  ],
-  [
-   [
     1080,
     "10",
     "I’d like to submit something for the record"
@@ -3194,6 +3221,23 @@
     {
      "🎄": 15
     }
+   ]
+  ],
+  [
+   [
+    870,
+    "17",
+    "I’ve offered to sit down with the 9 and the 19"
+   ],
+   [
+    871,
+    "20",
+    "and"
+   ],
+   [
+    880,
+    "17",
+    "They’re arguing about the chairs"
    ]
   ],
   [
@@ -3237,23 +3281,6 @@
   ],
   [
    [
-    660,
-    "07",
-    "Measuring the 7 and the 35 this afternoon. Routine."
-   ],
-   [
-    662,
-    "1",
-    "You did them yesterday"
-   ],
-   [
-    663,
-    "07",
-    "They were that shape yesterday as well."
-   ]
-  ],
-  [
-   [
     1180,
     "94",
     "I’ll be back."
@@ -3269,6 +3296,26 @@
     "The shop. We need milk.",
     {
      "😂": 17
+    }
+   ]
+  ],
+  [
+   [
+    1000,
+    "6",
+    "I’ve always said I get there under my own power."
+   ],
+   [
+    1003,
+    "98",
+    "read that back to yourself"
+   ],
+   [
+    1009,
+    "75",
+    "You are most welcome, Wyndam. Regards, Sir John Maxwell Remington",
+    {
+     "😂": 20
     }
    ]
   ],
@@ -3303,28 +3350,6 @@
   ],
   [
    [
-    1060,
-    "35",
-    "What if I wrote to the commentator"
-   ],
-   [
-    1062,
-    "3",
-    "i have cards"
-   ],
-   [
-    1063,
-    "35",
-    "He should be sending me one"
-   ],
-   [
-    1064,
-    "3",
-    "i can do that too"
-   ]
-  ],
-  [
-   [
     705,
     "43",
     "Just checking. Does anyone know my name"
@@ -3338,6 +3363,23 @@
     720,
     "43",
     "Thank you, Cleetus"
+   ]
+  ],
+  [
+   [
+    950,
+    "21",
+    "whoever braked. just say it. no one will be mad"
+   ],
+   [
+    958,
+    "13",
+    "Go ahead, Cleetus"
+   ],
+   [
+    959,
+    "21",
+    "I’M ASKING YOU"
    ]
   ],
   [
@@ -3374,18 +3416,6 @@
   ],
   [
    [
-    765,
-    "7",
-    "Someone’s left a ruler on my car"
-   ],
-   [
-    767,
-    "92",
-    "That’s mine. Sorry. I couldn’t not look"
-   ]
-  ],
-  [
-   [
     580,
     "07",
     "Whoever is parked across the line in bay 4, that’s section 2."
@@ -3394,6 +3424,41 @@
     584,
     "40",
     "there’s a line?"
+   ]
+  ],
+  [
+   [
+    905,
+    "35",
+    "Had the commentary on. He’s started on my car again"
+   ],
+   [
+    906,
+    "44",
+    "what did he say"
+   ],
+   [
+    907,
+    "35",
+    "“That thing”"
+   ],
+   [
+    909,
+    "35",
+    "It’s got a name"
+   ],
+   [
+    910,
+    "21",
+    "what’s its name"
+   ],
+   [
+    925,
+    "35",
+    "I’ll think of one",
+    {
+     "😂": 19
+    }
    ]
   ],
   [
@@ -3430,33 +3495,6 @@
   ],
   [
    [
-    720,
-    "20",
-    "lunch"
-   ],
-   [
-    721,
-    "21",
-    "what’ve you got"
-   ],
-   [
-    721,
-    "20",
-    "sandwich"
-   ],
-   [
-    722,
-    "10",
-    "Sandwich"
-   ],
-   [
-    723,
-    "17",
-    "Same sandwich! I love this team"
-   ]
-  ],
-  [
-   [
     620,
     "20",
     "who moved my tape measure"
@@ -3473,6 +3511,23 @@
     {
      "😂": 14
     }
+   ]
+  ],
+  [
+   [
+    660,
+    "07",
+    "Measuring the 7 and the 35 this afternoon. Routine."
+   ],
+   [
+    662,
+    "1",
+    "You did them yesterday"
+   ],
+   [
+    663,
+    "07",
+    "They were that shape yesterday as well."
    ]
   ],
   [
@@ -3529,6 +3584,28 @@
     1131,
     "300",
     "already got the hat"
+   ]
+  ],
+  [
+   [
+    1060,
+    "35",
+    "What if I wrote to the commentator"
+   ],
+   [
+    1062,
+    "3",
+    "i have cards"
+   ],
+   [
+    1063,
+    "35",
+    "He should be sending me one"
+   ],
+   [
+    1064,
+    "3",
+    "i can do that too"
    ]
   ],
   [
@@ -3595,6 +3672,18 @@
   ],
   [
    [
+    765,
+    "7",
+    "Someone’s left a ruler on my car"
+   ],
+   [
+    767,
+    "92",
+    "That’s mine. Sorry. I couldn’t not look"
+   ]
+  ],
+  [
+   [
     960,
     "5",
     "Heading to bed"
@@ -3644,6 +3733,31 @@
   ],
   [
    [
+    1110,
+    "90",
+    "What are the odds of a slow car not being on Bums in the Back"
+   ],
+   [
+    1112,
+    "96",
+    "I have a spreadsheet for that"
+   ],
+   [
+    1113,
+    "90",
+    "And?"
+   ],
+   [
+    1114,
+    "96",
+    "Don’t be slow",
+    {
+     "😂": 21
+    }
+   ]
+  ],
+  [
+   [
     545,
     "1",
     "Dan has put a photo of Ann Arbor on our shared door"
@@ -3657,28 +3771,6 @@
     548,
     "1",
     "It’s the door, Dan. It’s the size of the door"
-   ]
-  ],
-  [
-   [
-    360,
-    "20",
-    "clocking in"
-   ],
-   [
-    360,
-    "10",
-    "Clocked in"
-   ],
-   [
-    361,
-    "21",
-    "clocked in. why is it dark"
-   ],
-   [
-    362,
-    "17",
-    "Good morning, team!"
    ]
   ],
   [
@@ -3717,6 +3809,28 @@
   ],
   [
    [
+    830,
+    "8",
+    "Bums in the Back viewing party at mine. I’ve got chips"
+   ],
+   [
+    832,
+    "94",
+    "I will not be attending."
+   ],
+   [
+    833,
+    "99",
+    "Nobody’s attending, Bud"
+   ],
+   [
+    835,
+    "8",
+    "More chips then"
+   ]
+  ],
+  [
+   [
     650,
     "8",
     "Brought dip"
@@ -3730,26 +3844,6 @@
     652,
     "8",
     "Never mind, there’s always chips"
-   ]
-  ],
-  [
-   [
-    1090,
-    "16",
-    "You started the dishes, Fernando."
-   ],
-   [
-    1092,
-    "300",
-    "thanks!! felt really good about the start"
-   ],
-   [
-    1093,
-    "16",
-    "I said started.",
-    {
-     "😂": 15
-    }
    ]
   ],
   [
@@ -3791,6 +3885,26 @@
   ],
   [
    [
+    1020,
+    "64",
+    "IF ELMO ON BUMS IN BACK ELMO WANT NAME OF CAMERA MAN"
+   ],
+   [
+    1023,
+    "68",
+    "There isn’t a camera man, Elmo."
+   ],
+   [
+    1024,
+    "64",
+    "WHO HOLD CAMERA",
+    {
+     "👀": 18
+    }
+   ]
+  ],
+  [
+   [
     690,
     "16",
     "Has everyone paid into the coffee tin?"
@@ -3804,18 +3918,6 @@
     694,
     "16",
     "It’s a coffee tin, Junior."
-   ]
-  ],
-  [
-   [
-    640,
-    "75",
-    "I have pushed a trolley the full length of the building. No thanks are necessary. Regards, Sir John Maxwell Remington"
-   ],
-   [
-    644,
-    "68",
-    "It wasn’t stuck, Sir John. It was parked."
    ]
   ],
   [
@@ -3854,6 +3956,33 @@
   ],
   [
    [
+    720,
+    "20",
+    "lunch"
+   ],
+   [
+    721,
+    "21",
+    "what’ve you got"
+   ],
+   [
+    721,
+    "20",
+    "sandwich"
+   ],
+   [
+    722,
+    "10",
+    "Sandwich"
+   ],
+   [
+    723,
+    "17",
+    "Same sandwich! I love this team"
+   ]
+  ],
+  [
+   [
     990,
     "13",
     "The stars say take it easy today"
@@ -3874,31 +4003,6 @@
   ],
   [
    [
-    600,
-    "13",
-    "Setting off for the kitchen"
-   ],
-   [
-    601,
-    "8",
-    "Save you some chips?"
-   ],
-   [
-    655,
-    "13",
-    "Nearly there"
-   ],
-   [
-    656,
-    "8",
-    "Take your time, Luke",
-    {
-     "💛": 17
-    }
-   ]
-  ],
-  [
-   [
     565,
     "26",
     "there’s still tinsel in my wheels"
@@ -3907,6 +4011,28 @@
     567,
     "46",
     "You’re WELCOME ha ha"
+   ]
+  ],
+  [
+   [
+    360,
+    "20",
+    "clocking in"
+   ],
+   [
+    360,
+    "10",
+    "Clocked in"
+   ],
+   [
+    361,
+    "21",
+    "clocked in. why is it dark"
+   ],
+   [
+    362,
+    "17",
+    "Good morning, team!"
    ]
   ],
   [
@@ -3953,21 +4079,29 @@
   ],
   [
    [
-    840,
-    "40",
-    "has richard gone past yet"
-   ],
-   [
-    841,
-    "1",
-    "Twice"
+    1045,
+    "88",
+    "sorry missed this. yes"
    ]
   ],
   [
    [
-    1045,
-    "88",
-    "sorry missed this. yes"
+    1090,
+    "16",
+    "You started the dishes, Fernando."
+   ],
+   [
+    1092,
+    "300",
+    "thanks!! felt really good about the start"
+   ],
+   [
+    1093,
+    "16",
+    "I said started.",
+    {
+     "😂": 15
+    }
    ]
   ],
   [
@@ -4004,18 +4138,6 @@
   ],
   [
    [
-    555,
-    "3",
-    "morning elmo"
-   ],
-   [
-    556,
-    "64",
-    "WHAT THAT SUPPOSED TO MEAN"
-   ]
-  ],
-  [
-   [
     1170,
     "11",
     "Quiet tonight"
@@ -4024,6 +4146,18 @@
     1171,
     "47",
     "That’s me. I’ve turned it off"
+   ]
+  ],
+  [
+   [
+    640,
+    "75",
+    "I have pushed a trolley the full length of the building. No thanks are necessary. Regards, Sir John Maxwell Remington"
+   ],
+   [
+    644,
+    "68",
+    "It wasn’t stuck, Sir John. It was parked."
    ]
   ],
   [
@@ -4062,31 +4196,6 @@
   ],
   [
    [
-    1215,
-    "96",
-    "Ran Url’s title through the spreadsheet"
-   ],
-   [
-    1216,
-    "15",
-    "And?"
-   ],
-   [
-    1217,
-    "96",
-    "It says fluke"
-   ],
-   [
-    1410,
-    "88",
-    "what’s a spreadsheet",
-    {
-     "💀": 14
-    }
-   ]
-  ],
-  [
-   [
     1320,
     "64",
     "ELMO THINK LARRY IS OKAY SOMETIMES"
@@ -4102,6 +4211,31 @@
     "ELMO TAKE IT BACK",
     {
      "💔": 19
+    }
+   ]
+  ],
+  [
+   [
+    600,
+    "13",
+    "Setting off for the kitchen"
+   ],
+   [
+    601,
+    "8",
+    "Save you some chips?"
+   ],
+   [
+    655,
+    "13",
+    "Nearly there"
+   ],
+   [
+    656,
+    "8",
+    "Take your time, Luke",
+    {
+     "💛": 17
     }
    ]
   ],
@@ -4127,33 +4261,6 @@
     718,
     "5",
     "That’s how it starts"
-   ]
-  ],
-  [
-   [
-    790,
-    "21",
-    "how does the 2001 roll that many doubles"
-   ],
-   [
-    792,
-    "35",
-    "Good dice"
-   ],
-   [
-    792,
-    "20",
-    "good wrist"
-   ],
-   [
-    794,
-    "13",
-    "Good stars"
-   ],
-   [
-    795,
-    "21",
-    "ok so nobody knows"
    ]
   ],
   [
