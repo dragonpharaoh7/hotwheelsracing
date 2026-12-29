@@ -29,6 +29,17 @@
    "bad": [
     "Hm.",
     "Mm…"
+   ],
+   "radio": [
+    [
+     "Mm!"
+    ],
+    [
+     "Mm."
+    ],
+    [
+     "Hm."
+    ]
    ]
   },
   "1": {
@@ -44,6 +55,20 @@
    "bad": [
     "Before Dan says anything: I know.",
     "I’d like to blame Dan but Dan wasn’t involved."
+   ],
+   "radio": [
+    [
+     "Tell Dan I can see him in the mirror.",
+     "7"
+    ],
+    [
+     "If Dan just went by, don’t tell me.",
+     "7"
+    ],
+    [
+     "Is Dan ahead or behind? Asking for no reason.",
+     "7"
+    ]
    ]
   },
   "2": {
@@ -59,6 +84,17 @@
    "bad": [
     "I’ve got a list. It got longer.",
     "Somebody cut in. I know who. I know where they park."
+   ],
+   "radio": [
+    [
+     "That’s one off the list."
+    ],
+    [
+     "I saw who that was."
+    ],
+    [
+     "Remind me who’s in front of me. By name."
+    ]
    ]
   },
   "03": {
@@ -74,6 +110,17 @@
    "bad": [
     "Something on that car is out of stock.",
     "Wrong aisle all day."
+   ],
+   "radio": [
+    [
+     "New part’s working."
+    ],
+    [
+     "Which bolt is that supposed to be?"
+    ],
+    [
+     "I can smell something. It’s fine, it’s aisle 7."
+    ]
    ]
   },
   "3": {
@@ -89,6 +136,17 @@
    "bad": [
     "ok who do i need to apologize to",
     "starting a new box of cards"
+   ],
+   "radio": [
+    [
+     "passed him clean!! you all saw that!!"
+    ],
+    [
+     "i’m giving everybody lots of room"
+    ],
+    [
+     "sorry. not for anything yet. just sorry"
+    ]
    ]
   },
   "4": {
@@ -104,6 +162,17 @@
    "bad": [
     "It was not the tires. I checked the tires.",
     "I want to talk about it but nobody will like the topic."
+   ],
+   "radio": [
+    [
+     "Tires. I told you."
+    ],
+    [
+     "I’m not saying it’s the tires."
+    ],
+    [
+     "How do the tires look from there?"
+    ]
    ]
   },
   "5": {
@@ -119,6 +188,17 @@
    "bad": [
     "Going to bed. It’s 6 p.m.",
     "Knew it was a bad sign when I slept past 5."
+   ],
+   "radio": [
+    [
+     "Wide awake!"
+    ],
+    [
+     "Did I miss my nap for this?"
+    ],
+    [
+     "What time is lunch?"
+    ]
    ]
   },
   "6": {
@@ -134,6 +214,18 @@
    "bad": [
     "We will not be putting that one on the door.",
     "I’ve asked for the photographs back."
+   ],
+   "radio": [
+    [
+     "Make a note of that one for the door."
+    ],
+    [
+     "There’s no need to write that down."
+    ],
+    [
+     "Is Remington near me? Don’t answer that.",
+     "75"
+    ]
    ]
   },
   "07": {
@@ -149,6 +241,17 @@
    "bad": [
     "I’ve reviewed it and it was my fault.",
     "Section 9 covers this. It’s titled “Acceptance”."
+   ],
+   "radio": [
+    [
+     "Legal pass. Section 6."
+    ],
+    [
+     "I’ll allow it."
+    ],
+    [
+     "Reminder that the line at turn three is a line."
+    ]
    ]
   },
   "7": {
@@ -164,6 +267,17 @@
    "bad": [
     "Nobody mention this one. Mention Ann Arbor.",
     "We all have days that aren’t Ann Arbor."
+   ],
+   "radio": [
+    [
+     "This is just how it started at Ann Arbor."
+    ],
+    [
+     "It didn’t go like this at Ann Arbor."
+    ],
+    [
+     "Can I talk about Ann Arbor or are we busy?"
+    ]
    ]
   },
   "8": {
@@ -179,6 +293,17 @@
    "bad": [
     "Eating my feelings. They’re sour cream and onion.",
     "Went straight to the emergency bag."
+   ],
+   "radio": [
+    [
+     "Go on, open the chips."
+    ],
+    [
+     "Close the chips."
+    ],
+    [
+     "Who’s got the chips?"
+    ]
    ]
   },
   "10": {
@@ -194,6 +319,17 @@
    "bad": [
     "Adding this to the footage.",
     "I’ve got no footage of this and I don’t want any."
+   ],
+   "radio": [
+    [
+     "Are we filming this?"
+    ],
+    [
+     "Stop filming."
+    ],
+    [
+     "Is anybody wrecking behind me? Just checking."
+    ]
    ]
   },
   "11": {
@@ -209,6 +345,17 @@
    "bad": [
     "Still a nice day.",
     "Pleasant enough."
+   ],
+   "radio": [
+    [
+     "Lovely."
+    ],
+    [
+     "Oh well, lovely view of the bumper."
+    ],
+    [
+     "All good here."
+    ]
    ]
   },
   "13": {
@@ -224,6 +371,17 @@
    "bad": [
     "I’m not superstitious but I am moving shelf again.",
     "Mercury. I’m not saying anything else."
+   ],
+   "radio": [
+    [
+     "Told you it was a good shelf."
+    ],
+    [
+     "It’s the shelf. I knew it."
+    ],
+    [
+     "Can anyone see Venus from there?"
+    ]
    ]
   },
   "15": {
@@ -239,6 +397,20 @@
    "bad": [
     "Don’t show Thomas.",
     "If Thomas asks, my phone’s off."
+   ],
+   "radio": [
+    [
+     "Where’s Thomas? Tell me he saw that.",
+     "96"
+    ],
+    [
+     "Do not tell Thomas.",
+     "96"
+    ],
+    [
+     "What’s Thomas running?",
+     "96"
+    ]
    ]
   },
   "16": {
@@ -254,6 +426,19 @@
    "bad": [
     "It was Junior. I don’t care if Junior was there.",
     "We’ll discuss this at the family meeting."
+   ],
+   "radio": [
+    [
+     "That’s for the family."
+    ],
+    [
+     "Fernando, was that you?",
+     "300"
+    ],
+    [
+     "Eyes on Junior, please. Always eyes on Junior.",
+     "3"
+    ]
    ]
   },
   "17": {
@@ -269,6 +454,18 @@
    "bad": [
     "Nobody at DIY Depot is to bring this up.",
     "Let’s all focus on how well everybody else did."
+   ],
+   "radio": [
+    [
+     "Sorry, fellas. Love you, fellas."
+    ],
+    [
+     "No, no, after you. That’s fine."
+    ],
+    [
+     "Everybody at DIY Depot okay out here?",
+     "20"
+    ]
    ]
   },
   "20": {
@@ -284,6 +481,17 @@
    "bad": [
     "Going to need a bigger clamp.",
     "Measured once. That was my mistake."
+   ],
+   "radio": [
+    [
+     "Fits like a glue-up."
+    ],
+    [
+     "Something’s out of square."
+    ],
+    [
+     "How much further? In inches."
+    ]
    ]
   },
   "21": {
@@ -299,6 +507,17 @@
    "bad": [
     "how. genuinely how",
     "why is it always the back. is there a reason"
+   ],
+   "radio": [
+    [
+     "got him! who was that?"
+    ],
+    [
+     "who was THAT"
+    ],
+    [
+     "quick question. not about racing"
+    ]
    ]
   },
   "33": {
@@ -314,6 +533,17 @@
    "bad": [
     "whoops",
     "oh"
+   ],
+   "radio": [
+    [
+     "oh nice"
+    ],
+    [
+     "oh"
+    ],
+    [
+     "hi"
+    ]
    ]
   },
   "35": {
@@ -329,6 +559,17 @@
    "bad": [
     "Something came off. Not telling you what until I find it.",
     "I’ve got two bolts left over and no idea."
+   ],
+   "radio": [
+    [
+     "It’s holding! Nobody touch anything!"
+    ],
+    [
+     "Something just went “tink”."
+    ],
+    [
+     "Has anybody checked under the seat for my 10mm?"
+    ]
    ]
   },
   "40": {
@@ -344,6 +585,17 @@
    "bad": [
     "has it started",
     "sorry i’m late. oh i was in it"
+   ],
+   "radio": [
+    [
+     "i passed someone. are we allowed to"
+    ],
+    [
+     "wait has it started"
+    ],
+    [
+     "which lap is this"
+    ]
    ]
   },
   "43": {
@@ -359,6 +611,17 @@
    "bad": [
     "For once I’m glad nobody knows who I am.",
     "Put it down as No. 34. Nobody checks."
+   ],
+   "radio": [
+    [
+     "Tell them my name! Oh. Right."
+    ],
+    [
+     "Good thing nobody knows who I am."
+    ],
+    [
+     "Does my number look all right?"
+    ]
    ]
   },
   "44": {
@@ -374,6 +637,17 @@
    "bad": [
     "it happens",
     "eh"
+   ],
+   "radio": [
+    [
+     "yep"
+    ],
+    [
+     "nah"
+    ],
+    [
+     "cruising"
+    ]
    ]
   },
   "46": {
@@ -389,6 +663,17 @@
    "bad": [
     "Ha. Ha.",
     "Knock knock. Never mind."
+   ],
+   "radio": [
+    [
+     "HA ha! Bye!"
+    ],
+    [
+     "Ha. Funny. Very funny."
+    ],
+    [
+     "Knock knock. Knock knock. Is this thing on?"
+    ]
    ]
   },
   "47": {
@@ -404,6 +689,17 @@
    "bad": [
     "You could all hear that, right?",
     "It’s stopped making the noise. That was the problem."
+   ],
+   "radio": [
+    [
+     "It squeaks LESS when I’m going fast!"
+    ],
+    [
+     "Hear that? That’s new."
+    ],
+    [
+     "You can hear that, right?"
+    ]
    ]
   },
   "64": {
@@ -419,6 +715,18 @@
    "bad": [
     "ELMO GOING FOR A WALK",
     "ELMO NEED MINUTE"
+   ],
+   "radio": [
+    [
+     "ELMO COMING THROUGH"
+    ],
+    [
+     "ELMO SAW THAT. ELMO REMEMBER THAT"
+    ],
+    [
+     "WHERE LARRY",
+     "40"
+    ]
    ]
   },
   "68": {
@@ -434,6 +742,17 @@
    "bad": [
     "Someone left the lights on in bay 3. That’s all I have to say about today.",
     "It happens. I’ve got the kettle on."
+   ],
+   "radio": [
+    [
+     "Nicely done. Mind the paint."
+    ],
+    [
+     "No harm done. Did I lock bay 2?"
+    ],
+    [
+     "Everyone’s doing very well."
+    ]
    ]
   },
   "75": {
@@ -449,6 +768,20 @@
    "bad": [
     "I should prefer not to discuss it. Regards, Sir John Maxwell Remington",
     "I blame the hour. Regards, Sir John Maxwell Remington"
+   ],
+   "radio": [
+    [
+     "Onward. Regards, Sir John Maxwell Remington",
+     "75"
+    ],
+    [
+     "A temporary setback. Regards, Sir John Maxwell Remington",
+     "75"
+    ],
+    [
+     "Is one obliged to say “over”? Regards, Sir John Maxwell Remington",
+     "75"
+    ]
    ]
   },
   "88": {
@@ -464,6 +797,17 @@
    "bad": [
     "loading",
     "what happened on lap 1"
+   ],
+   "radio": [
+    [
+     "did we go green"
+    ],
+    [
+     "are they passing me or am i parked"
+    ],
+    [
+     "copy on that thing from lap 1"
+    ]
    ]
   },
   "90": {
@@ -479,6 +823,17 @@
    "bad": [
     "Still within the margin of error.",
     "I’ve lowered the target."
+   ],
+   "radio": [
+    [
+     "That’s today’s goal done!"
+    ],
+    [
+     "New goal. Stay in front of one car."
+    ],
+    [
+     "What’s last pay again?"
+    ]
    ]
   },
   "92": {
@@ -494,6 +849,17 @@
    "bad": [
     "Off by a hair. Several hairs.",
     "Something’s crooked. I’ll find it."
+   ],
+   "radio": [
+    [
+     "Straight past. Dead straight."
+    ],
+    [
+     "I’m a hair off."
+    ],
+    [
+     "Is that wall level?"
+    ]
    ]
   },
   "94": {
@@ -509,6 +875,17 @@
    "bad": [
     "This was not the comeback. The comeback is later.",
     "I will be back. Not today."
+   ],
+   "radio": [
+    [
+     "The comeback has begun!"
+    ],
+    [
+     "The comeback is paused."
+    ],
+    [
+     "Tell my carpool I may be late."
+    ]
    ]
   },
   "96": {
@@ -524,6 +901,18 @@
    "bad": [
     "Tommy doesn’t need to see this one.",
     "The spreadsheet has a hidden column for these."
+   ],
+   "radio": [
+    [
+     "Did Tommy see that? Put it in the spreadsheet.",
+     "15"
+    ],
+    [
+     "Leave that out of the spreadsheet."
+    ],
+    [
+     "How many points is this right now?"
+    ]
    ]
   },
   "97": {
@@ -539,6 +928,17 @@
    "bad": [
     "Bad patch.",
     "Rain in it."
+   ],
+   "radio": [
+    [
+     "Yep."
+    ],
+    [
+     "Hm."
+    ],
+    [
+     "Good dirt here."
+    ]
    ]
   },
   "98": {
@@ -554,6 +954,17 @@
    "bad": [
     "Nobody asked, and I’m grateful.",
     "heard they’re using my half of the door for storage"
+   ],
+   "radio": [
+    [
+     "word is I’m quicker than one of the other two"
+    ],
+    [
+     "don’t tell the other two"
+    ],
+    [
+     "what are the other two saying about me"
+    ]
    ]
   },
   "99": {
@@ -569,6 +980,17 @@
    "bad": [
     "That’s third if you count from the back and squint.",
     "There’s no frame for that."
+   ],
+   "radio": [
+    [
+     "Is that third? Is this third?"
+    ],
+    [
+     "I liked it better further up."
+    ],
+    [
+     "How far to third?"
+    ]
    ]
   },
   "300": {
@@ -584,6 +1006,20 @@
    "bad": [
     "larry’s not talking to me. it’s nice",
     "i’m taking the hat off for a bit"
+   ],
+   "radio": [
+    [
+     "LARRY DID YOU SEE",
+     "16"
+    ],
+    [
+     "larry don’t look",
+     "16"
+    ],
+    [
+     "larry am i a son if i win",
+     "16"
+    ]
    ]
   },
   "26": {
@@ -599,6 +1035,20 @@
    "bad": [
     "Fine. It’s fine.",
     "Don’t tell Rusty."
+   ],
+   "radio": [
+    [
+     "Was that Rusty? Tell me it was Rusty.",
+     "2"
+    ],
+    [
+     "If that was Rusty I’m going home.",
+     "2"
+    ],
+    [
+     "Where’s Rusty?",
+     "2"
+    ]
    ]
   }
  },

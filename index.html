@@ -353,6 +353,16 @@
   .ct-r{display:flex;gap:6px;margin-top:5px} .ct-r span{padding:1px 8px;border:1px solid var(--line2);border-radius:12px;font:600 13px/1.6 var(--semi);color:var(--steel)}
   .ct-typing{margin:16px 0 0;font:500 15px var(--semi);color:#a3abba;min-height:22px} .ct-typing i{display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:#a3abba;animation:ctdot 1.2s infinite} .ct-typing i:nth-child(2){animation-delay:.2s} .ct-typing i:nth-child(3){animation-delay:.4s;margin-right:9px}
   @keyframes ctdot{0%,60%,100%{opacity:.3}30%{opacity:1}} @media(prefers-reduced-motion:reduce){.ct-typing i{animation:none}}
+  .rp-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px} .rp-lap{font:italic 800 20px var(--disp);color:#fff;white-space:nowrap}
+  .rp-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 24px;align-items:start} .rp-body svg{display:block;width:100%;height:auto}
+  .rp-road{fill:none;stroke:#2b303b;stroke-width:32;stroke-linejoin:round} .rp-edge{fill:none;stroke:#596070;stroke-width:36;stroke-linejoin:round} .rp-car{cursor:pointer} .rp-car circle{stroke:#0b0d12;stroke-width:1.2} .rp-car.on circle{stroke:#fff;stroke-width:3}
+  .rp-car text{font:800 10px var(--disp);fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#0b0d12;stroke-width:2.2px}
+  .rp-order{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} .rp-order button{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 6px;border:1px solid var(--line2);border-radius:5px;background:var(--bg);color:#fff;cursor:pointer;min-width:0}
+  .rp-order small{font:600 13px var(--semi);color:#a3abba;min-width:15px;text-align:right} .rp-order .cn{font-size:20px} .rp-order button.on{border-color:#fff;background:var(--line)}
+  .rp-ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0} .rp-ctl .btn{min-height:44px} .rp-follow{min-height:22px;margin:8px 0 0;font:600 15px var(--semi);color:var(--steel)}
+  .rp-feed{grid-column:1 / -1;height:236px;overflow:auto;margin-top:12px;border-top:1px solid var(--line)} .rp-feed p{margin:0;padding:9px 0;font-size:16px;line-height:1.4;color:var(--steel);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+  .rp-feed .radio{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;color:#fff} .rp-feed .radio .cn{font-size:20px} .rp-feed .radio small{display:block;font:600 14px var(--semi);color:#a3abba}
+  @media(max-width:719px){.rp-body{display:flex;flex-direction:column;align-items:stretch;gap:0} .rp-side{display:contents} .rp-feed{order:1;height:176px;margin:0 0 12px;flex:none} .rp-order{order:2} .rp-follow{order:3}}
   .ct-count{display:inline-block;margin-left:8px;padding:0 8px;border-radius:11px;background:var(--gold);color:#221a00;font:600 14px/1.55 var(--semi);text-transform:none;vertical-align:middle}
   .best-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:3px;background:var(--gold);color:#221a00;font:600 13px/1.35 var(--semi)}
   .ph-row .nm small.need{color:var(--steel)}
@@ -2371,6 +2381,7 @@ function renderRecap(){
       ${card('Biggest drop', d.fallers, x=>`Down ${placesWord(-x.gain)}, ${trip(x)}`)}
     </div>
     <p class="rc-story">${notes.join(' ')}</p>
+    ${replayCard(race)}
     ${raceChanged(race)}
     ${isPhone() ? `<div class="ph-list">${d.results.map(x=>{ const m=standingMove(d,x.num);
       return phoneRow(x.num, {lead:x.finish, fin:true, value:d.byPoints?'+'+x.pts:'',
@@ -2399,6 +2410,112 @@ function renderRecap(){
   document.getElementById('rcEdit').onclick = ()=>go('enter',{race:race.id});
   document.getElementById('rcNote').onclick = ()=>{ go('enter',{race:race.id}); const b=document.getElementById('raceNote'); b.focus({preventScroll:true}); b.closest('label').scrollIntoView({block:'center'}); };
   prepareRecapImage(d);
+  bindReplay(race, d);
+}
+
+/* ===== RACE REPLAY =====
+   Plays a race back on a drawn track. The starting order, the finishing order and any lap positions
+   on file are real. The running order between them is made up, always the same way for the same race,
+   and so is the drivers' radio (cast radio lines in paddock/chat.json). No wrecks are invented. */
+const RP_TRACKS = {
+  short:'M180 172H252A62 62 0 0 0 252 48H108A62 62 0 0 0 108 172Z',
+  intermediate:'M180 184C225 184 250 178 275 168C344 142 340 36 268 36H92C20 36 16 142 85 168C110 178 135 184 180 184Z',
+  long:'M180 188L268 168C350 148 350 26 262 26H98C10 26 10 148 92 168Z',
+  road:'M140 186H292C350 186 346 128 304 124C272 120 272 104 298 92C344 70 322 22 276 24H232C196 26 188 52 200 78C212 106 196 136 166 130C130 122 146 78 126 48C104 14 44 18 26 62C8 108 36 186 92 186Z'
+};
+const RP_STEPS = 9, RP_SECONDS = 48;
+let rpState = {id:null, t:0, on:false, fast:false, follow:null};
+const canReplay = race=> !!race.results && race.results.length>1 && race.results.every(x=>x.start!=null && x.finish!=null);
+function replayPlan(race){
+  const res = race.results, n = res.length, seed = parseInt(digest('replay'+race.id),36);
+  const rnd = (a,b)=>{ const x = Math.sin(seed%9973 + a*127.1 + b*311.7)*43758.5453; return x-Math.floor(x); };
+  const ranks = val=>{ const o = res.map((x,i)=>i).sort((a,b)=>val(a)-val(b) || a-b), out = []; o.forEach((i,k)=>out[i]=k); return out; };
+  const whole = k=> new Set(res.map(x=>x[k]).filter(v=>v>=1 && v<=n)).size===n;
+  const known = {0:ranks(i=>res[i].start), [RP_STEPS]:ranks(i=>res[i].finish)};
+  const laps = whole('lap1') && whole('lap2'); if(laps){ known[3] = ranks(i=>res[i].lap1); known[6] = ranks(i=>res[i].lap2); }
+  const marks = Object.keys(known).map(Number), at = [];
+  for(let k=0;k<=RP_STEPS;k++){
+    if(known[k]){ at.push(known[k]); continue; }
+    const a = Math.max(...marks.filter(m=>m<k)), b = Math.min(...marks.filter(m=>m>k)), f = (k-a)/(b-a);
+    at.push(ranks(i=> known[a][i]+(known[b][i]-known[a][i])*f + (rnd(i,k)-.5)*n*.34));
+  }
+  const place = (i,t)=>{ const x = Math.min(1,Math.max(0,t))*RP_STEPS, k = Math.min(RP_STEPS-1,Math.floor(x)), f = x-k, e = f*f*(3-2*f); return at[k][i]+(at[k+1][i]-at[k][i])*e; };
+  const order = t=> res.map((x,i)=>i).sort((a,b)=>place(a,t)-place(b,t) || a-b);
+  // Cars run this close together at most, so that one dropping back quickly slows but never reverses.
+  const drop = Math.max(1,...at.slice(1).flatMap((a,k)=>a.map((v,i)=>v-at[k][i]))), tight = 2.8/(1.5*RP_STEPS*drop);
+  return {res, n, laps, at, place, order, rnd, tight};
+}
+// What the booth says and who comes on the radio, with the moment each one is said.
+function replayCalls(race, plan, d){
+  const {res,at,order,rnd} = plan, who = i=> esc(nameOf(res[i].num)||'No. '+res[i].num), first = order(0), last = order(1), out = [], used = {};
+  const put = (t,x,must)=>{ x = {...x, x:oneStop(x.x)}; if(must || out.every(o=>Math.abs(o.t-t)>.036)) out.push({t,...x}); };
+  const booth = (t,x,must)=> put(t,{x},must), inRace = new Set(res.map(x=>x.num));
+  const radio = (t,i,k,must)=>{ const c = castOf(res[i].num), line = c && Array.isArray(c.radio) && c.radio[k];
+    if(!Array.isArray(line) || used[res[i].num] || !line.slice(1).every(n=>inRace.has(n))) return false;
+    const was = out.length; put(t,{x:esc(line[0]),n:res[i].num},must); if(out.length>was) used[res[i].num] = 1; return true; };
+  booth(0, `Green flag${unnamedRace(race)?'':' at '+esc(trackName(race.name))}. ${who(first[0])} leads them away.`, true);
+  [[1/3,'One lap down, two to go.'],[2/3,'White flag, last lap.']].forEach(([t,x])=>{ const o = order(t); booth(t, `${x} ${who(o[0])} leads from ${who(o[1])}.`, true); });
+  const wins = d.tl.slice(0,d.idx+1).filter(({r})=>r.results.some(x=>x.num===res[last[0]].num && x.finish===1)).length;
+  booth(1, `Checkered flag! ${who(last[0])} wins it${d.phase==='playoff'?'':`, ${wins===1?'a first win':'win number '+wins} of the season`}.`, true);
+  radio(1.05, last[0], 0, true); radio(1.1, last[last.length-1], 1, true);
+  for(let k=1;k<RP_STEPS;k++){
+    const move = res.map((x,i)=>[at[k-1][i]-at[k][i],i]).sort((a,b)=>b[0]-a[0] || a[1]-b[1]), up = move.filter(m=>m[0]>1), down = [...move].reverse().filter(m=>m[0]<-1);
+    if(up[0]) booth((k-.02)/RP_STEPS, `${who(up[0][1])} is on the move, up to ${ordinal(at[k][up[0][1]]+1)}.`);
+    const pick = k%2 ? [[up,0],[down,1]] : [[down,1],[up,0]];
+    pick.some(([list,line])=> list.some(([,i])=>radio((k+.4)/RP_STEPS,i,line)));
+  }
+  let lead = first[0];
+  for(let t=.01;t<.985;t+=.005){ const o = order(t)[0]; if(o!==lead && order(t+.02)[0]===o){ lead = o; booth(t, `${who(o)} takes the lead.`); } }
+  for(let k=1;k<RP_STEPS;k++) for(let j=0;j<6;j++) if(radio((k+.55)/RP_STEPS, Math.floor(rnd(k,90+j)*plan.n), 2)) break;
+  return out.sort((a,b)=>a.t-b.t);
+}
+function replayCard(race){
+  if(!canReplay(race)) return '';
+  if(rpState.id!==race.id) rpState = {id:race.id, t:0, on:false, fast:rpState.fast, follow:null};
+  const path = RP_TRACKS[race.type]||RP_TRACKS.short, plan = replayPlan(race);
+  return `<div class="card rp" id="replay"><div class="rp-top"><h2 class="sec" style="margin:0">Race replay</h2><span class="rp-lap" id="rpLap"></span></div>
+    <div class="rp-body"><svg viewBox="0 0 360 212" role="img" aria-label="Cars on track"><path class="rp-edge" d="${path}"/><path class="rp-road" id="rpPath" d="${path}"/>
+      <g id="rpLine"></g>${race.results.map((x,i)=>`<g class="rp-car" data-rp="${i}"><circle r="8.5" fill="${esc(barColor(x.num))}"/><text${x.num.length>2?' style="font-size:8px"':''}>${esc(x.num.replace(' 1/2','½'))}</text></g>`).join('')}</svg>
+      <div class="rp-side"><div class="rp-ctl"><button class="btn flag" id="rpPlay"></button><button class="btn" id="rpFast" aria-pressed="${rpState.fast}">Double speed</button></div>
+      <div class="rp-order" id="rpOrder"></div><p class="rp-follow" id="rpFollow"></p></div>
+      <div class="rp-feed" id="rpFeed"></div></div>
+    <p class="mini">${plan.laps?'The start, the first two laps and the finish are':'The start and the finish are'} real. The rest, radio included, is made up, and wrecks aren’t shown.</p></div>`;
+}
+function bindReplay(race, d){
+  const box = document.getElementById('replay'); if(!box) return;
+  const S = rpState, plan = replayPlan(race), calls = replayCalls(race, plan, d), $ = id=>document.getElementById(id), path = $('rpPath'), len = path.getTotalLength(), N = 480;
+  const pts = Array.from({length:N},(_,i)=>path.getPointAtLength(len*i/N)), cars = [...box.querySelectorAll('.rp-car')], gap = Math.min(15/len, .5/plan.n, plan.tight), end = 1+(plan.n+1)*gap/3+.12;
+  const spot = (dist,lane)=>{ const f = ((dist%1)+1)%1*N, i = Math.floor(f)%N, a = pts[i], b = pts[(i+1)%N], p = pts[(i+N-3)%N], q = pts[(i+4)%N], h = Math.hypot(q.x-p.x,q.y-p.y)||1, u = f-Math.floor(f);
+    return [a.x+(b.x-a.x)*u-(q.y-p.y)/h*lane, a.y+(b.y-a.y)*u+(q.x-p.x)/h*lane]; };
+  const o = pts[0]; $('rpLine').innerHTML = `<path d="M${o.x} ${o.y-16}V${o.y+16}" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>`;
+  let shown = '', said = -1, was = 0;
+  const draw = ()=>{
+    const t = S.t, order = plan.order(t), key = order.join()+S.follow;
+    const place = cars.map((el,i)=>plan.place(i,t));
+    cars.forEach((el,i)=>{ const side = plan.at[0][i]%2?6:-6, roll = Math.min(1,t*25);
+      // side by side when passing: cars closer than one place apart move to opposite lanes
+      const pass = place.reduce((v,q,j)=> j===i ? v : v+Math.sign(i-j)*Math.max(0,1.3-Math.abs(q-place[i]))*9, Math.sin(i*2.4+t*20)*4);
+      const lane = side*(1-roll)+Math.max(-9,Math.min(9,pass))*roll, [x,y] = spot(t*3-(place[i]+.8)*gap, lane);
+      el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`); });
+    if(key!==shown){ shown = key;
+      $('rpOrder').innerHTML = order.map((i,k)=>`<button data-rp="${i}" class="${S.follow===i?'on':''}" aria-label="Follow No. ${esc(plan.res[i].num)}, running ${ordinal(k+1)}"><small>${k+1}</small>${carNo(plan.res[i].num,'')}</button>`).join('');
+      cars.forEach((el,i)=>el.classList.toggle('on',S.follow===i));
+      const f = S.follow; $('rpFollow').textContent = f==null ? 'Tap a car to follow it.' : `${nameOf(plan.res[f].num)||'No. '+plan.res[f].num} ${t>=1?'finished':t?'is running':'starts'} ${ordinal(t>=1?plan.res[f].finish:t?order.indexOf(f)+1:plan.res[f].start)}${t?`, started ${ordinal(plan.res[f].start)}`:''}.`;
+    }
+    $('rpLap').textContent = t>=1 ? 'Finished' : t ? `Lap ${Math.floor(t*3)+1} of 3` : '';
+    const due = t ? calls.filter(c=>c.t<=t).length : 0;
+    if(due!==said){ said = due; $('rpFeed').innerHTML = due ? calls.slice(0,due).reverse().map(c=> c.n ? `<p class="radio">${carNo(c.n,'')}<span><small>${esc(nameOf(c.n)||'No. '+c.n)} on the radio</small>${c.x}</span></p>` : `<p>${c.x}</p>`).join('') : '<p>Press play to run the race again, with the booth calling it and the drivers on the radio.</p>'; $('rpFeed').scrollTop = 0; }
+    $('rpPlay').textContent = S.on && t<1 ? 'Pause' : t>=1 ? 'Watch again' : t ? 'Resume' : 'Play';
+  };
+  const tick = now=>{ if(!box.isConnected || !S.on) return;
+    S.t = Math.min(end, S.t+Math.min(100,now-was)/1000/RP_SECONDS*(S.fast?2:1)); was = now; if(S.t>=end) S.on = false;
+    draw(); if(S.on) requestAnimationFrame(tick); };
+  const run = ()=>{ was = performance.now(); requestAnimationFrame(tick); };
+  $('rpPlay').onclick = ()=>{ if(S.on && S.t<1) S.on = false; else { if(S.t>=1) S.t = 0; if(!S.on){ S.on = true; run(); } } shown = ''; draw(); };
+  $('rpFast').onclick = e=>{ S.fast = !S.fast; e.currentTarget.setAttribute('aria-pressed',S.fast); e.currentTarget.textContent = S.fast?'Normal speed':'Double speed'; };
+  $('rpFast').textContent = S.fast?'Normal speed':'Double speed';
+  box.addEventListener('click',e=>{ const el = e.target.closest('[data-rp]'); if(!el) return; const i = +el.dataset.rp; S.follow = S.follow===i ? null : i; shown = ''; draw(); });
+  draw(); if(S.on) run();
 }
 
 /* ===== NEWS =====
@@ -4842,7 +4959,7 @@ function renderHome(){
     ${newsCard()}
     ${last ? `<div class="ph-list"><h2>Last race: ${esc(raceTitle(last.r,last.num))}</h2>
       ${[...last.r.results].sort((a,b)=>a.finish-b.finish).slice(0,3).map(x=>phoneRow(x.num,{lead:x.finish, fin:true, value:metricFor(last.r.phase==='playoff'?'playoff':'regular')==='points'?'+'+pointsForFinish(x.finish):'', sub:x.start!=null?`<small>Started ${ordinal(x.start)}</small>`:''})).join('')}
-      <button class="ph-row" data-race-link="${esc(last.r.id)}"><span class="nm">Full result</span><span class="go" aria-hidden="true">›</span></button></div>` : ''}
+      <button class="ph-row" data-race-link="${esc(last.r.id)}"><span class="nm">Full result${canReplay(last.r)?' and replay':''}</span><span class="go" aria-hidden="true">›</span></button></div>` : ''}
     ${table.length ? `<div class="ph-list"><h2>${inPO?'Playoff':'Top five'}${inPO?' top five':''}</h2>
       ${table.slice(0,5).map((x,i)=>phoneRow(x.num,{lead:i+1, value:pts?x.pts:fmt(x.avgFinish), sub:`<small>${plural(x.wins,'win')} in ${plural(x.races,'race')}</small>`})).join('')}
       <button class="ph-row" id="homeTable"><span class="nm">Full standings</span><span class="go" aria-hidden="true">›</span></button></div>` : ''}

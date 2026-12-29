@@ -8,6 +8,7 @@
 
 - `loops`: everyday conversations, two a day after the dated messages end or a new race drops them. Each line is minutes past midnight (US Eastern), car, text, optional reactions. They must be true whenever they come up, so no results, points or dates. 62 conversations last 31 days, then start over.
 
+- `cast.*.radio`: three lines for the race replay, said when moving up, losing places, and any time. Each is a list: the line, then any car numbers that must be in the race for it to make sense.
 - `after`: talk about a race that isn't in `races` yet, one to three days later. {winner}, {last} and {track} are filled from the result. A driver who won or finished last never speaks in these.
 
 Logan wants messages every day without spending tokens (2026-12-28), so nothing is scheduled. To freshen it, write more loops in one go.
