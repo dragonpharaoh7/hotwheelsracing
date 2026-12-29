@@ -338,7 +338,7 @@
   .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:center;margin-top:10px}
   .duel .who{align-self:start} .duel .who .carlink{font-size:40px;line-height:1.1;display:inline-block} .duel .who .driver-name{font-size:14px;margin-top:4px}
   .duel .num{font:italic 800 24px/1.3 var(--disp);color:#a3abba} .duel .num.up{color:var(--gold)} .duel .lab{font:600 14px var(--semi);color:var(--steel)}
-  .duel-say{margin:12px 0 0} .hr-tag{display:inline-block;padding:2px 8px;border-radius:3px;background:var(--gold);color:#221a00;font:600 14px/1.4 var(--semi)} .hr-tag.q{background:var(--line2);color:#fff}
+  .duel-say{margin:12px 0 0} .hr-tag{display:inline-block;padding:2px 8px;border-radius:3px;background:var(--gold);color:#221a00;font:600 14px/1.4 var(--semi)}
   .cmp-row{border-bottom:1px solid var(--line)} .cmp-row:last-child{border-bottom:0}
   .cmp-row summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 0;cursor:pointer;list-style:none} .cmp-row summary::-webkit-details-marker{display:none}
   .cmp-no{flex:0 0 58px;font-size:26px} .cmp-nm{flex:1;min-width:0;font-weight:600;font-size:16px;overflow-wrap:anywhere} .cmp-nm small{display:block;font:500 14px/1.35 var(--semi);color:#a3abba}
@@ -4068,7 +4068,7 @@ function renderTeams(){
 /* ===== TEAMMATES ===== */
 /* A team's No. 1 is its highest car in the regular-season standings. The second car's case
    rests on points, points per race and who finished ahead when they shared a race.
-   "Hamilton and Rosberg" needs both: within 10% on points, and both in the top 16. */
+   Within 10% on points is too close to call. Pairs with both cars in the top 16 are listed first. */
 const CLOSE_GAP = 0.1;
 function peckingOrder(t){
   const place = Object.fromEntries(phaseStandings('regular').map((r,i)=>[r.num,i+1]));
@@ -4089,7 +4089,7 @@ function duelBody(o){
   const claim = [per?'scores more per race':'', head?`has finished ahead in ${h2h[1]} of the ${h2h[0]+h2h[1]} races they shared`:''].filter(Boolean).join(' and ');
   const say = [claim ? `${lead}, but ${no(b)} ${claim}.` : `${lead}.`,
     o.also.length ? `${listNames(o.also,no)} ${o.also.length>1?'are':'is'} just as close.` : '', o.inFight ? `They have fought ${o.inFight===1?'once':plural(o.inFight,'time')}.` : ''].filter(Boolean).join(' ');
-  return `${o.both?'<span class="hr-tag">Hamilton and Rosberg</span>':o.tight?'<span class="hr-tag q">Too close to call</span>':''}
+  return `${o.tight?'<span class="hr-tag">Too close to call</span>':''}
     <div class="duel">${who(a)}<span class="vs" style="font-size:22px">vs</span>${who(b)}
       ${line(a.pts,b.pts,'Points')}${line(+a.per.toFixed(1),+b.per.toFixed(1),'Per race',x=>x.toFixed(1))}${h2h[0]+h2h[1]?line(h2h[0],h2h[1],'Head to head'):''}</div>
     <p class="duel-say">${say}</p>`;
@@ -4106,7 +4106,7 @@ function renderTeammates(){
   view.innerHTML = head+`<p class="lead">Who is the #1 driver at each team, and who is close enough to argue about it.</p>
     <h2 class="sec rc-h">${close.length?'The closest battles':'The closest there is'}</h2>
     ${shown.map(o=>`<div class="card"><div class="rc-k" style="margin-bottom:8px">${teamLink(o.team.name)}</div>${duelBody(o)}</div>`).join('')}
-    <p class="note">“Hamilton and Rosberg” means the top two are within 10% on points and both in the top 16. “Too close to call” is the same gap further back.</p>
+    <p class="note">“Too close to call” means the top two are within 10% on points. Pairs with both cars in the top 16 come first.</p>
     <h2 class="sec rc-h">Every team’s #1 driver</h2>
     <div class="ph-list">${rows.map(o=>`<button class="ph-row" data-team="${esc(o.team.name)}"><span class="ps">${o.first.pos}</span>${phoneNo(o.first.num)}<span class="nm${carDriver(o.first.num)?'':' none'}">${esc(carDriver(o.first.num)||'Unnamed driver')}<small>${esc(o.team.name)}</small><small>${o.second?`${o.gap?plural(o.gap,'point')+' up on':'Level with'} No. ${esc(o.second.num)}`:'Only car to race'}</small></span><span class="vl">${o.first.pts}</span></button>`).join('')}</div>
     <p class="note">In standings order. The #1 is the team’s highest car in the regular-season standings. Tap a team for its page.</p>`;
