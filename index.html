@@ -332,6 +332,7 @@
   .in-car{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:9px 1px 8px;border-radius:5px;background:var(--bg);
     border:1px solid var(--line2);border-bottom:3px solid var(--line2)}
   .in-car a{font-family:var(--disp);font-style:italic;font-weight:800;font-size:22px;line-height:1;color:#fff;white-space:nowrap}
+  .in-st{margin-top:auto;font:600 13px/1.1 var(--semi);color:var(--gold)}
   .in-no{display:flex;align-items:center;justify-content:center;gap:7px;min-height:26px}
   .in-car .driver-name{font-size:13px;line-height:1.2;text-align:center;color:#d5d9e2;max-width:100%;text-wrap:balance} .in-car .driver-name.none{color:#a3abba} @media(max-width:380px){.in-car .driver-name{font-size:12px}} @media(max-width:1000px){.in-car .driver-name.long{font-size:10.5px}}
   .in-stats{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px;margin-top:12px}
@@ -657,7 +658,7 @@
     body.rec .toast{bottom:calc(150px + env(safe-area-inset-bottom))} body.rec #conflictBar{bottom:0;z-index:95}
     .en-head .lead{display:none} .typing .en-head .lead{display:block}
     .en-card{display:flex;flex-direction:column;background:none;border:0;padding:0} .en-card > .divider{display:none} .en-card > .row{padding:4px 0} .en-card #pad{order:-1}
-    .grid-entry{margin:0} .tapping .grid-entry,.tapping #saveBtn{display:none} .tapping .savebar{position:static;background:none;padding:10px 0;margin:0}
+    .grid-entry{margin:0} .tapping .grid-entry,.tapping #saveBtn,.tapping #saveStartBtn{display:none} .tapping .savebar{position:static;background:none;padding:10px 0;margin:0}
     .typing .savebar{background:var(--bg)}
     .pad-hint{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 10px} .pad-hint b{font:italic 800 21px/1.1 var(--disp);text-transform:uppercase;color:#fff}
     .pad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -667,7 +668,7 @@
     .pad-car.sel{background:var(--gold);border-color:var(--gold) var(--gold) var(--c)}
     .pad-fix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px} .pad-fix b{grid-column:1/5;font:600 16px var(--semi)} .pad-fix .btn{padding:0}
     #padBar{position:fixed;left:0;right:0;bottom:0;z-index:41;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
-    #padBar .btn{min-height:44px} #padMain{grid-column:1/3;min-height:52px!important;font-size:19px} #padMain.flag{background:#d11d15}
+    #padBar .btn{min-height:44px} #padMain{grid-column:1/3;min-height:52px!important;font-size:19px} #padBar .btn.flag{background:#d11d15} #padBar #padStart,#padMain.half{grid-column:auto;min-height:52px!important;font-size:17px;padding:6px 8px}
     .typing #padBar{display:none}
   }
   @media(max-width:380px){#appbar h1{font-size:21px} #appbar select{max-width:108px;padding:0 6px}}
@@ -948,6 +949,14 @@ function saveLocal(){
   }catch(e){ storageOk = false; }
 }
 
+// A start order saved before the race is run: [{num, start}] by place, or null.
+// Once a race has results the starts live there, so a scored race never has one.
+function cleanGrid(r){
+  if((r.results && r.results.length) || !Array.isArray(r.grid)) return null;
+  const list = r.grid.filter(x=> x && x.num!=null && Number.isInteger(+x.start) && +x.start>0).map(x=>({num:canonNum(String(x.num)), start:+x.start}))
+    .sort((a,b)=> a.start-b.start || (a.num<b.num?-1:1));
+  return list.length ? list : null;
+}
 // Serialise a season the way the server function expects. Also the canonical form
 // used for comparisons, so ordering that carries no meaning is normalised here.
 function seasonPayload(s){
@@ -960,7 +969,7 @@ function seasonPayload(s){
     teams:(s.teams||[]).map(t=>({name:t.name, color:t.color||null, ...(t.logo?{logo:t.logo}:{})})),
     races:(s.races||[]).map(r=>({
       id:r.id, name:r.name, type:r.type||'short', date:r.date||'', phase:r.phase||'regular',
-      entries:r.entries||[], note:r.note||'',
+      entries:r.entries||[], note:r.note||'', grid:cleanGrid(r),
       results: r.results && r.results.length ? r.results.map(x=>({num:x.num, start:x.start??null, lap1:x.lap1??null, lap2:x.lap2??null, finish:x.finish}))
         .sort((a,b)=> a.finish-b.finish || (a.num<b.num?-1:1)) : null
     })),
@@ -1044,7 +1053,7 @@ async function loadFromTables(){
       teams: teams.filter(mine).map(t=>({name:t.name, color:t.color, ...(t.logo?{logo:t.logo}:{})})),
       races: races.filter(mine).map(r=>({
         id:r.id, name:r.name, type:r.type||'short', date:r.race_date||'',
-        phase:r.phase||'regular', entries:r.entries||[], note:r.note||'', results:resByRace[r.id]||null
+        phase:r.phase||'regular', entries:r.entries||[], note:r.note||'', grid:r.start_order||null, results:resByRace[r.id]||null
       })),
       fights: fights.filter(mine).map(f=>({winner:f.winner, loser:f.loser, tie:!!f.tie}))
     };
@@ -1294,6 +1303,8 @@ function loadLocal(){
     DB_ROOT = root;
     base = b && b.root && Array.isArray(b.root.seasons) ? b
       : {version:null, at:null, by:null, root:clone(root)};   // copy left by an older build
+    // An older build never read saved start orders, so read the league again rather than send blanks over them.
+    if(base.root.seasons.some(s=> (s.races||[]).some(r=> !('grid' in r)))) base.version = null;
   }catch(e){ console.error(e); DB_ROOT=null; base=null; }
 }
 async function boot(){
@@ -1371,6 +1382,7 @@ function normalizeSeasonNums(season){
     if(r.phase==null) r.phase = r.playoff ? 'playoff' : 'regular';   // migrate old boolean
     if(r.entries) r.entries = r.entries.map(canonNum);
     if(r.results) r.results.forEach(x=>{ x.num = canonNum(x.num); });
+    r.grid = cleanGrid(r);
   });
   // Regular season first, then playoffs (stable), so race numbers match the calendar.
   if(season.races) season.races = [...season.races.filter(r=>r.phase!=='playoff'), ...season.races.filter(r=>r.phase==='playoff')];
@@ -1541,6 +1553,9 @@ function sortedRaces(){
 // Suggest which unscored race to run next: the one whose field contains the most
 // cars that have raced the fewest times so far (spreads participation evenly).
 function suggestNextRace(){
+  // A race with its start order saved is the one being run.
+  const lined = racesWithNumbers().find(({r})=> r.grid && !r.results);
+  if(lined) return {race:lined.r, num:lined.num, underRaced:0, score:0};
   const unscored = racesWithNumbers().filter(({r})=> !r.results && r.phase!=='playoff' && (r.entries||[]).length);
   if(!unscored.length) return null;
   const runs = {};
@@ -2750,7 +2765,7 @@ function renderIntro(){
 
   const sug = suggestNextRace(), first = sortedRaces().find(({r})=>!r.results), isNext = (sug ? sug.race : first && first.r).id===race.id;
   const needs = needsList(d), view1 = !needs ? 'in' : !cards ? 'needs' : introList;
-  const picked = (race.entries||[]).length || playoff;
+  const picked = (race.entries||[]).length || playoff, spot = Object.fromEntries((race.grid||[]).map(x=>[x.num,x.start]));
   view.innerHTML = `
     <button class="dd-back" id="rcBack">← All races</button>
     <div class="${introPlay?'in-go':''}">
@@ -2759,9 +2774,10 @@ function renderIntro(){
       <h2 class="in-title">${esc(race.name)}</h2>
       <div class="row" style="gap:8px">${d.typed?typeChip(race.type):''}${playoff?'<span class="chip playoff">Playoff</span>':''}
         <span class="mini">${race.date?esc(niceDate(race.date))+' · ':''}${esc(activeSeasonObj().label)} · ${cars.length} cars</span>${trackLink(race)}</div>
-      <div class="in-cars">${[...cars].sort((a,b)=>byCarNum(a.num,b.num)).map((c,k)=>`<div class="in-car" style="--i:${k/2};${carTeamColor(c.num)?`border-bottom-color:${carTeamColor(c.num)}`:''}"><div class="in-no">${logoImg(c.num,24)}${carNoLink(c.num,'')}</div><div class="driver-name${carDriver(c.num)?'':' none'}${/\S{12}/.test(carDriver(c.num))?' long':''}">${esc(carDriver(c.num)||'Unnamed')}</div></div>`).join('')}</div>
+      <div class="in-cars">${[...cars].sort((a,b)=>(spot[a.num]||999)-(spot[b.num]||999)||byCarNum(a.num,b.num)).map((c,k)=>`<div class="in-car" style="--i:${k/2};${carTeamColor(c.num)?`border-bottom-color:${carTeamColor(c.num)}`:''}"><div class="in-no">${logoImg(c.num,24)}${carNoLink(c.num,'')}</div><div class="driver-name${carDriver(c.num)?'':' none'}${/\S{12}/.test(carDriver(c.num))?' long':''}">${esc(carDriver(c.num)||'Unnamed')}</div>${spot[c.num]?`<div class="in-st">Starts ${ordinal(spot[c.num])}</div>`:''}</div>`).join('')}</div>
+      ${race.grid?'<p class="mini">Cars are shown in their starting order.</p>':''}
       ${picked?'':'<p class="mini">No cars have been picked for this race, so every active car is shown.</p>'}
-      <div class="row"><button class="btn flag" id="inEnter">Enter result →</button><button class="btn ghost" id="inField">${picked?'Change cars':'Pick cars'}</button></div>
+      <div class="row"><button class="btn flag" id="inEnter">${race.grid?'Enter the finish':'Enter result'} →</button><button class="btn ghost" id="inField">${picked?'Change cars':'Pick cars'}</button></div>
     </div>
     ${storyBlock(storyOf('preview',race))}
     ${notes.length?`<p class="rc-story">${notes.join(' ')}</p>`:''}
@@ -3572,7 +3588,7 @@ function saveDrafts(){ try{ localStorage.setItem('hwrs:drafts', JSON.stringify(d
 function dropDraft(id){ delete drafts[id]; saveDrafts(); }
 
 function raceField(race){
-  const extra = (race.results||[]).map(x=>x.num);
+  const extra = (race.results||race.grid||[]).map(x=>x.num);
   const listed = (race.entries||[]).length ? race.entries
     : race.results ? [] : race.phase==='playoff' && regularSeasonComplete() ? playoffSeeds()
     : DB.cars.filter(c=>c.active).map(c=>c.num).sort(byCarNum);
@@ -3582,7 +3598,7 @@ function raceField(race){
 function renderEnter(){
   if(!DB.races.some(r=>r.id===enterTargetId)){
     // The same race Home suggests, unless one is already half typed in.
-    const sug = suggestNextRace(), open = sortedRaces().filter(({r})=>!r.results), next = open.find(({r})=>drafts[r.id]) || (sug ? {r:sug.race} : open[0] || sortedRaces()[0]);
+    const sug = suggestNextRace(), open = sortedRaces().filter(({r})=>!r.results), next = open.find(({r})=>drafts[r.id]) || open.find(({r})=>r.grid) || (sug ? {r:sug.race} : open[0] || sortedRaces()[0]);
     enterTargetId = next ? next.r.id : null;
   }
   const raceId = enterTargetId;
@@ -3592,14 +3608,16 @@ function renderEnter(){
   if(!race){ view.innerHTML = `<div class="empty">No races yet. Add one under Races, Edit schedule, first.</div>`; return; }
 
   const picker = `<select id="racePick" aria-label="Race">
-    ${sortedRaces().map(({r, num})=>`<option value="${esc(r.id)}" ${r.id===raceId?'selected':''}>${esc(raceTitle(r,num))}${r.results?' ✓':drafts[r.id]?' (draft)':''}</option>`).join('')}
+    ${sortedRaces().map(({r, num})=>`<option value="${esc(r.id)}" ${r.id===raceId?'selected':''}>${esc(raceTitle(r,num))}${r.results?' ✓':drafts[r.id]?' (draft)':r.grid?' (start order saved)':''}</option>`).join('')}
   </select>`;
 
   const field = raceField(race);
   const max = field.length;
   const draft = drafts[raceId];
   const existing = {};
-  (race.results||[]).forEach(x=> existing[x.num]={start:x.start??'', finish:x.finish??''});
+  (race.results||race.grid||[]).forEach(x=> existing[x.num]={start:x.start??'', finish:x.finish??''});
+  // A draft with no starts in it takes the saved start order, which may have come from another device.
+  const draftStarts = draft && field.some(n=> draft[n] && draft[n].start);
 
   const info = (draft && draft[INFO_KEY]) || {name:unnamedRace(race)?'':race.name, type:raceTypeKnown(race)?race.type:'', date:race.date||''};
   const infoText = i=> [i.name, i.type, i.date?niceDate(i.date):''].filter(Boolean).join(' · ');
@@ -3607,7 +3625,7 @@ function renderEnter(){
   const infoLine = i=>{ const m = missing(i); return `<small${m.length?' class="gold"':''}>${m.length ? 'No '+m.join(', ').replace(/, ([^,]*)$/,' or $1')+' yet' : esc(infoText(i))}</small>`; };
 
   const entryRows = field.map(num=>{
-    const e = (draft && draft[num]) || existing[num] || {};
+    const saved = existing[num] || {}, d = draft && draft[num], e = !d ? saved : race.grid && !draftStarts ? {...d, start:saved.start} : d;
     const col = carTeamColor(num);
     const car = DB.cars.find(x=>x.num===num);
     const style = col ? `border-left:4px solid ${col};background:${hexTint(col)}` : 'border-left:4px solid transparent';
@@ -3625,7 +3643,7 @@ function renderEnter(){
   view.innerHTML = `
     <div class="flex-head en-head">
       <div><h2 class="sec">Record a race</h2>
-        <p class="lead" style="margin:0">Type each car's start and finish; Enter moves to the next box. Leave a car blank if it didn't run.</p>
+        <p class="lead" style="margin:0">Type each car's start and finish; Enter moves to the next box. Leave a car blank if it didn't run.${race.results?'':' You can save the start order now and add the finishes after the race.'}</p>
       </div>
       <div class="row">${picker}</div>
     </div>
@@ -3653,7 +3671,7 @@ function renderEnter(){
       <div class="savebar">
         <div class="mini" id="entryHint" role="status"></div>
         <div class="row" style="gap:10px">
-          ${race.results?`<button class="btn ghost" id="clearBtn">Clear result</button>`:''}
+          ${race.results?`<button class="btn ghost" id="clearBtn">Clear result</button>`:'<button class="btn" id="saveStartBtn">Save start order</button>'}
           <button class="btn flag" id="saveBtn">${race.results?'Update result':'Save result & score'}</button>
         </div>
       </div>
@@ -3695,12 +3713,18 @@ function renderEnter(){
     rows.sort((a,b)=>a.finish-b.finish);
     return out;
   }
+  // The starts in the boxes now, and whether they differ from the saved start order.
+  const gridNow = ()=> cleanGrid({grid:inputs.filter(i=> i.dataset.k==='start').map(i=>({num:i.dataset.num, start:i.value.trim()}))}) || [];
+  const startChanged = ()=>{ const r = getRace(); return !!r && !r.results && !same(gridNow(), r.grid||[]); };
   function refresh(){
     const c = check();
     inputs.forEach(i=> i.classList.toggle('bad', Number.isNaN(pos(i.value.trim()))));
     document.getElementById('entryHint').innerHTML = c.bad.length
       ? `<span style="color:#ff6b63">Positions must be whole numbers from 1 to ${max}: ${esc(c.bad.join(', '))}</span>`
+      : !c.rows.length && gridNow().length ? `${gridNow().length} of ${max} starts in. ${startChanged()?'Not saved yet.':'Start order saved.'}`
       : `${c.rows.length} of ${max} cars entered` + (c.warn.length && c.rows.length ? ` · <span style="color:var(--gold)">${esc(c.warn.join('; '))}</span>`:'');
+    const ss = document.getElementById('saveStartBtn');
+    if(ss){ ss.disabled = !startChanged(); ss.textContent = !gridNow().length && getRace() && getRace().grid ? 'Remove start order' : 'Save start order'; }
     const list = c.bad.length ? [] : c.rows;
     const usesPoints = activeSeasonObj()[race.phase==='playoff'?'playoffMetric':'regularMetric']==='points';
     document.getElementById('previewWrap').innerHTML = !list.length ? '' : `
@@ -3755,6 +3779,7 @@ function renderEnter(){
     race.date = about.date;
     // Season 1 rows also carry lap positions, which this screen doesn't show.
     race.results = c.rows.map(r=>({...(old[r.num]||{}), ...r}));
+    race.grid = null;
     race.note = noteBox.value.trim();
     dropDraft(raceId); saveDB(); pad.race = null;
     toast(`${race.name} saved`);
@@ -3762,7 +3787,32 @@ function renderEnter(){
     swapRoute = isPhone();        // Back from the recap skips the finished form
     openRace(raceId);
   };
-  if(isPhone()) mountPad(raceId, field, inputs);
+  // The start order alone, so it can be written down before the race is run. The race stays unscored.
+  const ssb = document.getElementById('saveStartBtn');
+  if(ssb) ssb.onclick = ()=>{
+    const race = getRace();
+    if(!race){ toast('That race was removed on another device'); return render(); }
+    if(race.results){ toast('This race already has a result'); return render(); }
+    const bad = inputs.find(i=> i.dataset.k==='start' && Number.isNaN(pos(i.value.trim())));
+    if(bad){ toast('Fix the boxes marked in red first'); bad.focus(); return; }
+    const grid = gridNow(), at = {}, warn = [];
+    grid.forEach(x=> (at[x.start]=at[x.start]||[]).push(x.num));
+    Object.entries(at).filter(([,a])=>a.length>1).forEach(([p,a])=> warn.push(`${a.map(n=>'#'+n).join(' and ')} share start ${p}`));
+    const gaps = []; for(let i=1;i<=grid.length;i++) if(!at[i]) gaps.push(i);
+    if(gaps.length) warn.push('nobody starts '+gaps.join(', '));
+    if(warn.length && !confirm('Please check:\n\n• '+warn.join('\n• ')+'\n\nSave anyway?')) return;
+    if(!grid.length && !confirm(`Remove the saved start order of "${race.name}"?`)) return;
+    const about = readInfo(), finishes = inputs.some(i=> i.dataset.k==='finish' && i.value.trim());
+    if(about.name) race.name = about.name;
+    if(about.type) race.type = about.type;
+    race.date = about.date;
+    race.note = noteBox.value.trim();
+    race.grid = grid.length ? grid : null;
+    if(finishes) keepDraft(); else dropDraft(raceId);    // finishes typed so far are still only on this device
+    saveDB(); pad.race = null; render(); if(isPhone()) window.scrollTo(0,0);
+    toast(grid.length ? `Start order saved for ${plural(grid.length,'car')}` : 'Start order removed');
+  };
+  if(isPhone()) mountPad(raceId, field, inputs, startChanged);
   const cb=document.getElementById('clearBtn');
   if(cb) cb.onclick=()=>{
     const race=getRace(); if(!race || !confirm(`Clear the result of "${race.name}"?`)) return;
@@ -3816,6 +3866,9 @@ function openFieldPicker(raceId){
     if(cut.length && !confirm(`${cut.map(n=>'#'+n).join(', ')} already ${cut.length===1?'has a result':'have results'} in this race. Remove ${cut.length===1?'it':'them'}?`)) return;
     picked.forEach(n=>{ if(!DB.cars.some(c=>c.num===n)) DB.cars.push({num:n, team:'', active:true, driver:DB_ROOT.drivers[n]||''}); });
     r.entries = picked.slice();
+    // A car taken out of the race leaves the saved start order, and the ones behind it move up.
+    if(r.grid){ const out = r.grid.filter(x=>!picked.includes(x.num));
+      r.grid = cleanGrid({grid:r.grid.filter(x=>picked.includes(x.num)).map(x=>({...x, start:x.start-out.filter(o=>o.start<x.start).length}))}); }
     if(cut.length){ r.results = r.results.filter(x=>picked.includes(x.num)); if(!r.results.length) r.results=null; }
     if(drafts[raceId]){ Object.keys(drafts[raceId]).forEach(n=>{ if(n!==NOTE_KEY && !picked.includes(n)) delete drafts[raceId][n]; }); saveDrafts(); }
     saveDB(); d.close(); render(); toast(`Field set to ${picked.length} cars`);
@@ -5116,10 +5169,10 @@ function renderHome(){
     ${champ && !champ.provisional ? `<div class="ph-card"><h2>Champion</h2><button class="ph-row" style="padding:0" data-car="${esc(champ.num)}"><span style="font-size:44px">${carNo(champ.num,'big')}</span><span class="nm" style="padding-left:12px">${phoneName(champ.num)[0]}<small>${champ.metric==='avgFinish' ? 'Average finish '+fmt(champ.row.avgFinish)+' in the playoffs' : champ.row.pts+' playoff points'}</small></span></button></div>` : ''}
     ${playoffCard()}
     ${next ? `<div class="ph-card"><h2>Next race</h2>
-      <div><p class="big">${esc(raceTitle(next.race,next.num))}</p><p class="mini" style="margin-top:6px">${[...raceFacts(next.race), field.length+' cars', next.race.date?'':'no date yet'].filter(Boolean).join(' · ')}</p>
+      <div><p class="big">${esc(raceTitle(next.race,next.num))}</p><p class="mini" style="margin-top:6px">${[...raceFacts(next.race), field.length+' cars', next.race.date?'':'no date yet', next.race.grid?'start order saved':''].filter(Boolean).join(' · ')}</p>
         ${next.underRaced?`<p class="mini" style="margin-top:4px">Suggested because it includes ${plural(next.underRaced,'car')} with the fewest races run.</p>`:''}</div>
       ${field.length<=24?`<div class="ph-nums">${[...field].sort(byCarNum).map(n=>carNo(n,'')).join('')}</div>`:''}
-      <button class="btn flag" id="homeRec">${drafts[next.race.id]?'Resume race entry':'Record race'}</button>
+      <button class="btn flag" id="homeRec">${drafts[next.race.id]?'Resume race entry':next.race.grid?'Enter the finish':'Record race'}</button>
       <button class="btn" data-race-link="${esc(next.race.id)}">Race preview</button></div>` : ''}
     ${last ? `<div class="ph-list"><h2>Last race: ${esc(raceTitle(last.r,last.num))}</h2>
       ${[...last.r.results].sort((a,b)=>a.finish-b.finish).slice(0,3).map(x=>phoneRow(x.num,{lead:x.finish, fin:true, value:metricFor(last.r.phase==='playoff'?'playoff':'regular')==='points'?'+'+pointsForFinish(x.finish):'', sub:x.start!=null?`<small>Started ${ordinal(x.start)}</small>`:''})).join('')}
@@ -5153,7 +5206,7 @@ function renderRaces(){
     ${playoffCard()}
     ${list.length ? `<div class="ph-list cols2">${list.map(({r,num})=>{
       const won = r.results ? r.results.filter(x=>x.finish===1).map(x=>x.num) : [];
-      const note = r.results ? [...raceFacts(r), r.results.length+' cars'] : [...raceFacts(r), raceField(r).length+' cars', drafts[r.id]?'started, not saved':'', ].filter(Boolean), pick = first && first.r===r;
+      const note = r.results ? [...raceFacts(r), r.results.length+' cars'] : [...raceFacts(r), raceField(r).length+' cars', drafts[r.id]?'started, not saved':r.grid?'start order saved':''].filter(Boolean), pick = first && first.r===r;
       return `<button class="ph-row" data-race-link="${esc(r.id)}"><span class="nm">${esc(raceTitle(r,num))}${pick?`<small class="gold">Suggested next</small>`:''}<small>${note.join(' · ')}</small>${hooks[r.id]?`<small class="hook">${hooks[r.id]}</small>`:''}${won.length?`<small>Won by ${listNames(won,n=>carDriver(n)?esc(carDriver(n)):'No. '+esc(n))}</small>`:''}</span>${won.map(phoneNo).join('')}<span class="go" aria-hidden="true">›</span></button>`; }).join('')}</div>`
       : '<div class="empty">No races on the schedule yet.</div>'}
     <p class="ph-note">${show==='done'?'Newest first, by date. ':''}The number is the race’s place on the schedule.</p>
@@ -5257,11 +5310,11 @@ function renderLeague(){
 /* Race entry by tapping. The pad only fills in the typed form's boxes, so checks, drafts,
    the live preview and saving are the same either way. */
 const pad = {race:null, step:'start', sel:null, undo:[], typing:false};
-function mountPad(raceId, field, inputs){
+function mountPad(raceId, field, inputs, startChanged){
   const race = DB.races.find(r=>r.id===raceId), cars = [...field].sort(byCarNum), max = field.length, box = document.getElementById('pad');
   const input = (n,k)=> inputs.find(i=>i.dataset.num===n && i.dataset.k===k), at = (n,k)=> +input(n,k).value || 0;
   const placed = k=> cars.filter(n=>at(n,k));
-  if(pad.race!==raceId) Object.assign(pad, {race:raceId, step:race.results || placed('start').length===max ? 'finish' : 'start', sel:null, undo:[], typing:false});
+  if(pad.race!==raceId) Object.assign(pad, {race:raceId, step:race.results || race.grid || placed('start').length===max ? 'finish' : 'start', sel:null, undo:[], typing:false});
   if(!cars.includes(pad.sel)) pad.sel = null;
   if(inputs.some(i=>i.classList.contains('bad'))) pad.typing = true;    // only the typed form can show these
   // Each change is a list of [car, value]; the old values go on the undo list.
@@ -5274,7 +5327,7 @@ function mountPad(raceId, field, inputs){
   const move = by=>{ const p=at(pad.sel,pad.step), to=p+by; if(to<1 || to>max) return;
     const other = cars.find(n=>n!==pad.sel && at(n,pad.step)===to); set([[pad.sel,to], ...(other?[[other,p]]:[])]); };
   function paint(){
-    const k = pad.step, done = placed(k).length, word = k==='start' ? 'starting' : 'finishing', sel = pad.sel;
+    const k = pad.step, done = placed(k).length, word = k==='start' ? 'starting' : 'finishing', sel = pad.sel, saveStart = k==='start' && startChanged();
     if(pad.typing){ box.innerHTML = '<button class="btn ghost" id="padTap" style="width:100%;margin-bottom:12px">Tap the cars instead</button>'; document.getElementById('padTap').onclick=()=>{ pad.typing=false; paint(); phoneFrame(); }; return; }
     const seg = (key,t)=>`<button class="${k===key?'on':''}" aria-pressed="${k===key}" data-step="${key}">${t} (${placed(key).length})</button>`;
     box.innerHTML = `<div class="pill-toggle" role="group" aria-label="Which order" style="margin-bottom:12px">${seg('start','1. Start')}${seg('finish','2. Finish')}</div>
@@ -5283,7 +5336,8 @@ function mountPad(raceId, field, inputs){
       ${sel ? `<div class="pad-fix"><b>No. ${esc(sel)} is ${ordinal(at(sel,k))} in the ${word} order</b>${[['up','Earlier'],['down','Later'],['off','Remove'],['ok','Done']].map(([a,t])=>`<button class="btn ghost" data-fix="${a}">${t}</button>`).join('')}</div>`
         : `<p class="mini" style="margin:10px 0 0">${done?'Tap a placed car to move or remove it. ':''}Leave out any car that didn’t run.</p>`}
       <div id="padBar"><button class="btn ghost" id="padUndo"${pad.undo.length?'':' disabled'}>Undo</button><button class="btn ghost" id="padType">Type positions</button>
-        <button class="btn ${k==='start'&&!done?'ghost':'flag'}" id="padMain"${k==='finish'&&!done?' disabled':''}>${k==='start' ? (done?'Next: finishing order':'Skip to finishing order') : race.results ? 'Update result' : done&&done<max ? `Save with ${plural(done,'car')}` : 'Save result'}</button></div>`;
+        ${saveStart?`<button class="btn flag" id="padStart">${done?'Save start order':'Remove start order'}</button>`:''}
+        <button class="btn ${k==='start'&&(!done||saveStart)?'ghost':'flag'}${saveStart?' half':''}" id="padMain"${k==='finish'&&!done?' disabled':''}>${k==='start' ? (saveStart?'Finishing order':done?'Next: finishing order':'Skip to finishing order') : race.results ? 'Update result' : done&&done<max ? `Save with ${plural(done,'car')}` : 'Save result'}</button></div>`;
     const on = (id,fn)=>{ document.getElementById(id).onclick=fn; };
     box.querySelectorAll('[data-step]').forEach(b=> b.onclick=()=>{ pad.step=b.dataset.step; pad.sel=null; paint(); });
     box.querySelectorAll('[data-pad]').forEach(b=> b.onclick=()=>{ const n=b.dataset.pad;
@@ -5293,6 +5347,7 @@ function mountPad(raceId, field, inputs){
       if(a==='up') move(-1); else if(a==='down') move(1); else if(a==='ok'){ pad.sel=null; paint(); } else{ const n=pad.sel; pad.sel=null; set([[n,'']]); } });
     on('padUndo', ()=>{ const u=pad.undo.pop(); if(!u) return; pad.step=u.step; pad.sel=null; set(u.was, true); });
     on('padType', ()=>{ pad.typing=true; paint(); phoneFrame(); });
+    if(saveStart) on('padStart', ()=>document.getElementById('saveStartBtn').click());
     on('padMain', ()=>{ pad.sel=null; if(k==='start'){ pad.step='finish'; paint(); window.scrollTo(0,0); } else document.getElementById('saveBtn').click(); });
   }
   paint();
