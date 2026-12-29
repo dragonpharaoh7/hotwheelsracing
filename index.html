@@ -4284,13 +4284,14 @@ function formCard(num){
 /* Made up, and kept apart from the league's data: nothing here is saved to the database or counted.
    paddock/chat.json holds the characters and messages with a date and time. A message appears once
    its time has come. When a race is scored that the file doesn't know about, the drivers in it react
-   with their own lines, and later messages written before that race are dropped. */
+   with their own lines, later messages written before that race are dropped, and everyday talk takes over. */
 let chat = null;
 try{ chat = readChat(JSON.parse(localStorage.getItem('hwrs:chat'))); }catch(e){}
 function readChat(f){
   const str = x=> typeof x==='string';
   if(!f || !str(f.season) || !Array.isArray(f.races) || !Array.isArray(f.messages) || !f.cast || typeof f.cast!=='object') return null;
-  return {...f, messages:f.messages.filter(m=> m && str(m.n) && str(m.x) && !isNaN(Date.parse(m.t)) && Object.hasOwn(f.cast,m.n)).sort((a,b)=>Date.parse(a.t)-Date.parse(b.t))};
+  const arr = x=> Array.isArray(x) ? x : [], talk = t=> Array.isArray(t) && t.length && t.every(m=> Array.isArray(m) && Number.isInteger(m[0]) && str(m[1]) && str(m[2]) && Object.hasOwn(f.cast,m[1]));
+  return {...f, loops:arr(f.loops).filter(talk), after:arr(f.after).filter(a=> Array.isArray(a) && Number.isInteger(a[0]) && talk(a[1])), messages:f.messages.filter(m=> m && str(m.n) && str(m.x) && !isNaN(Date.parse(m.t)) && Object.hasOwn(f.cast,m.n)).sort((a,b)=>Date.parse(a.t)-Date.parse(b.t))};
 }
 async function loadChat(){
   try{
@@ -4317,15 +4318,44 @@ function raceTalk(race, num){
   [...res].reverse().filter(x=>x.finish>Math.max(5,n*.6)).forEach(x=>{ if(bad<3 && say(x,'bad')) bad++; });
   return out;
 }
-// The chat only runs from the day of a race to three days after it.
-const inChatWindow = at=> DB.races.some(r=>{ const d = r.results && /^\d{4}-\d\d-\d\d$/.test(r.date||'') ? Date.parse(r.date+'T00:00:00Z')/864e5 : NaN, k = zoneDay(at)-d; return k>=0 && k<=3; });
+// Everyday conversations (loops): two a day once the dated messages run out, or from the day after a
+// race that dropped them. The day picks them, so everyone sees the same ones and nothing has to run.
+const LOOP_DAYS = 45;
+function leagueTime(day, min){                  // a day number and minutes past midnight, on the league's clock
+  const at = (day*1440+min+300)*6e4, h = +new Date(at).toLocaleTimeString('en-US',{...ZONE,hour:'2-digit',hourCycle:'h23'}).slice(0,2);
+  return h===Math.floor(min/60)%24 ? at : at-36e5;
+}
+function loopTalk(first, last){
+  const L = chat.loops, out = [];
+  if(L.length) for(let d=Math.max(first,last-LOOP_DAYS); d<=last; d++) [0,1].forEach(k=>{
+    const talk = L[(d*2+k)%L.length]; if(!talk.every(([,n])=>castOf(n))) return;
+    talk.forEach(([min,n,x,r])=>{ const at = leagueTime(d,min); out.push({t:new Date(at).toISOString(), at, n, x, r}); });
+  });
+  return out;
+}
+// Over the next three days they keep talking about it, using the real winner, last place and track.
+function afterTalk(race, num, day){
+  const res = [...race.results].sort((a,b)=>a.finish-b.finish), win = res[0].num, last = res[res.length-1].num, seed = parseInt(digest(race.id),36), out = [];
+  const who = n=> nameOf(n) || 'No. '+n, fill = {winner:who(win), last:who(last), track:unnamedRace(race) ? 'that race' : trackName(race.name)};
+  [2,1,1].forEach((many,i)=>{
+    const fit = chat.after.filter(([d,t])=> d===i+1 && t.every(([,n])=> castOf(n) && n!==win && n!==last));
+    for(let k=0; k<Math.min(many,fit.length); k++) fit[(seed+k)%fit.length][1].forEach(([min,n,x,r])=>{
+      const at = leagueTime(day+i+1,min); out.push({t:new Date(at).toISOString(), at, n, x:x.replace(/\{(winner|last|track)\}/g,(_,w)=>fill[w]), r}); });
+  });
+  return out;
+}
 function chatFeed(now=Date.now()){
   if(!chatOn()) return {list:[], next:null};
   return inSeason(chat.season, ()=>{
-    const fresh = sortedRaces().filter(({r})=> r.results && !chat.races.includes(r.id));
-    const dates = fresh.map(({r})=>r.date).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||'')).sort(), stop = dates.length ? new Date(dates[0]+'T23:59:59').getTime() : fresh.length ? now : Infinity;
-    const all = chat.messages.map(m=>({...m, at:Date.parse(m.t)})).filter(m=>m.at<=stop && inChatWindow(m.at));
-    return {list:[...all.filter(m=>m.at<=now), ...fresh.flatMap(({r,num})=>raceTalk(r,num))], next:fresh.length ? null : all.find(m=>m.at>now)||null};
+    const fresh = sortedRaces().filter(({r})=> r.results && !chat.races.includes(r.id)).map(x=>({...x, day:/^\d{4}-\d\d-\d\d$/.test(x.r.date||'') ? Date.parse(x.r.date+'T00:00:00Z')/864e5 : zoneDay(now)}));
+    const cut = Math.min(...fresh.map(x=>x.day)), dated = chat.messages.map(m=>({...m, at:Date.parse(m.t)})).filter(m=>zoneDay(m.at)<=cut);
+    const end = chat.messages.length ? zoneDay(Date.parse(chat.messages[chat.messages.length-1].t)) : zoneDay(now)-1;
+    const all = [...dated, ...loopTalk(Math.min(end,cut)+1, zoneDay(now)+1)];
+    // Drivers react to a new race at the end of its day, but the lines show as soon as it is saved.
+    fresh.filter(x=>x.r.date).forEach(x=> all.push(...afterTalk(x.r,x.num,x.day)));
+    fresh.forEach(x=> raceTalk(x.r,x.num).forEach(m=> all.push({...m, at:x.day<zoneDay(now) ? leagueTime(x.day,1439) : now})));
+    all.sort((a,b)=>a.at-b.at);
+    return {list:all.filter(m=>m.at<=now), next:all.find(m=>m.at>now)||null};
   });
 }
 const chatSeen = ()=>{ try{ return new Set(JSON.parse(localStorage.getItem('hwrs:chatseen'))||[]); }catch(e){ return new Set(); } };
@@ -4356,7 +4386,7 @@ function renderChat(){
   if(!list.length){ view.innerHTML = `${subnav()}<h2 class="sec">Garage chat</h2><div class="empty">Nobody is talking yet.</div>`; return; }
   const firstNew = seen.size ? list.findIndex(m=>!seen.has(chatStamp(m))) : -1, from = chatAll ? 0 : Math.max(0, Math.min(list.length-PAGE, firstNew<0?Infinity:firstNew-4));
   view.innerHTML = `${subnav()}<h2 class="sec">Garage chat</h2>
-    <p class="lead">The drivers’ group chat. It’s busy for three days after a race, then quiet until the next one.</p>
+    <p class="lead">The drivers’ group chat. New messages turn up every day.</p>
     ${from?`<button class="btn ghost ft-more" id="ctAll">Show ${plural(from,'older message')}</button>`:''}
     <div id="ctList">${chatRows(list.slice(from),seen)}</div>
     <p class="ct-typing" id="ctType" aria-live="polite">${chatTyping(next)}</p>

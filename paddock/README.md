@@ -6,7 +6,11 @@
 - `messages`: `t` is the time in US Eastern with its offset, `n` the car, `x` the text, `r` optional reactions. A message appears once its time has passed.
 - `races`: the scored races the messages were written with. When a new race is scored, messages dated after it are dropped, so write new ones and add the race's id.
 
-Timing (Logan, 2026-12-28): new messages only from the day of a race to three days after it. The page hides anything outside that, so a race needs a date.
+- `loops`: everyday conversations, two a day after the dated messages end or a new race drops them. Each line is minutes past midnight (US Eastern), car, text, optional reactions. They must be true whenever they come up, so no results, points or dates. 62 conversations last 31 days, then start over.
+
+- `after`: talk about a race that isn't in `races` yet, one to three days later. {winner}, {last} and {track} are filled from the result. A driver who won or finished last never speaks in these.
+
+Logan wants messages every day without spending tokens (2026-12-28), so nothing is scheduled. To freshen it, write more loops in one go.
 
 Writing rules
 - What a driver says about a result, a fight or the points must be true at the time it is posted.

@@ -15,7 +15,6 @@
   "r21",
   "r26"
  ],
- "fights": 26,
  "cast": {
   "0 1/2": {
    "name": "Grimace",
@@ -24,10 +23,12 @@
     "Mm!"
    ],
    "good": [
-    "Mm."
+    "Mm.",
+    "Mm. Mm."
    ],
    "bad": [
-    "Hm."
+    "Hm.",
+    "Mm…"
    ]
   },
   "1": {
@@ -37,10 +38,12 @@
     "Somebody tell Dan. Actually I will tell Dan."
    ],
    "good": [
-    "That’ll do. Dan, I said that’ll do."
+    "That’ll do. Dan, I said that’ll do.",
+    "Dan was quiet about it, which I’ll treasure."
    ],
    "bad": [
-    "Before Dan says anything: I know."
+    "Before Dan says anything: I know.",
+    "I’d like to blame Dan but Dan wasn’t involved."
    ]
   },
   "2": {
@@ -50,10 +53,12 @@
     "No hard feelings, everybody."
    ],
    "good": [
-    "I’ve had worse afternoons with worse people."
+    "I’ve had worse afternoons with worse people.",
+    "I waved at a few people on the way past."
    ],
    "bad": [
-    "I’ve got a list. It got longer."
+    "I’ve got a list. It got longer.",
+    "Somebody cut in. I know who. I know where they park."
    ]
   },
   "03": {
@@ -63,10 +68,12 @@
     "Right part, right day."
    ],
    "good": [
-    "Good runner. Needs a filter."
+    "Good runner. Needs a filter.",
+    "Everything on that car was in stock."
    ],
    "bad": [
-    "Something on that car is out of stock."
+    "Something on that car is out of stock.",
+    "Wrong aisle all day."
    ]
   },
   "3": {
@@ -76,10 +83,12 @@
     "nobody hit anybody!! and i won!!"
    ],
    "good": [
-    "clean race. want that written down"
+    "clean race. want that written down",
+    "i didn’t touch anyone!! ask anyone!!"
    ],
    "bad": [
-    "ok who do i need to apologize to"
+    "ok who do i need to apologize to",
+    "starting a new box of cards"
    ]
   },
   "4": {
@@ -89,10 +98,12 @@
     "It was the tires."
    ],
    "good": [
-    "Tires held up nicely."
+    "Tires held up nicely.",
+    "Good rubber. Want to see a photo?"
    ],
    "bad": [
-    "It was not the tires. I checked the tires."
+    "It was not the tires. I checked the tires.",
+    "I want to talk about it but nobody will like the topic."
    ]
   },
   "5": {
@@ -102,10 +113,12 @@
     "Early night, early start, first place."
    ],
    "good": [
-    "Up at 4:50, home by lunch, good points."
+    "Up at 4:50, home by lunch, good points.",
+    "Napped after. Earned it."
    ],
    "bad": [
-    "Going to bed. It’s 6 p.m."
+    "Going to bed. It’s 6 p.m.",
+    "Knew it was a bad sign when I slept past 5."
    ]
   },
   "6": {
@@ -115,10 +128,12 @@
     "I don’t intend to make a fuss. There’ll be a small reception."
    ],
    "good": [
-    "Respectable. The team has been informed."
+    "Respectable. The team has been informed.",
+    "A solid outing for the brand."
    ],
    "bad": [
-    "We will not be putting that one on the door."
+    "We will not be putting that one on the door.",
+    "I’ve asked for the photographs back."
    ]
   },
   "07": {
@@ -128,10 +143,12 @@
     "I’d like to thank section 4 of the rulebook."
    ],
    "good": [
-    "Within expectations."
+    "Within expectations.",
+    "All four wheels, all inside the lines."
    ],
    "bad": [
-    "I’ve reviewed it and it was my fault."
+    "I’ve reviewed it and it was my fault.",
+    "Section 9 covers this. It’s titled “Acceptance”."
    ]
   },
   "7": {
@@ -141,10 +158,12 @@
     "That’s TWO things to talk about."
    ],
    "good": [
-    "Reminded me a little of Ann Arbor."
+    "Reminded me a little of Ann Arbor.",
+    "You know where else I ran well?"
    ],
    "bad": [
-    "Nobody mention this one. Mention Ann Arbor."
+    "Nobody mention this one. Mention Ann Arbor.",
+    "We all have days that aren’t Ann Arbor."
    ]
   },
   "8": {
@@ -154,10 +173,12 @@
     "Chips are on me."
    ],
    "good": [
-    "Good day. Still got chips."
+    "Good day. Still got chips.",
+    "Opened the good chips."
    ],
    "bad": [
-    "Eating my feelings. They’re sour cream and onion."
+    "Eating my feelings. They’re sour cream and onion.",
+    "Went straight to the emergency bag."
    ]
   },
   "10": {
@@ -167,10 +188,12 @@
     "And NOBODY wrecked behind me. See how that works?"
    ],
    "good": [
-    "I’ll take it. I was also leading at Christmas."
+    "I’ll take it. I was also leading at Christmas.",
+    "No wrecks behind me today. Funny, that."
    ],
    "bad": [
-    "Adding this to the footage."
+    "Adding this to the footage.",
+    "I’ve got no footage of this and I don’t want any."
    ]
   },
   "11": {
@@ -180,10 +203,12 @@
     "Nice day for it."
    ],
    "good": [
-    "Nice day."
+    "Nice day.",
+    "Pleasant."
    ],
    "bad": [
-    "Still a nice day."
+    "Still a nice day.",
+    "Pleasant enough."
    ]
   },
   "13": {
@@ -193,10 +218,12 @@
     "The number was never the problem. I always said that."
    ],
    "good": [
-    "Venus was in a good spot."
+    "Venus was in a good spot.",
+    "Saw it coming. Orion told me."
    ],
    "bad": [
-    "I’m not superstitious but I am moving shelf again."
+    "I’m not superstitious but I am moving shelf again.",
+    "Mercury. I’m not saying anything else."
    ]
   },
   "15": {
@@ -206,10 +233,12 @@
     "Thomas, what’s the site say now?"
    ],
    "good": [
-    "More points than Thomas had this morning."
+    "More points than Thomas had this morning.",
+    "Somebody read Thomas the results slowly."
    ],
    "bad": [
-    "Don’t show Thomas."
+    "Don’t show Thomas.",
+    "If Thomas asks, my phone’s off."
    ]
   },
   "16": {
@@ -219,10 +248,12 @@
     "The sons would be proud."
    ],
    "good": [
-    "Good clean family racing."
+    "Good clean family racing.",
+    "That’s how we do it in this family, Fernando."
    ],
    "bad": [
-    "It was Junior. I don’t care if Junior was there."
+    "It was Junior. I don’t care if Junior was there.",
+    "We’ll discuss this at the family meeting."
    ]
   },
   "17": {
@@ -232,10 +263,12 @@
     "Good day for the whole team. Mostly me, but the whole team."
    ],
    "good": [
-    "Everybody at DIY Depot is happy for everybody."
+    "Everybody at DIY Depot is happy for everybody.",
+    "Nice one, team. No need to compare."
    ],
    "bad": [
-    "Nobody at DIY Depot is to bring this up."
+    "Nobody at DIY Depot is to bring this up.",
+    "Let’s all focus on how well everybody else did."
    ]
   },
   "20": {
@@ -245,10 +278,12 @@
     "Measured it twice. First both times."
    ],
    "good": [
-    "Square and level. Good job."
+    "Square and level. Good job.",
+    "Good clean joint."
    ],
    "bad": [
-    "Going to need a bigger clamp."
+    "Going to need a bigger clamp.",
+    "Measured once. That was my mistake."
    ]
   },
   "21": {
@@ -258,10 +293,12 @@
     "WHO WON? me. finally got an answer to something"
    ],
    "good": [
-    "good one today. still got questions"
+    "good one today. still got questions",
+    "who do i thank for that"
    ],
    "bad": [
-    "how. genuinely how"
+    "how. genuinely how",
+    "why is it always the back. is there a reason"
    ]
   },
   "33": {
@@ -271,10 +308,12 @@
     "oh nice"
    ],
    "good": [
-    "hi"
+    "hi",
+    "cool"
    ],
    "bad": [
-    "whoops"
+    "whoops",
+    "oh"
    ]
   },
   "35": {
@@ -284,10 +323,12 @@
     "Won it with the wrong socket. Imagine if I had the right one."
    ],
    "good": [
-    "Held together the whole way."
+    "Held together the whole way.",
+    "Nothing fell off! I checked twice."
    ],
    "bad": [
-    "Something came off. Not telling you what until I find it."
+    "Something came off. Not telling you what until I find it.",
+    "I’ve got two bolts left over and no idea."
    ]
   },
   "40": {
@@ -297,10 +338,12 @@
     "wait did i win"
    ],
    "good": [
-    "just got here. how’d i do"
+    "just got here. how’d i do",
+    "did we do well? felt like we did well"
    ],
    "bad": [
-    "has it started"
+    "has it started",
+    "sorry i’m late. oh i was in it"
    ]
   },
   "43": {
@@ -310,10 +353,12 @@
     "Would anyone like to know my name NOW"
    ],
    "good": [
-    "Good result for the No. 43, whoever that is."
+    "Good result for the No. 43, whoever that is.",
+    "Somebody write that down next to my number."
    ],
    "bad": [
-    "For once I’m glad nobody knows who I am."
+    "For once I’m glad nobody knows who I am.",
+    "Put it down as No. 34. Nobody checks."
    ]
   },
   "44": {
@@ -323,10 +368,12 @@
     "cool"
    ],
    "good": [
-    "fine by me"
+    "fine by me",
+    "nice"
    ],
    "bad": [
-    "it happens"
+    "it happens",
+    "eh"
    ]
   },
   "46": {
@@ -336,10 +383,12 @@
     "HA ha ha ha HA ha"
    ],
    "good": [
-    "Ha ha! Not bad!"
+    "Ha ha! Not bad!",
+    "Ha ha! Did you SEE that!"
    ],
    "bad": [
-    "Ha. Ha."
+    "Ha. Ha.",
+    "Knock knock. Never mind."
    ]
   },
   "47": {
@@ -349,10 +398,12 @@
     "Won it, squeak and all."
    ],
    "good": [
-    "Ran great. Making a sort of clicking now."
+    "Ran great. Making a sort of clicking now.",
+    "The noise and I are getting along."
    ],
    "bad": [
-    "You could all hear that, right?"
+    "You could all hear that, right?",
+    "It’s stopped making the noise. That was the problem."
    ]
   },
   "64": {
@@ -362,10 +413,12 @@
     "ELMO WIN. ELMO NOT MAD AT ANYONE TODAY"
    ],
    "good": [
-    "ELMO PLEASED. ELMO SUSPICIOUS"
+    "ELMO PLEASED. ELMO SUSPICIOUS",
+    "ELMO HUG ONE PERSON. ELMO NOT SAY WHO"
    ],
    "bad": [
-    "ELMO GOING FOR A WALK"
+    "ELMO GOING FOR A WALK",
+    "ELMO NEED MINUTE"
    ]
   },
   "68": {
@@ -375,10 +428,12 @@
     "I’ll lock up tonight. Happy to."
    ],
    "good": [
-    "Solid day, everyone get home safe."
+    "Solid day, everyone get home safe.",
+    "Good job, everybody. Lights off, please."
    ],
    "bad": [
-    "Someone left the lights on in bay 3. That’s all I have to say about today."
+    "Someone left the lights on in bay 3. That’s all I have to say about today.",
+    "It happens. I’ve got the kettle on."
    ]
   },
   "75": {
@@ -388,10 +443,12 @@
     "Victory. Regards, Sir John Maxwell Remington"
    ],
    "good": [
-    "A creditable afternoon. Regards, Sir John Maxwell Remington"
+    "A creditable afternoon. Regards, Sir John Maxwell Remington",
+    "Most satisfactory. Regards, Sir John Maxwell Remington"
    ],
    "bad": [
-    "I should prefer not to discuss it. Regards, Sir John Maxwell Remington"
+    "I should prefer not to discuss it. Regards, Sir John Maxwell Remington",
+    "I blame the hour. Regards, Sir John Maxwell Remington"
    ]
   },
   "88": {
@@ -401,10 +458,12 @@
     "good luck today everyone"
    ],
    "good": [
-    "are we racing today"
+    "are we racing today",
+    "just saw i did well"
    ],
    "bad": [
-    "loading"
+    "loading",
+    "what happened on lap 1"
    ]
   },
   "90": {
@@ -414,10 +473,12 @@
     "I only wanted to beat 15th!"
    ],
    "good": [
-    "Well above target."
+    "Well above target.",
+    "New personal target: do that again."
    ],
    "bad": [
-    "Still within the margin of error."
+    "Still within the margin of error.",
+    "I’ve lowered the target."
    ]
   },
   "92": {
@@ -427,10 +488,12 @@
     "Been a while. Measured it."
    ],
    "good": [
-    "On the level. Close, too."
+    "On the level. Close, too.",
+    "Nice and straight."
    ],
    "bad": [
-    "Off by a hair. Several hairs."
+    "Off by a hair. Several hairs.",
+    "Something’s crooked. I’ll find it."
    ]
   },
   "94": {
@@ -440,10 +503,12 @@
     "I said I would return. I have returned."
    ],
    "good": [
-    "The comeback is on schedule."
+    "The comeback is on schedule.",
+    "You see? Patience."
    ],
    "bad": [
-    "This was not the comeback. The comeback is later."
+    "This was not the comeback. The comeback is later.",
+    "I will be back. Not today."
    ]
   },
   "96": {
@@ -453,10 +518,12 @@
     "The site has me well ahead of Tommy."
    ],
    "good": [
-    "Ahead of Tommy? Checking."
+    "Ahead of Tommy? Checking.",
+    "That’s going on the spreadsheet."
    ],
    "bad": [
-    "Tommy doesn’t need to see this one."
+    "Tommy doesn’t need to see this one.",
+    "The spreadsheet has a hidden column for these."
    ]
   },
   "97": {
@@ -466,10 +533,12 @@
     "Good harvest."
    ],
    "good": [
-    "Fair yield."
+    "Fair yield.",
+    "Dry ground. Good day."
    ],
    "bad": [
-    "Bad patch."
+    "Bad patch.",
+    "Rain in it."
    ]
   },
   "98": {
@@ -479,10 +548,12 @@
     "They’ll have to redo the door."
    ],
    "good": [
-    "Better than one of the other two. I won’t say which."
+    "Better than one of the other two. I won’t say which.",
+    "word is the door’s safe for now"
    ],
    "bad": [
-    "Nobody asked, and I’m grateful."
+    "Nobody asked, and I’m grateful.",
+    "heard they’re using my half of the door for storage"
    ]
   },
   "99": {
@@ -492,10 +563,12 @@
     "What do you even do with a first?"
    ],
    "good": [
-    "Close to third. I like third."
+    "Close to third. I like third.",
+    "Not third, but I can see third from here."
    ],
    "bad": [
-    "That’s third if you count from the back and squint."
+    "That’s third if you count from the back and squint.",
+    "There’s no frame for that."
    ]
   },
   "300": {
@@ -505,10 +578,12 @@
     "larry can i be a son now"
    ],
    "good": [
-    "decent! larry said well done. larry never says well done"
+    "decent! larry said well done. larry never says well done",
+    "larry put it on the fridge"
    ],
    "bad": [
-    "larry’s not talking to me. it’s nice"
+    "larry’s not talking to me. it’s nice",
+    "i’m taking the hat off for a bit"
    ]
   },
   "26": {
@@ -518,10 +593,12 @@
     "Anyone seen Rusty? Just curious."
    ],
    "good": [
-    "That’ll annoy somebody."
+    "That’ll annoy somebody.",
+    "Quietly pleased."
    ],
    "bad": [
-    "Fine. It’s fine."
+    "Fine. It’s fine.",
+    "Don’t tell Rusty."
    ]
   }
  },
@@ -881,6 +958,1721 @@
    "t": "2026-12-28T21:16:00-05:00",
    "n": "68",
    "x": "Go to bed, Elmo."
+  },
+  {
+   "t": "2026-12-29T05:01:00-05:00",
+   "n": "5",
+   "x": "Morning"
+  },
+  {
+   "t": "2026-12-29T05:09:00-05:00",
+   "n": "97",
+   "x": "Overslept."
+  },
+  {
+   "t": "2026-12-29T05:10:00-05:00",
+   "n": "5",
+   "x": "I was about to call someone"
+  },
+  {
+   "t": "2026-12-29T12:10:00-05:00",
+   "n": "94",
+   "x": "I have not raced since August. I want you all to sit with that."
+  },
+  {
+   "t": "2026-12-29T12:12:00-05:00",
+   "n": "0 1/2",
+   "x": "Mm."
+  },
+  {
+   "t": "2026-12-29T12:12:00-05:00",
+   "n": "94",
+   "x": "Thank you, Grimace.",
+   "r": {
+    "💜": 15
+   }
+  },
+  {
+   "t": "2026-12-29T18:40:00-05:00",
+   "n": "10",
+   "x": "Watched Christmas back again. I’m a full car length clear before the second wreck"
+  },
+  {
+   "t": "2026-12-29T18:41:00-05:00",
+   "n": "3",
+   "x": "here we go"
+  },
+  {
+   "t": "2026-12-29T18:41:00-05:00",
+   "n": "10",
+   "x": "A FULL car length, Junior"
+  },
+  {
+   "t": "2026-12-29T18:43:00-05:00",
+   "n": "3",
+   "x": "i sent a card"
+  },
+  {
+   "t": "2026-12-29T18:44:00-05:00",
+   "n": "16",
+   "x": "I didn’t get a card."
+  },
+  {
+   "t": "2026-12-29T18:44:00-05:00",
+   "n": "64",
+   "x": "ELMO DIDN’T GET A CARD"
+  },
+  {
+   "t": "2026-12-29T18:46:00-05:00",
+   "n": "3",
+   "x": "they’re in the mail!!"
+  },
+  {
+   "t": "2026-12-29T22:04:00-05:00",
+   "n": "88",
+   "x": "what 10mm"
+  },
+  {
+   "t": "2026-12-30T09:02:00-05:00",
+   "n": "75",
+   "x": "I am told the younger drivers use this channel for “banter”. I have prepared some. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2026-12-30T09:03:00-05:00",
+   "n": "44",
+   "x": "go on"
+  },
+  {
+   "t": "2026-12-30T09:07:00-05:00",
+   "n": "75",
+   "x": "Wyndam."
+  },
+  {
+   "t": "2026-12-30T09:08:00-05:00",
+   "n": "44",
+   "x": "that’s it?"
+  },
+  {
+   "t": "2026-12-30T09:09:00-05:00",
+   "n": "75",
+   "x": "I thought it rather strong. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2026-12-30T09:15:00-05:00",
+   "n": "6",
+   "x": "It was.",
+   "r": {
+    "😂": 16
+   }
+  },
+  {
+   "t": "2026-12-30T13:15:00-05:00",
+   "n": "2",
+   "x": "Looked at the Race 9 list. See the 26 is on it."
+  },
+  {
+   "t": "2026-12-30T13:18:00-05:00",
+   "n": "26",
+   "x": "so are you"
+  },
+  {
+   "t": "2026-12-30T13:19:00-05:00",
+   "n": "2",
+   "x": "No hard feelings"
+  },
+  {
+   "t": "2026-12-30T13:24:00-05:00",
+   "n": "26",
+   "x": "some"
+  },
+  {
+   "t": "2026-12-30T19:50:00-05:00",
+   "n": "47",
+   "x": "Squeak update: it’s a hum now"
+  },
+  {
+   "t": "2026-12-31T08:00:00-05:00",
+   "n": "7",
+   "x": "One year."
+  },
+  {
+   "t": "2026-12-31T08:01:00-05:00",
+   "n": "1",
+   "x": "Dan"
+  },
+  {
+   "t": "2026-12-31T08:02:00-05:00",
+   "n": "7",
+   "x": "Started fourth. Finished first. I’ve still got the tires"
+  },
+  {
+   "t": "2026-12-31T08:03:00-05:00",
+   "n": "4",
+   "x": "What kind of tires"
+  },
+  {
+   "t": "2026-12-31T08:03:00-05:00",
+   "n": "1",
+   "x": "GUNTHER",
+   "r": {
+    "😂": 18
+   }
+  },
+  {
+   "t": "2026-12-31T08:30:00-05:00",
+   "n": "6",
+   "x": "I was second that day, from last on the grid. Since we’re reminiscing."
+  },
+  {
+   "t": "2026-12-31T08:31:00-05:00",
+   "n": "98",
+   "x": "fifth. nobody asked"
+  },
+  {
+   "t": "2026-12-31T17:01:00-05:00",
+   "n": "20",
+   "x": "anybody got plans tonight"
+  },
+  {
+   "t": "2026-12-31T17:02:00-05:00",
+   "n": "97",
+   "x": "Bed."
+  },
+  {
+   "t": "2026-12-31T17:02:00-05:00",
+   "n": "5",
+   "x": "Bed"
+  },
+  {
+   "t": "2026-12-31T17:05:00-05:00",
+   "n": "8",
+   "x": "I’ve got chips"
+  },
+  {
+   "t": "2026-12-31T17:06:00-05:00",
+   "n": "64",
+   "x": "ELMO STAY UP TILL MIDNIGHT"
+  },
+  {
+   "t": "2026-12-31T23:51:00-05:00",
+   "n": "64",
+   "x": "ELMO STILL UP",
+   "r": {
+    "👏": 8
+   }
+  },
+  {
+   "t": "2027-01-01T00:00:00-05:00",
+   "n": "46",
+   "x": "HAPPY NEW YEAR ha ha ha HA"
+  },
+  {
+   "t": "2027-01-01T00:01:00-05:00",
+   "n": "64",
+   "x": "ELMO DID IT"
+  },
+  {
+   "t": "2027-01-01T00:03:00-05:00",
+   "n": "75",
+   "x": "A prosperous new year to all, and to Wyndam. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2027-01-01T00:44:00-05:00",
+   "n": "40",
+   "x": "is it midnight yet",
+   "r": {
+    "💀": 14
+   }
+  },
+  {
+   "t": "2027-01-01T05:00:00-05:00",
+   "n": "97",
+   "x": "Morning."
+  },
+  {
+   "t": "2027-01-01T05:00:00-05:00",
+   "n": "5",
+   "x": "Morning! Same time!"
+  },
+  {
+   "t": "2027-01-01T10:30:00-05:00",
+   "n": "90",
+   "x": "Resolution: finish better than 15th"
+  },
+  {
+   "t": "2027-01-01T10:34:00-05:00",
+   "n": "35",
+   "x": "Mine’s the 10mm"
+  },
+  {
+   "t": "2027-01-01T10:36:00-05:00",
+   "n": "99",
+   "x": "Mine is second"
+  },
+  {
+   "t": "2027-01-01T10:41:00-05:00",
+   "n": "13",
+   "x": "13 races on record, no wins, car number 13. I don’t believe in any of that"
+  },
+  {
+   "t": "2027-01-01T10:55:00-05:00",
+   "n": "13",
+   "x": "I’ve moved shelf anyway"
+  },
+  {
+   "t": "2027-01-01T14:20:00-05:00",
+   "n": "88",
+   "x": "merry christmas"
+  },
+  {
+   "t": "2027-01-02T11:00:00-05:00",
+   "n": "16",
+   "x": "Photo day! Where is everybody?"
+  },
+  {
+   "t": "2027-01-02T11:02:00-05:00",
+   "n": "300",
+   "x": "there’s two of us, larry"
+  },
+  {
+   "t": "2027-01-02T11:03:00-05:00",
+   "n": "16",
+   "x": "It says “& Sons”."
+  },
+  {
+   "t": "2027-01-02T11:04:00-05:00",
+   "n": "300",
+   "x": "yeah i’ve been meaning to ask about that",
+   "r": {
+    "😂": 15
+   }
+  },
+  {
+   "t": "2027-01-02T15:10:00-05:00",
+   "n": "3",
+   "x": "did anyone get their card"
+  },
+  {
+   "t": "2027-01-02T15:12:00-05:00",
+   "n": "64",
+   "x": "ELMO GOT CARD"
+  },
+  {
+   "t": "2027-01-02T15:12:00-05:00",
+   "n": "64",
+   "x": "CARD SAYS “DEAR CLEETUS”"
+  },
+  {
+   "t": "2027-01-02T15:15:00-05:00",
+   "n": "21",
+   "x": "why am i getting an apology"
+  },
+  {
+   "t": "2027-01-02T15:16:00-05:00",
+   "n": "3",
+   "x": "that one’s for later",
+   "r": {
+    "👀": 21
+   }
+  },
+  {
+   "t": "2027-01-03T19:02:00-05:00",
+   "n": "21",
+   "x": "right. the 33. i’ve asked around and NOBODY at team 6 knows"
+  },
+  {
+   "t": "2027-01-03T19:04:00-05:00",
+   "n": "33",
+   "x": "hi"
+  },
+  {
+   "t": "2027-01-03T19:04:00-05:00",
+   "n": "21",
+   "x": "WHO ARE YOU"
+  },
+  {
+   "t": "2027-01-03T19:05:00-05:00",
+   "n": "33",
+   "x": "the 33"
+  },
+  {
+   "t": "2027-01-03T19:11:00-05:00",
+   "n": "43",
+   "x": "I don’t have a name on file either. Six races. Nobody’s said a word."
+  },
+  {
+   "t": "2027-01-03T19:12:00-05:00",
+   "n": "21",
+   "x": "who’s this now",
+   "r": {
+    "💀": 20
+   }
+  },
+  {
+   "t": "2027-01-04T05:30:00-05:00",
+   "n": "300",
+   "x": "john. we never settled that fight"
+  },
+  {
+   "t": "2027-01-04T05:31:00-05:00",
+   "n": "97",
+   "x": "It was a draw."
+  },
+  {
+   "t": "2027-01-04T05:31:00-05:00",
+   "n": "300",
+   "x": "that’s what i’m saying"
+  },
+  {
+   "t": "2027-01-04T05:33:00-05:00",
+   "n": "97",
+   "x": "Morning, Fernando."
+  },
+  {
+   "t": "2027-01-04T12:40:00-05:00",
+   "n": "68",
+   "x": "Whoever has the bay 3 key, I’d like it back. I know I have a spare. That’s not the point."
+  },
+  {
+   "t": "2027-01-05T16:05:00-05:00",
+   "n": "47",
+   "x": "New wheels came! Squeak’s gone"
+  },
+  {
+   "t": "2027-01-05T16:20:00-05:00",
+   "n": "47",
+   "x": "There’s a rattle",
+   "r": {
+    "🙏": 12
+   }
+  },
+  {
+   "t": "2027-01-05T18:30:00-05:00",
+   "n": "17",
+   "x": "One point between me and Cleetus at the top of DIY Depot, and everybody’s being very normal about it"
+  },
+  {
+   "t": "2027-01-05T18:31:00-05:00",
+   "n": "21",
+   "x": "why wouldn’t we be normal"
+  },
+  {
+   "t": "2027-01-05T18:31:00-05:00",
+   "n": "17",
+   "x": "Exactly"
+  },
+  {
+   "t": "2027-01-05T18:33:00-05:00",
+   "n": "10",
+   "x": "I was leading at Christmas"
+  },
+  {
+   "t": "2027-01-06T20:14:00-05:00",
+   "n": "40",
+   "x": "happy new year!!"
+  },
+  {
+   "t": "2027-01-06T20:15:00-05:00",
+   "n": "88",
+   "x": "thanks larry you too"
+  },
+  {
+   "t": "2027-01-06T20:16:00-05:00",
+   "n": "44",
+   "x": "url that’s the fastest you’ve ever done anything",
+   "r": {
+    "😂": 24
+   }
   }
+ ],
+ "loops": [
+  [
+   [
+    301,
+    "5",
+    "Morning"
+   ],
+   [
+    301,
+    "97",
+    "Morning."
+   ],
+   [
+    303,
+    "5",
+    "Porridge or eggs"
+   ],
+   [
+    304,
+    "97",
+    "Yes."
+   ]
+  ],
+  [
+   [
+    552,
+    "47",
+    "It’s stopped making the noise"
+   ],
+   [
+    554,
+    "47",
+    "Different noise"
+   ]
+  ],
+  [
+   [
+    1100,
+    "35",
+    "Found a 10mm"
+   ],
+   [
+    1101,
+    "35",
+    "It’s an 11"
+   ],
+   [
+    1102,
+    "21",
+    "the 10mm is a myth",
+    {
+     "😂": 9
+    }
+   ]
+  ],
+  [
+   [
+    725,
+    "75",
+    "I have been asked to use fewer words. Regards, Sir John Maxwell Remington"
+   ],
+   [
+    726,
+    "44",
+    "good start"
+   ],
+   [
+    729,
+    "75",
+    "Thank you. Regards, SJMR"
+   ],
+   [
+    730,
+    "44",
+    "look at you go",
+    {
+     "👏": 12
+    }
+   ]
+  ],
+  [
+   [
+    1300,
+    "64",
+    "ELMO NOT TIRED"
+   ],
+   [
+    1312,
+    "64",
+    "ELMO RESTING EYES"
+   ]
+  ],
+  [
+   [
+    850,
+    "4",
+    "Does anyone want to talk about tires"
+   ],
+   [
+    871,
+    "4",
+    "Okay"
+   ]
+  ],
+  [
+   [
+    630,
+    "16",
+    "Family meeting at noon."
+   ],
+   [
+    633,
+    "300",
+    "is it me"
+   ],
+   [
+    634,
+    "16",
+    "It’s you and me."
+   ],
+   [
+    635,
+    "300",
+    "so it’s a chat",
+    {
+     "😂": 11
+    }
+   ]
+  ],
+  [
+   [
+    1155,
+    "40",
+    "sorry i’m late what are we talking about"
+   ],
+   [
+    1157,
+    "68",
+    "Nothing, Larry. It’s been quiet."
+   ],
+   [
+    1158,
+    "40",
+    "perfect"
+   ]
+  ],
+  [
+   [
+    780,
+    "8",
+    "Who ate my chips"
+   ],
+   [
+    782,
+    "8",
+    "The bag’s full, but it’s a different full"
+   ],
+   [
+    785,
+    "64",
+    "ELMO KNOW NOTHING",
+    {
+     "👀": 14
+    }
+   ]
+  ],
+  [
+   [
+    1005,
+    "88",
+    "who’s jeb"
+   ]
+  ],
+  [
+   [
+    680,
+    "21",
+    "33 what’s your favorite color"
+   ],
+   [
+    684,
+    "33",
+    "yeah"
+   ],
+   [
+    685,
+    "21",
+    "that’s not an answer"
+   ],
+   [
+    700,
+    "33",
+    "hi"
+   ]
+  ],
+  [
+   [
+    300,
+    "97",
+    "Morning."
+   ],
+   [
+    301,
+    "5",
+    "Morning! What are we doing up"
+   ],
+   [
+    303,
+    "97",
+    "Morning."
+   ]
+  ],
+  [
+   [
+    1050,
+    "7",
+    "This time of day always reminds me of Ann Arbor"
+   ],
+   [
+    1051,
+    "1",
+    "Everything reminds you of Ann Arbor"
+   ],
+   [
+    1052,
+    "7",
+    "It was a very good day, Donnie"
+   ]
+  ],
+  [
+   [
+    760,
+    "3",
+    "does anyone have a stamp"
+   ],
+   [
+    762,
+    "16",
+    "Who is it for?"
+   ],
+   [
+    764,
+    "3",
+    "how many stamps does anyone have",
+    {
+     "💀": 13
+    }
+   ]
+  ],
+  [
+   [
+    905,
+    "98",
+    "door update: they’ve ordered a bigger door"
+   ],
+   [
+    915,
+    "6",
+    "It’s a matter of legibility."
+   ],
+   [
+    918,
+    "98",
+    "it’s a matter of the letter W"
+   ]
+  ],
+  [
+   [
+    1210,
+    "13",
+    "Not moving shelf tonight. Conditions are good"
+   ],
+   [
+    1248,
+    "13",
+    "Conditions changed",
+    {
+     "😂": 10
+    }
+   ]
+  ],
+  [
+   [
+    600,
+    "03",
+    "Sale on wiper blades."
+   ],
+   [
+    602,
+    "20",
+    "we don’t have wipers"
+   ],
+   [
+    603,
+    "03",
+    "That’s why they’re on sale."
+   ]
+  ],
+  [
+   [
+    1080,
+    "10",
+    "I’d like to submit something for the record"
+   ],
+   [
+    1081,
+    "44",
+    "is it christmas"
+   ],
+   [
+    1082,
+    "10",
+    "it’s christmas",
+    {
+     "🎄": 15
+    }
+   ]
+  ],
+  [
+   [
+    815,
+    "96",
+    "Tommy borrowed my jack"
+   ],
+   [
+    816,
+    "15",
+    "It’s the team’s jack"
+   ],
+   [
+    817,
+    "96",
+    "It’s got my name on it"
+   ],
+   [
+    819,
+    "15",
+    "You wrote that this morning"
+   ]
+  ],
+  [
+   [
+    495,
+    "68",
+    "Morning all. Bay 2 lights were on all night. Not naming anybody."
+   ],
+   [
+    500,
+    "68",
+    "It was Larry."
+   ],
+   [
+    1200,
+    "40",
+    "was that me"
+   ]
+  ],
+  [
+   [
+    1180,
+    "94",
+    "I’ll be back."
+   ],
+   [
+    1181,
+    "92",
+    "Where are you going?"
+   ],
+   [
+    1182,
+    "94",
+    "The shop. We need milk.",
+    {
+     "😂": 17
+    }
+   ]
+  ],
+  [
+   [
+    720,
+    "0 1/2",
+    "Mm"
+   ],
+   [
+    722,
+    "94",
+    "He’s right, you know."
+   ]
+  ],
+  [
+   [
+    980,
+    "99",
+    "New frame came. Holds three photos"
+   ],
+   [
+    982,
+    "1",
+    "What if you win one"
+   ],
+   [
+    985,
+    "99",
+    "I’d need to return the frame"
+   ]
+  ],
+  [
+   [
+    705,
+    "43",
+    "Just checking. Does anyone know my name"
+   ],
+   [
+    719,
+    "21",
+    "is it 43"
+   ],
+   [
+    720,
+    "43",
+    "Thank you, Cleetus"
+   ]
+  ],
+  [
+   [
+    1265,
+    "46",
+    "Knock knock"
+   ],
+   [
+    1266,
+    "26",
+    "no"
+   ],
+   [
+    1266,
+    "46",
+    "HA ha ha ha ha",
+    {
+     "😂": 8
+    }
+   ]
+  ],
+  [
+   [
+    890,
+    "90",
+    "Today’s goal was to not lose anything"
+   ],
+   [
+    893,
+    "90",
+    "Has anyone seen my other glove"
+   ]
+  ],
+  [
+   [
+    580,
+    "07",
+    "Whoever is parked across the line in bay 4, that’s section 2."
+   ],
+   [
+    584,
+    "40",
+    "there’s a line?"
+   ]
+  ],
+  [
+   [
+    1030,
+    "11",
+    "Nice day"
+   ],
+   [
+    1032,
+    "47",
+    "Is it? Mine’s clicking"
+   ],
+   [
+    1034,
+    "11",
+    "Nice sort of click"
+   ]
+  ],
+  [
+   [
+    1335,
+    "88",
+    "happy birthday john"
+   ],
+   [
+    1337,
+    "68",
+    "That was in the spring, Url. Thank you though.",
+    {
+     "💛": 12
+    }
+   ]
+  ],
+  [
+   [
+    620,
+    "20",
+    "who moved my tape measure"
+   ],
+   [
+    622,
+    "35",
+    "How far?"
+   ],
+   [
+    624,
+    "20",
+    "that’s what i was going to find out",
+    {
+     "😂": 14
+    }
+   ]
+  ],
+  [
+   [
+    302,
+    "97",
+    "Morning."
+   ],
+   [
+    314,
+    "5",
+    "Slept in! Sorry! Morning!"
+   ],
+   [
+    315,
+    "97",
+    "I held your spot."
+   ]
+  ],
+  [
+   [
+    795,
+    "2",
+    "Someone parked in my space"
+   ],
+   [
+    798,
+    "26",
+    "which one’s yours"
+   ],
+   [
+    799,
+    "2",
+    "The one you’re in"
+   ],
+   [
+    805,
+    "26",
+    "huh"
+   ]
+  ],
+  [
+   [
+    1125,
+    "300",
+    "larry if i got a hat that said son"
+   ],
+   [
+    1130,
+    "16",
+    "No."
+   ],
+   [
+    1131,
+    "300",
+    "already got the hat"
+   ]
+  ],
+  [
+   [
+    930,
+    "17",
+    "Can DIY Depot all agree to be nice today"
+   ],
+   [
+    931,
+    "10",
+    "sure"
+   ],
+   [
+    931,
+    "21",
+    "why what happened"
+   ],
+   [
+    932,
+    "17",
+    "Nothing yet"
+   ]
+  ],
+  [
+   [
+    1230,
+    "64",
+    "WHO TOOK ELMO CONE"
+   ],
+   [
+    1233,
+    "3",
+    "what does it look like"
+   ],
+   [
+    1234,
+    "64",
+    "LIKE CONE"
+   ],
+   [
+    1236,
+    "3",
+    "no idea then",
+    {
+     "👀": 11
+    }
+   ]
+  ],
+  [
+   [
+    670,
+    "75",
+    "I have purchased a hands-free device. Regards, Sir John Maxwell Remington"
+   ],
+   [
+    673,
+    "75",
+    "Comma regards comma Sir John Maxwell Remington send. No. Send",
+    {
+     "💀": 22
+    }
+   ]
+  ],
+  [
+   [
+    960,
+    "5",
+    "Heading to bed"
+   ],
+   [
+    961,
+    "1",
+    "It’s 4 in the afternoon"
+   ],
+   [
+    962,
+    "5",
+    "Is it? I’ve overdone it"
+   ]
+  ],
+  [
+   [
+    745,
+    "47",
+    "Had a man listen to the squeak. He’s never heard one like it"
+   ],
+   [
+    748,
+    "47",
+    "He seemed excited"
+   ]
+  ],
+  [
+   [
+    1140,
+    "21",
+    "theory: the 33 is two people"
+   ],
+   [
+    1148,
+    "33",
+    "no"
+   ],
+   [
+    1148,
+    "33",
+    "no",
+    {
+     "😂": 25
+    }
+   ]
+  ],
+  [
+   [
+    545,
+    "1",
+    "Dan has put a photo of Ann Arbor on our shared door"
+   ],
+   [
+    547,
+    "7",
+    "It’s a tasteful size"
+   ],
+   [
+    548,
+    "1",
+    "It’s the door, Dan. It’s the size of the door"
+   ]
+  ],
+  [
+   [
+    875,
+    "4",
+    "Quick question about tires"
+   ],
+   [
+    876,
+    "44",
+    "no"
+   ],
+   [
+    877,
+    "4",
+    "Fair"
+   ]
+  ],
+  [
+   [
+    1070,
+    "98",
+    "heard remington’s writing his memoirs"
+   ],
+   [
+    1078,
+    "75",
+    "I am on chapter one. It is largely about Wyndam. Regards, Sir John Maxwell Remington"
+   ],
+   [
+    1085,
+    "6",
+    "I’d like to see chapter one."
+   ]
+  ],
+  [
+   [
+    650,
+    "8",
+    "Brought dip"
+   ],
+   [
+    651,
+    "8",
+    "Forgot chips"
+   ],
+   [
+    652,
+    "8",
+    "Never mind, there’s always chips"
+   ]
+  ],
+  [
+   [
+    1280,
+    "40",
+    "anyone up"
+   ],
+   [
+    1283,
+    "40",
+    "oh it’s you lot from this morning isn’t it. i was reading up"
+   ]
+  ],
+  [
+   [
+    830,
+    "92",
+    "Shelf in bay 1 is off level"
+   ],
+   [
+    832,
+    "92",
+    "Only slightly"
+   ],
+   [
+    850,
+    "92",
+    "I’ve fixed it. I couldn’t sleep"
+   ],
+   [
+    851,
+    "44",
+    "it’s 2pm",
+    {
+     "😂": 13
+    }
+   ]
+  ],
+  [
+   [
+    690,
+    "16",
+    "Has everyone paid into the coffee tin?"
+   ],
+   [
+    693,
+    "3",
+    "i put a card in"
+   ],
+   [
+    694,
+    "16",
+    "It’s a coffee tin, Junior."
+   ]
+  ],
+  [
+   [
+    1090,
+    "15",
+    "Thomas is counting my points again"
+   ],
+   [
+    1092,
+    "96",
+    "I’m counting everyone’s points"
+   ],
+   [
+    1093,
+    "96",
+    "Mostly yours"
+   ]
+  ],
+  [
+   [
+    735,
+    "35",
+    "If anyone’s 10mm turns up in my box it’s because it was always mine"
+   ],
+   [
+    738,
+    "03",
+    "We’ve still got them. Aisle 4."
+   ],
+   [
+    739,
+    "35",
+    "It’s the principle"
+   ]
+  ],
+  [
+   [
+    990,
+    "13",
+    "The stars say take it easy today"
+   ],
+   [
+    992,
+    "97",
+    "Stars aren’t out."
+   ],
+   [
+    993,
+    "13",
+    "They’re always out, John",
+    {
+     "✨": 10
+    }
+   ]
+  ],
+  [
+   [
+    565,
+    "26",
+    "there’s still tinsel in my wheels"
+   ],
+   [
+    567,
+    "46",
+    "You’re WELCOME ha ha"
+   ]
+  ],
+  [
+   [
+    1200,
+    "10",
+    "watching the footage with sound on tonight"
+   ],
+   [
+    1202,
+    "3",
+    "PLEASE"
+   ],
+   [
+    1203,
+    "10",
+    "with commentary",
+    {
+     "🍿": 16
+    }
+   ]
+  ],
+  [
+   [
+    915,
+    "99",
+    "What’s everyone’s favorite number"
+   ],
+   [
+    916,
+    "1",
+    "One"
+   ],
+   [
+    916,
+    "0 1/2",
+    "Mm"
+   ],
+   [
+    917,
+    "99",
+    "I’m a three man"
+   ]
+  ],
+  [
+   [
+    1045,
+    "88",
+    "sorry missed this. yes"
+   ]
+  ],
+  [
+   [
+    610,
+    "6",
+    "A reminder that Maxwell Hunt Wyndham has a dress code."
+   ],
+   [
+    614,
+    "98",
+    "it’s just “no hats like fernando’s”"
+   ],
+   [
+    616,
+    "300",
+    "hey"
+   ]
+  ],
+  [
+   [
+    785,
+    "21",
+    "who keeps leaving “hi” on sticky notes"
+   ],
+   [
+    810,
+    "33",
+    "hi",
+    {
+     "😂": 27
+    }
+   ]
+  ],
+  [
+   [
+    1170,
+    "11",
+    "Quiet tonight"
+   ],
+   [
+    1171,
+    "47",
+    "That’s me. I’ve turned it off"
+   ]
+  ],
+  [
+   [
+    520,
+    "20",
+    "if you borrow a clamp please write it on the clamp sheet"
+   ],
+   [
+    524,
+    "35",
+    "Where’s the clamp sheet?"
+   ],
+   [
+    525,
+    "20",
+    "clamped to something"
+   ]
+  ],
+  [
+   [
+    770,
+    "94",
+    "I have been training."
+   ],
+   [
+    772,
+    "1",
+    "For what"
+   ],
+   [
+    773,
+    "94",
+    "I’m in a very competitive carpool."
+   ]
+  ],
+  [
+   [
+    1320,
+    "64",
+    "ELMO THINK LARRY IS OKAY SOMETIMES"
+   ],
+   [
+    1329,
+    "16",
+    "Thank you, Elmo."
+   ],
+   [
+    1330,
+    "64",
+    "ELMO TAKE IT BACK",
+    {
+     "💔": 19
+    }
+   ]
+  ],
+  [
+   [
+    860,
+    "7",
+    "If anyone wants the Ann Arbor tires signed, I’m around until 5"
+   ],
+   [
+    1120,
+    "7",
+    "Still around"
+   ]
+  ],
+  [
+   [
+    715,
+    "90",
+    "Beat my target at breakfast. Two eggs"
+   ],
+   [
+    718,
+    "5",
+    "That’s how it starts"
+   ]
+  ],
+  [
+   [
+    970,
+    "68",
+    "I now have spare keys for the spare keys. Everyone can relax."
+   ],
+   [
+    973,
+    "40",
+    "locked out",
+    {
+     "💀": 18
+    }
+   ]
+  ]
+ ],
+ "after": [
+  [
+   1,
+   [
+    [
+     1205,
+     "40",
+     "what time’s the race"
+    ],
+    [
+     1206,
+     "68",
+     "It was yesterday, Larry."
+    ],
+    [
+     1207,
+     "40",
+     "oh no"
+    ],
+    [
+     1208,
+     "40",
+     "who won"
+    ],
+    [
+     1209,
+     "68",
+     "{winner}."
+    ],
+    [
+     1210,
+     "40",
+     "oh good for them",
+     {
+      "😂": 16
+     }
+    ]
+   ]
+  ],
+  [
+   1,
+   [
+    [
+     1330,
+     "88",
+     "good luck today {winner}"
+    ]
+   ]
+  ],
+  [
+   1,
+   [
+    [
+     545,
+     "4",
+     "Did anyone get a look at {winner}’s tires"
+    ],
+    [
+     551,
+     "4",
+     "I did. They’re good tires"
+    ]
+   ]
+  ],
+  [
+   1,
+   [
+    [
+     730,
+     "94",
+     "{winner} won. I’ve decided to find it motivating."
+    ],
+    [
+     732,
+     "0 1/2",
+     "Mm."
+    ]
+   ]
+  ],
+  [
+   1,
+   [
+    [
+     1035,
+     "21",
+     "so who had {winner} winning"
+    ],
+    [
+     1037,
+     "33",
+     "me"
+    ],
+    [
+     1038,
+     "21",
+     "HOW"
+    ],
+    [
+     1041,
+     "33",
+     "hi",
+     {
+      "👀": 13
+     }
+    ]
+   ]
+  ],
+  [
+   1,
+   [
+    [
+     510,
+     "75",
+     "My congratulations to {winner}. Regards, Sir John Maxwell Remington"
+    ],
+    [
+     514,
+     "44",
+     "nice of you"
+    ]
+   ]
+  ],
+  [
+   2,
+   [
+    [
+     1290,
+     "88",
+     "congrats {winner}!! just saw"
+    ],
+    [
+     1291,
+     "44",
+     "that was two days ago"
+    ],
+    [
+     1293,
+     "88",
+     "thanks",
+     {
+      "💀": 20
+     }
+    ]
+   ]
+  ],
+  [
+   2,
+   [
+    [
+     630,
+     "10",
+     "{winner} was in front at the end. Anyone can be in front at the END"
+    ],
+    [
+     631,
+     "3",
+     "here we go",
+     {
+      "🍿": 12
+     }
+    ]
+   ]
+  ],
+  [
+   2,
+   [
+    [
+     800,
+     "3",
+     "i’ve sent {last} a card"
+    ],
+    [
+     802,
+     "1",
+     "What did you do?"
+    ],
+    [
+     803,
+     "3",
+     "nothing. it’s a nice card"
+    ]
+   ]
+  ],
+  [
+   3,
+   [
+    [
+     301,
+     "5",
+     "Morning. Still thinking about {track}"
+    ],
+    [
+     303,
+     "97",
+     "Good race."
+    ]
+   ]
+  ],
+  [
+   3,
+   [
+    [
+     1180,
+     "99",
+     "{winner} gets one photo. My frame holds three. Just saying"
+    ]
+   ]
+  ],
+  [
+   3,
+   [
+    [
+     975,
+     "13",
+     "I did say {winner}. I said it quietly"
+    ],
+    [
+     978,
+     "8",
+     "Nobody heard that"
+    ],
+    [
+     979,
+     "13",
+     "I said it to a star"
+    ]
+   ]
+  ]
  ]
 }
