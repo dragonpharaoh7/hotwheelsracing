@@ -71,7 +71,7 @@ These come from the league itself and are real. Use one when it helps the story,
 - No. 45 is always fast, and No. 92 is exceptionally fast.
 - Nos. 41 and 45 can't push together, because one wrecks the other.
 - Nos. 9 and 19 have speed but squabble when they are in the same race.
-- No. 13 is notoriously slow, and everyone loves it. Do not mention its wins or lack of them.
+- No. 13 is notoriously slow, but it won a race before the league kept records, and everyone loved it. That win is not in the results, so say "no wins on record", never "never won", and do not invent details of that race.
 - Nos. 13 and 21 do not work together, because one once brake checked the other. Nobody remembers which. Each blames the other, and no story settles it.
 - No. 300 (Fernando Flock) starts well and fades to the back.
 - No. 2001 is the doubles king: it rolls lots of doubles, which earn another roll.

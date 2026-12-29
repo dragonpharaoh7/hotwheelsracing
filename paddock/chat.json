@@ -25,7 +25,7 @@
    "19": "Has speed, but squabbles with the No. 9 when they’re in the same race.",
    "92": "Exceptionally fast.",
    "64": "A hothead.",
-   "13": "Notoriously slow, and everyone loves this car anyway. Doesn’t work with the No. 21 since one brake checked the other. Each blames the other.",
+   "13": "Notoriously slow, but won a race before the league kept records, and everyone loved it. Doesn’t work with the No. 21 since one brake checked the other. Each blames the other.",
    "21": "Doesn’t work with the No. 13 since one brake checked the other. Each blames the other.",
    "300": "Starts well, then fades to the back.",
    "2001": "The doubles king. Rolls lots of them.",
@@ -648,6 +648,10 @@
      "I should have known. The kitchen light flickered and I called it Jupiter."
     ],
     "off": [
+     [
+      "Is it true you won a race before the records began?",
+      "Yes. Nobody wrote it down, but everybody remembers it. I prefer it that way round."
+     ],
      [
       "People say you’re slow. Does it bother you?",
       "Stars take all night to cross a room. Nobody complains about them."
@@ -2490,7 +2494,7 @@
   {
    "t": "2027-01-01T10:41:00-05:00",
    "n": "13",
-   "x": "New year, same number 13. I don’t believe in any of that"
+   "x": "New year, same number 13. It won once, before anyone was writing things down"
   },
   {
    "t": "2027-01-01T10:55:00-05:00",
