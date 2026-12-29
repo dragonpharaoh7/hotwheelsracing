@@ -3,7 +3,7 @@
 `chat.json` holds the drivers' characters and their group chat. It is invented, and never touches results, points, records or the database.
 
 - `cast`: one character per car number. `name` must match the driver's name on the site, or the character is hidden. `about` shows on the car's page. `win`, `good` and `bad` are lines the driver sends right after a race that is not in `races` yet.
-- `cast.*.talk`: answers for the interviews on race pages. `win` (won), `up` (a good day), `down` (a bad day), and `off` (question and answer pairs about life off the track). The site picks who is interviewed and writes the first question from the result. Answers must fit any race, so never say what happened on track, and nothing that a later result could make untrue.
+- `cast.*.talk`: answers for the interviews on race pages. `win` (won), `up` (a good day), `down` (a bad day), and `off` (question and answer pairs about life off the track). The site picks who is interviewed and writes the first question from the result. Answers must fit any race, so never say what happened on track, and nothing that a later result could make untrue. Interviews show on past races too, so an answer about something that happened (Christmas, a fight, a new phone, a lost points lead) ends with the date it can be said from, like `["answer", "2026-12-26"]`. Every driver also needs answers with no date.
 - `messages`: `t` is the time in US Eastern with its offset, `n` the car, `x` the text, `r` optional reactions. A message appears once its time has passed.
 - `races`: the scored races the messages were written with. When a new race is scored, messages dated after it are dropped, so write new ones and add the race's id.
 

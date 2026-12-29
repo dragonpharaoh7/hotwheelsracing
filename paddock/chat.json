@@ -305,8 +305,12 @@
    ],
    "talk": {
     "win": [
-     "It’s very pleasing for all three names on the door. In order of size.",
-     "Naturally we’re delighted. The door is being measured as we speak."
+     "We’re delighted. I’ve prepared some remarks. Is there a lectern?",
+     "Naturally we’re delighted. The door is being measured as we speak.",
+     [
+      "It’s very pleasing for all three names on the door. In order of size.",
+      "2026-12-26"
+     ]
     ],
     "up": [
      "I am. A short statement will follow. It’s four pages.",
@@ -318,12 +322,27 @@
     ],
     "off": [
      [
-      "Why is your name the biggest on the door?",
-      "It was a printing decision. I told the printer what to decide."
+      "What is it like sharing a team with two other owners?",
+      "We each have a third. Mine is the third with the window."
      ],
      [
-      "Are the other two owners upset about it?",
-      "I couldn’t say. They’d have to put it in writing, and I own the pen."
+      "How do the three of you make decisions?",
+      "We vote. I count."
+     ],
+     [
+      "Why is your name the biggest on the door?",
+      "It was a printing decision. I told the printer what to decide.",
+      "2026-12-26"
+     ],
+     [
+      "Are the other two owners upset about the door?",
+      "I couldn’t say. They’d have to put it in writing, and I own the pen.",
+      "2026-12-26"
+     ],
+     [
+      "What’s in the four-page statement?",
+      "Mostly margins.",
+      "2025-07-01"
      ]
     ]
    }
@@ -387,12 +406,28 @@
      "It’s a big one. I may have to split my stories into two evenings."
     ],
     "up": [
-     "I’m happy. Happiest since, well. You know where. I’ll wait.",
-     "Yes, and it puts me in mind of a certain New Year’s Eve."
+     "I’m happy. It’s a long story, and I’m going to tell it that way.",
+     "Yes, and I’ve thought of three ways to begin the story.",
+     [
+      "I’m happy. Happiest since, well. You know where. I’ll wait.",
+      "2026-01-01"
+     ],
+     [
+      "Yes, and it puts me in mind of a certain New Year’s Eve.",
+      "2026-01-01"
+     ]
     ],
     "down": [
-     "I’d rather look at my whole career. One evening of it in particular.",
-     "Could you put a photo of Ann Arbor next to this one?"
+     "It’s not one I’ll be telling. I’ve got others. Pull up a chair.",
+     "Donnie will be pleased. It’s a short story, this one.",
+     [
+      "I’d rather look at my whole career. One evening of it in particular.",
+      "2026-01-01"
+     ],
+     [
+      "Could you put a photo of Ann Arbor next to this one?",
+      "2026-01-01"
+     ]
     ],
     "off": [
      [
@@ -400,8 +435,13 @@
       "Great. Donnie loves the stories. You can tell from the sighing."
      ],
      [
+      "What’s your longest story?",
+      "Nobody knows. Donnie’s always got somewhere to be."
+     ],
+     [
       "Is there anything new you’d like to talk about?",
-      "I found another photo of Ann Arbor. New angle."
+      "I found another photo of Ann Arbor. New angle.",
+      "2026-01-01"
      ]
     ]
    }
@@ -461,12 +501,20 @@
    ],
    "talk": {
     "win": [
-     "It feels like Christmas should have felt. You can use that. Please use that.",
-     "Get this on film. Get me on film watching it on film."
+     "It feels like I should watch it again. Do you know where the camera was?",
+     "Get this on film. Get me on film watching it on film.",
+     [
+      "It feels like Christmas should have felt. You can use that. Please use that.",
+      "2026-12-26"
+     ]
     ],
     "up": [
-     "I’m happy. I was happy on Christmas too, for a while. I can show you the exact minute.",
-     "I’ll take it. Do you have somewhere I can plug in a laptop?"
+     "I’m happy. Did you get my face when you said that? Say it again and get my face.",
+     "I’ll take it. Do you have somewhere I can plug in a laptop?",
+     [
+      "I’m happy. I was happy on Christmas too, for a while. I can show you the exact minute.",
+      "2026-12-26"
+     ]
     ],
     "down": [
      "I’m going to watch it back. Then I’m going to watch it back again.",
@@ -474,12 +522,22 @@
     ],
     "off": [
      [
-      "How long is the footage now?",
-      "It was two minutes. With the commentary it’s about an hour."
+      "Why do you film everything?",
+      "So that when I say it happened, I can press play."
      ],
      [
-      "Who does the commentary?",
-      "I do. Both voices."
+      "What’s on TV at your house?",
+      "Me."
+     ],
+     [
+      "How long is the footage from Christmas now?",
+      "It was two minutes. With the commentary it’s about an hour.",
+      "2026-12-26"
+     ],
+     [
+      "Who does the commentary on the footage?",
+      "I do. Both voices.",
+      "2026-12-26"
      ]
     ]
    }
@@ -747,12 +805,17 @@
     ],
     "off": [
      [
-      "How’s the investigation into the 33 going?",
-      "big week. i know the car is a car"
+      "Do you ever run out of questions?",
+      "do you"
      ],
      [
       "What’s the one question you’d want answered?",
       "what does the 33 know about ME"
+     ],
+     [
+      "How’s the investigation into the 33 going?",
+      "big week. i know the car is a car",
+      "2025-08-01"
      ]
     ]
    }
@@ -865,7 +928,7 @@
     "off": [
      [
       "Why are you always late?",
-      "i’m not late this is for last time"
+      "i’m not late i’m early for the next one"
      ],
      [
       "What time do you set your alarm for?",
@@ -981,12 +1044,17 @@
     ],
     "off": [
      [
-      "Is the tinsel still on the car?",
-      "The tinsel is load-bearing now! HA ha!"
+      "Where do the jokes come from?",
+      "A book! HA ha! I wrote it! HA! I’ve bought every copy!"
      ],
      [
       "Does anyone laugh at the jokes?",
       "I do! HA! That’s one more than most people get!"
+     ],
+     [
+      "Is the tinsel still on the car?",
+      "The tinsel is load-bearing now! HA ha!",
+      "2026-12-26"
      ]
     ]
    }
@@ -1141,8 +1209,13 @@
       "I was not aware. Regards, Sir John Maxwell Remington"
      ],
      [
+      "What are you called at home?",
+      "Sir. Regards, Sir John Maxwell Remington"
+     ],
+     [
       "How is the new phone?",
-      "It rang. I have asked it not to. Regards, Sir John Maxwell Remington"
+      "It rang. I have asked it not to. Regards, Sir John Maxwell Remington",
+      "2026-12-26"
      ]
     ]
    }
@@ -1163,11 +1236,11 @@
    ],
    "talk": {
     "win": [
-     "thanks! this is about the race in the summer right",
+     "thanks! this is about the last one right",
      "hold on i’m getting a message. it’s from last month. it says good luck"
     ],
     "up": [
-     "yes. sorry, i’m still answering the first question from last time",
+     "yes. sorry, that took a while to send",
      "happy! wait it’s still loading. yes. happy"
     ],
     "down": [
@@ -1281,24 +1354,46 @@
    "talk": {
     "win": [
      "I told the carpool I would return with good news. They had already left.",
-     "The comeback is complete. The next comeback begins on Monday."
+     "I’ve been practicing this face for the photo. My neck hurts.",
+     [
+      "The comeback is complete. The next comeback begins on Monday.",
+      "2026-09-07"
+     ]
     ],
     "up": [
      "I’m happy, but I’m patient. There’s a poster at home about patience.",
-     "It’s part of the comeback. I’ve got it on a calendar with a photo of me on every month."
+     "I am happy. This is the face. It’s the same as the other face.",
+     [
+      "It’s part of the comeback. I’ve got it on a calendar with a photo of me on every month.",
+      "2026-09-07"
+     ]
     ],
     "down": [
-     "The comeback has a schedule. Today it says “rest”.",
-     "I’ll be back. Where did I park?"
+     "I’m not angry. I’m doing a pose.",
+     "I’ll be back. Where did I park?",
+     [
+      "The comeback has a schedule. Today it says “rest”.",
+      "2026-09-07"
+     ]
     ],
     "off": [
      [
-      "How is the comeback going?",
-      "There are forty steps. I’m on the one with the stairs."
+      "What do you talk about in the carpool?",
+      "I say “I’ll be back” when I get out. Then I forget my bag, so it’s true."
      ],
      [
       "What does Grimace mean by “Mm”?",
       "It depends on the eyebrows. That one was about sandwiches."
+     ],
+     [
+      "How is the comeback going?",
+      "There are forty steps. I’m on the one with the stairs.",
+      "2026-09-07"
+     ],
+     [
+      "What do you do when nobody’s watching?",
+      "I count to three and turn around slowly.",
+      "2025-07-01"
      ]
     ]
    }
@@ -1406,16 +1501,25 @@
     ],
     "down": [
      "I’m fine. Who told you I wasn’t? Was it Remington?",
-     "Off the record? Bad. On the record? Have you heard about Remington’s phone?"
+     "Off the record? Bad. On the record? Have you heard about Remington?",
+     [
+      "Off the record? Bad. On the record? Have you heard about Remington’s phone?",
+      "2026-12-26"
+     ]
     ],
     "off": [
      [
-      "What’s the latest from inside the team?",
-      "There’s been a delivery. Letters. Big ones. I counted four Ws."
+      "Who tells you all this?",
+      "A lot of people, and one air vent."
      ],
      [
       "Can you keep a secret?",
       "Yes. I tell people that all the time."
+     ],
+     [
+      "What’s the latest from inside the team?",
+      "There’s been a delivery. Letters. Big ones. I counted four Ws.",
+      "2026-12-26"
      ]
     ]
    }
@@ -1527,12 +1631,17 @@
     ],
     "off": [
      [
-      "Have you and Rusty talked since the fight?",
-      "We nodded. I nodded. Rusty looked at a clipboard."
+      "Do you ever wish people noticed you more?",
+      "Not the people I’m thinking of."
      ],
      [
       "What would you like people to know about you?",
       "Not much. That’s been going well."
+     ],
+     [
+      "Have you and Rusty talked since the fight?",
+      "We nodded. I nodded. Rusty looked at a clipboard.",
+      "2026-12-29"
      ]
     ]
    }

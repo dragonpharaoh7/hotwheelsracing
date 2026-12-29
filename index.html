@@ -4323,9 +4323,10 @@ function raceTalk(race, num){
 }
 // Interviews after a race: the winner, a driver who had a good day and one who didn't. The questions
 // come from the result; the answers (cast talk) are written ahead and say nothing about how the race
-// went. A driver works through their answers from one interview to the next.
-const talkOf = num=>{ const c = castOf(num), t = c && c.talk, list = (x,f)=> Array.isArray(x) && x.length && x.every(f), str = x=> typeof x==='string';
-  return t && list(t.win,str) && list(t.up,str) && list(t.down,str) && list(t.off,q=> list(q,str) && q.length===2) ? t : null; };
+// went. An answer about something that happened carries the date it can be said from, so it never
+// turns up on an earlier race. A driver works through their answers before repeating one.
+const talkOf = num=>{ const c = castOf(num), t = c && c.talk, str = x=> typeof x==='string', set = (x,n)=> Array.isArray(x) && x.length && x.every(v=> n===1 && str(v) || Array.isArray(v) && v.every(str) && (v.length===n || v.length===n+1));
+  return t && set(t.win,1) && set(t.up,1) && set(t.down,1) && set(t.off,2) ? t : null; };
 function interviewPicks(race){
   const res = [...race.results].sort((a,b)=>a.finish-b.finish), n = res.length, able = res.filter(x=>talkOf(x.num)), gain = x=> x.start!=null ? x.start-x.finish : 0, out = [];
   able.filter(x=>x.finish===1).slice(0,1).forEach(x=> out.push({x, mood:'win'}));
@@ -4336,11 +4337,15 @@ function interviewPicks(race){
 }
 function raceInterviews(race){
   if(!chat || !race.results || activeSeasonObj().id!==chat.season) return [];
-  const all = [...raceTimeline('regular'),...raceTimeline('playoff')].map(x=>x.r), before = all.slice(0,all.indexOf(race)), past = before.flatMap(interviewPicks);
-  return interviewPicks(race).map(({x,mood})=>{
-    const t = talkOf(x.num), mine = past.filter(p=>p.x.num===x.num), wins = before.filter(r=>r.results.some(y=>y.num===x.num && y.finish===1)).length+1, from = x.start!=null ? `You started ${ordinal(x.start)} and ` : 'You ';
-    const pick = (list,n)=> list[n%list.length], q = mood==='win' ? `${from}won.${wins>1?` That’s win number ${wins} this season.`:''} How does it feel?` : `${x.start===x.finish ? `You started ${ordinal(x.start)} and finished there.` : `${from}finished ${ordinal(x.finish)}.`} ${mood==='up'?'Are you happy with that?':'How do you feel about it?'}`;
-    return {num:x.num, qa:[[q, pick(t[mood], mine.filter(p=>p.mood===mood).length)], pick(t.off, mine.length)]}; });
+  const all = [...raceTimeline('regular'),...raceTimeline('playoff')].map(x=>x.r), before = all.slice(0,all.indexOf(race)), used = {};
+  const pick = (num,kind,date)=>{ const n = kind==='off'?2:1, fit = talkOf(num)[kind].map(v=>[].concat(v)).filter(v=> v.length===n || date && date>=v[n]);
+    const times = v=> used[num+v[n-1]]||0, best = [...fit].sort((a,b)=>times(a)-times(b))[0]; if(!best) return null; used[num+best[n-1]] = times(best)+1; return best; };
+  const ask = r=> interviewPicks(r).map(({x,mood})=>({x, mood, a:pick(x.num,mood,r.date), off:pick(x.num,'off',r.date)}));
+  before.forEach(ask);
+  return ask(race).filter(v=>v.a).map(({x,mood,a,off})=>{
+    const wins = before.filter(r=>r.results.some(y=>y.num===x.num && y.finish===1)).length+1, from = x.start!=null ? `You started ${ordinal(x.start)} and ` : 'You ';
+    const q = mood==='win' ? `${from}won.${wins>1?` That’s win number ${wins} this season.`:''} How does it feel?` : `${x.start===x.finish ? `You started ${ordinal(x.start)} and finished there.` : `${from}finished ${ordinal(x.finish)}.`} ${mood==='up'?'Are you happy with that?':'How do you feel about it?'}`;
+    return {num:x.num, qa:[[q, a[0]], ...(off ? [off.slice(0,2)] : [])]}; });
 }
 function interviewCard(race){
   const list = raceInterviews(race); if(!list.length) return '';
