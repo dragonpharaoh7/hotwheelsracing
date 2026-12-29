@@ -353,6 +353,8 @@
   .ct-r{display:flex;gap:6px;margin-top:5px} .ct-r span{padding:1px 8px;border:1px solid var(--line2);border-radius:12px;font:600 13px/1.6 var(--semi);color:var(--steel)}
   .ct-typing{margin:16px 0 0;font:500 15px var(--semi);color:#a3abba;min-height:22px} .ct-typing i{display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:#a3abba;animation:ctdot 1.2s infinite} .ct-typing i:nth-child(2){animation-delay:.2s} .ct-typing i:nth-child(3){animation-delay:.4s;margin-right:9px}
   @keyframes ctdot{0%,60%,100%{opacity:.3}30%{opacity:1}} @media(prefers-reduced-motion:reduce){.ct-typing i{animation:none}}
+  .iv{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px} .iv .card{margin:0} .iv-top{display:flex;align-items:center;gap:12px;font:600 17px/1.25 var(--semi);color:#fff} .iv-top .cn{font-size:34px}
+  .iv-q{margin:14px 0 4px;font:600 15px/1.4 var(--semi);color:#a3abba} .iv-a{margin:0;font-size:18px;line-height:1.45;color:#fff;overflow-wrap:anywhere}
   .ct-count{display:inline-block;margin-left:8px;padding:0 8px;border-radius:11px;background:var(--gold);color:#221a00;font:600 14px/1.55 var(--semi);text-transform:none;vertical-align:middle}
   .best-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:3px;background:var(--gold);color:#221a00;font:600 13px/1.35 var(--semi)}
   .ph-row .nm small.need{color:var(--steel)}
@@ -2372,6 +2374,7 @@ function renderRecap(){
     </div>
     <p class="rc-story">${notes.join(' ')}</p>
     ${raceChanged(race)}
+    ${interviewCard(race)}
     ${isPhone() ? `<div class="ph-list">${d.results.map(x=>{ const m=standingMove(d,x.num);
       return phoneRow(x.num, {lead:x.finish, fin:true, value:d.byPoints?'+'+x.pts:'',
         sub:`<small>${x.start==null?'No start recorded':`Started ${ordinal(x.start)} (${x.gain?signed(x.gain):'even'})`}</small><small class="${m.cls}">${d.byPoints?d.after[d.now[x.num]-1].pts+(d.phase==='playoff'?' playoff pts':' season pts'):'Avg finish '+totalOf(d,d.after[d.now[x.num]-1])} · ${m.from?m.from+' to ':''}${m.to}</small>`}); }).join('')}</div>` : `
@@ -4318,6 +4321,32 @@ function raceTalk(race, num){
   [...res].reverse().filter(x=>x.finish>Math.max(5,n*.6)).forEach(x=>{ if(bad<3 && say(x,'bad')) bad++; });
   return out;
 }
+// Interviews after a race: the winner, a driver who had a good day and one who didn't. The questions
+// come from the result; the answers (cast talk) are written ahead and say nothing about how the race
+// went. A driver works through their answers from one interview to the next.
+const talkOf = num=>{ const c = castOf(num), t = c && c.talk, list = (x,f)=> Array.isArray(x) && x.length && x.every(f), str = x=> typeof x==='string';
+  return t && list(t.win,str) && list(t.up,str) && list(t.down,str) && list(t.off,q=> list(q,str) && q.length===2) ? t : null; };
+function interviewPicks(race){
+  const res = [...race.results].sort((a,b)=>a.finish-b.finish), n = res.length, able = res.filter(x=>talkOf(x.num)), gain = x=> x.start!=null ? x.start-x.finish : 0, out = [];
+  able.filter(x=>x.finish===1).slice(0,1).forEach(x=> out.push({x, mood:'win'}));
+  const rest = able.filter(x=>x.finish>1), top = [...rest].sort((a,b)=>gain(b)-gain(a))[0], low = [...rest].reverse().sort((a,b)=>gain(a)-gain(b))[0];
+  const up = top && gain(top)>0 ? top : rest.find(x=> x.finish<=n/3 && gain(x)>=0); if(up) out.push({x:up, mood:'up'});
+  const down = low && gain(low)<0 ? low : [...rest].reverse().find(x=> x!==up && x.finish>n/2); if(down) out.push({x:down, mood:'down'});
+  return out;
+}
+function raceInterviews(race){
+  if(!chat || !race.results || activeSeasonObj().id!==chat.season) return [];
+  const all = [...raceTimeline('regular'),...raceTimeline('playoff')].map(x=>x.r), before = all.slice(0,all.indexOf(race)), past = before.flatMap(interviewPicks);
+  return interviewPicks(race).map(({x,mood})=>{
+    const t = talkOf(x.num), mine = past.filter(p=>p.x.num===x.num), wins = before.filter(r=>r.results.some(y=>y.num===x.num && y.finish===1)).length+1, from = x.start!=null ? `You started ${ordinal(x.start)} and ` : 'You ';
+    const pick = (list,n)=> list[n%list.length], q = mood==='win' ? `${from}won.${wins>1?` That’s win number ${wins} this season.`:''} How does it feel?` : `${x.start===x.finish ? `You started ${ordinal(x.start)} and finished there.` : `${from}finished ${ordinal(x.finish)}.`} ${mood==='up'?'Are you happy with that?':'How do you feel about it?'}`;
+    return {num:x.num, qa:[[q, pick(t[mood], mine.filter(p=>p.mood===mood).length)], pick(t.off, mine.length)]}; });
+}
+function interviewCard(race){
+  const list = raceInterviews(race); if(!list.length) return '';
+  return `<h2 class="sec rc-h">Interviews</h2><div class="iv">${list.map(v=>`<div class="card"><div class="iv-top">${carNoLink(v.num,'')}<span>${esc(nameOf(v.num)||'No. '+v.num)}</span></div>
+    ${v.qa.map(([q,a])=>`<p class="iv-q">${esc(q)}</p><p class="iv-a">${esc(a)}</p>`).join('')}</div>`).join('')}</div>`;
+}
 // Everyday conversations (loops): two a day once the dated messages run out, or from the day after a
 // race that dropped them. The day picks them, so everyone sees the same ones and nothing has to run.
 const LOOP_DAYS = 45;
@@ -4842,7 +4871,7 @@ function renderHome(){
     ${newsCard()}
     ${last ? `<div class="ph-list"><h2>Last race: ${esc(raceTitle(last.r,last.num))}</h2>
       ${[...last.r.results].sort((a,b)=>a.finish-b.finish).slice(0,3).map(x=>phoneRow(x.num,{lead:x.finish, fin:true, value:metricFor(last.r.phase==='playoff'?'playoff':'regular')==='points'?'+'+pointsForFinish(x.finish):'', sub:x.start!=null?`<small>Started ${ordinal(x.start)}</small>`:''})).join('')}
-      <button class="ph-row" data-race-link="${esc(last.r.id)}"><span class="nm">Full result</span><span class="go" aria-hidden="true">›</span></button></div>` : ''}
+      <button class="ph-row" data-race-link="${esc(last.r.id)}"><span class="nm">Full result${raceInterviews(last.r).length?' and interviews':''}</span><span class="go" aria-hidden="true">›</span></button></div>` : ''}
     ${table.length ? `<div class="ph-list"><h2>${inPO?'Playoff':'Top five'}${inPO?' top five':''}</h2>
       ${table.slice(0,5).map((x,i)=>phoneRow(x.num,{lead:i+1, value:pts?x.pts:fmt(x.avgFinish), sub:`<small>${plural(x.wins,'win')} in ${plural(x.races,'race')}</small>`})).join('')}
       <button class="ph-row" id="homeTable"><span class="nm">Full standings</span><span class="go" aria-hidden="true">›</span></button></div>` : ''}

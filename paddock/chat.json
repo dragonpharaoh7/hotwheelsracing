@@ -29,7 +29,31 @@
    "bad": [
     "Hm.",
     "Mm…"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Mm!",
+     "Mm! Mm."
+    ],
+    "up": [
+     "Mm.",
+     "Mm mm."
+    ],
+    "down": [
+     "Hm.",
+     "Hmm."
+    ],
+    "off": [
+     [
+      "Ronald says he understands you. Does he?",
+      "…Mm."
+     ],
+     [
+      "Any message for the fans?",
+      "Mm."
+     ]
+    ]
+   }
   },
   "1": {
    "name": "Donnie Bogdanowitz",
@@ -44,7 +68,31 @@
    "bad": [
     "Before Dan says anything: I know.",
     "I’d like to blame Dan but Dan wasn’t involved."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "It feels like something Dan will hear about before supper.",
+     "I’ve asked for a recording of this. It’s going to play in the garage. Dan’s side."
+    ],
+    "up": [
+     "I am. Now ask Dan if he’s happy with it.",
+     "Very. Is this being printed? Can it be printed large?"
+    ],
+    "down": [
+     "I feel fine. I’ll feel worse when I get back to the garage and Dan is standing there.",
+     "Is Dan doing one of these too? Then I’ll keep it short."
+    ],
+    "off": [
+     [
+      "Does Dan tell a lot of stories?",
+      "I keep a tally on the wall. I’ve had to start using the ceiling."
+     ],
+     [
+      "What do you want for the garage?",
+      "A second door. A long way from the first door."
+     ]
+    ]
+   }
   },
   "2": {
    "name": "Rusty Phillips",
@@ -59,7 +107,31 @@
    "bad": [
     "I’ve got a list. It got longer.",
     "Somebody cut in. I know who. I know where they park."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Great. I’d like to thank everyone who doubted me. I have their names here.",
+     "I’m not one to gloat. I’ve hired somebody."
+    ],
+    "up": [
+     "I’m happy. Some other people aren’t, and that helps.",
+     "Yeah. I shook a few hands after. I remember whose hands were cold."
+    ],
+    "down": [
+     "I’m not upset. Write down that I’m not upset. Now write down what time it is.",
+     "I’ll let it go. I’ve got a drawer for things I let go."
+    ],
+    "off": [
+     [
+      "Is there really a list?",
+      "It’s not a list, it’s a binder."
+     ],
+     [
+      "Who’s your closest friend in the series?",
+      "What have they been saying?"
+     ]
+    ]
+   }
   },
   "03": {
    "name": "Ernest O’Reilly",
@@ -74,7 +146,31 @@
    "bad": [
     "Something on that car is out of stock.",
     "Wrong aisle all day."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Good. That’s a win you can’t get off the shelf. I’ve looked.",
+     "I’ve cleared a shelf for it. Aisle 2, eye level."
+    ],
+    "up": [
+     "I am. Full price, no returns.",
+     "Happy enough. I’ll be back behind the counter by four."
+    ],
+    "down": [
+     "Like a part that’s been put back in the wrong bin.",
+     "I’ve got something for that. Aisle 5, bottom shelf, next to the gloves."
+    ],
+    "off": [
+     [
+      "Do your teammates get a discount?",
+      "They get a bag."
+     ],
+     [
+      "What’s your best seller?",
+      "Zip ties. Nobody ever says what for."
+     ]
+    ]
+   }
   },
   "3": {
    "name": "Edmund “Junior” Rodriguez",
@@ -89,7 +185,31 @@
    "bad": [
     "ok who do i need to apologize to",
     "starting a new box of cards"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "so good!! i’d like to say sorry to everyone for winning",
+     "i bought thank you cards by mistake and now i finally get to use them!!"
+    ],
+    "up": [
+     "yes!! is it ok if i’m happy? ok good",
+     "really happy. i’ve got a card for you actually. it’s just a nice card"
+    ],
+    "down": [
+     "bad. do you need an apology? i’ve got them with me",
+     "i feel sorry. that’s not about today, i just usually do"
+    ],
+    "off": [
+     [
+      "How many cards do you send in a week?",
+      "depends on the week. the post office gave me a key"
+     ],
+     [
+      "Do you ever get one back?",
+      "one time! it was my own. wrong address"
+     ]
+    ]
+   }
   },
   "4": {
    "name": "Gunther Goodrich",
@@ -104,7 +224,31 @@
    "bad": [
     "It was not the tires. I checked the tires.",
     "I want to talk about it but nobody will like the topic."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I’ll tell you how it feels. It feels like rubber. Do you have a minute?",
+     "People ask what my secret is. Nobody stays for the answer, but it’s tires."
+    ],
+    "up": [
+     "Yes. Now ask me about the tires.",
+     "I am, and I’ll tell you why, and it’s round."
+    ],
+    "down": [
+     "I don’t want to blame the tires. I’ve known them a long time.",
+     "Flat. That’s a tire joke. I’m not in the mood for it either."
+    ],
+    "off": [
+     [
+      "What do you do away from the track?",
+      "I’ve got some tires at home."
+     ],
+     [
+      "Do your friends ever ask you to stop?",
+      "They used to call. Now I call them."
+     ]
+    ]
+   }
   },
   "5": {
    "name": "Paul Kellogg",
@@ -119,7 +263,31 @@
    "bad": [
     "Going to bed. It’s 6 p.m.",
     "Knew it was a bad sign when I slept past 5."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Wonderful. Is it still light out? Then I’m staying for the photo.",
+     "I could stay up all night. I won’t. But I could."
+    ],
+    "up": [
+     "Very happy. I’ve been up for eleven hours, so I’ve had time to think about it.",
+     "I am. I’m so happy I might stay up till seven."
+    ],
+    "down": [
+     "Tired. But I felt that way at noon, so it’s hard to say.",
+     "I’ll sleep on it. I’ll sleep on it in about twenty minutes."
+    ],
+    "off": [
+     [
+      "What time did you get up today?",
+      "Ten to five. John Deere had already waved."
+     ],
+     [
+      "What’s the latest you’ve ever stayed up?",
+      "New Year’s Eve. I saw most of nine o’clock."
+     ]
+    ]
+   }
   },
   "6": {
    "name": "Luther Wyndam",
@@ -134,7 +302,31 @@
    "bad": [
     "We will not be putting that one on the door.",
     "I’ve asked for the photographs back."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "It’s very pleasing for all three names on the door. In order of size.",
+     "Naturally we’re delighted. The door is being measured as we speak."
+    ],
+    "up": [
+     "I am. A short statement will follow. It’s four pages.",
+     "Pleased, yes. Please use the photo from my left side."
+    ],
+    "down": [
+     "We’re disappointed. When I say we, I mean Remington and Hunt.",
+     "I’d call it a private matter between me and the scoreboard."
+    ],
+    "off": [
+     [
+      "Why is your name the biggest on the door?",
+      "It was a printing decision. I told the printer what to decide."
+     ],
+     [
+      "Are the other two owners upset about it?",
+      "I couldn’t say. They’d have to put it in writing, and I own the pen."
+     ]
+    ]
+   }
   },
   "07": {
    "name": "Mark Richmond",
@@ -149,7 +341,31 @@
    "bad": [
     "I’ve reviewed it and it was my fault.",
     "Section 9 covers this. It’s titled “Acceptance”."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I’m satisfied that it was done correctly. That is the same as happy, but with paperwork.",
+     "I’d like it entered in the record that I raised my hand before celebrating."
+    ],
+    "up": [
+     "“Happy with it” ends in a preposition, but yes.",
+     "I am. I’d refer you to the section on finishing well. It’s a short section."
+    ],
+    "down": [
+     "I’ve read ahead, and there’s nothing in the rulebook that helps.",
+     "Disappointed. One p, two s’s. People get that wrong."
+    ],
+    "off": [
+     [
+      "Which rule is your favorite?",
+      "The one about the other rules. It ties the room together."
+     ],
+     [
+      "What do you read when you’re not reading the rulebook?",
+      "The old rulebook."
+     ]
+    ]
+   }
   },
   "7": {
    "name": "Dan Stubernik",
@@ -164,7 +380,31 @@
    "bad": [
     "Nobody mention this one. Mention Ann Arbor.",
     "We all have days that aren’t Ann Arbor."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "It’s the kind of thing you tell people about. I’m going to tell people about it. Are you busy tonight?",
+     "It’s a big one. I may have to split my stories into two evenings."
+    ],
+    "up": [
+     "I’m happy. Happiest since, well. You know where. I’ll wait.",
+     "Yes, and it puts me in mind of a certain New Year’s Eve."
+    ],
+    "down": [
+     "I’d rather look at my whole career. One evening of it in particular.",
+     "Could you put a photo of Ann Arbor next to this one?"
+    ],
+    "off": [
+     [
+      "How are things with Donnie next door?",
+      "Great. Donnie loves the stories. You can tell from the sighing."
+     ],
+     [
+      "Is there anything new you’d like to talk about?",
+      "I found another photo of Ann Arbor. New angle."
+     ]
+    ]
+   }
   },
   "8": {
    "name": "Crisper “Bud” Dupree",
@@ -179,7 +419,31 @@
    "bad": [
     "Eating my feelings. They’re sour cream and onion.",
     "Went straight to the emergency bag."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Party size. That’s how it feels. Party size.",
+     "This calls for dip."
+    ],
+    "up": [
+     "Yep. Want a chip?",
+     "Real happy. I had a handful before and I’ll have a handful after."
+    ],
+    "down": [
+     "It’s all right. There’s always something at the bottom of the bag.",
+     "Hang on. I’m chewing. No, I’m still chewing."
+    ],
+    "off": [
+     [
+      "Has anyone ever seen the bottom of the bag?",
+      "I’ve seen it. I don’t like to talk about it."
+     ],
+     [
+      "What flavor is that?",
+      "The label came off in March. We trust it."
+     ]
+    ]
+   }
   },
   "10": {
    "name": "Tyrone Norstrichdt",
@@ -194,7 +458,31 @@
    "bad": [
     "Adding this to the footage.",
     "I’ve got no footage of this and I don’t want any."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "It feels like Christmas should have felt. You can use that. Please use that.",
+     "Get this on film. Get me on film watching it on film."
+    ],
+    "up": [
+     "I’m happy. I was happy on Christmas too, for a while. I can show you the exact minute.",
+     "I’ll take it. Do you have somewhere I can plug in a laptop?"
+    ],
+    "down": [
+     "I’m going to watch it back. Then I’m going to watch it back again.",
+     "I’ve got footage. You’re not seeing this part."
+    ],
+    "off": [
+     [
+      "How long is the footage now?",
+      "It was two minutes. With the commentary it’s about an hour."
+     ],
+     [
+      "Who does the commentary?",
+      "I do. Both voices."
+     ]
+    ]
+   }
   },
   "11": {
    "name": "Cale Korbachek",
@@ -209,7 +497,31 @@
    "bad": [
     "Still a nice day.",
     "Pleasant enough."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "It’s nice.",
+     "Pretty day. Prettier than most."
+    ],
+    "up": [
+     "Yes. It was nice out there.",
+     "Sure. Lovely afternoon."
+    ],
+    "down": [
+     "Oh, fine. Lovely afternoon.",
+     "It’s all right. The drive home’s pretty."
+    ],
+    "off": [
+     [
+      "How do you keep the garage so calm?",
+      "I shut the door."
+     ],
+     [
+      "Does anything ever bother you?",
+      "There was a fly once. We worked it out."
+     ]
+    ]
+   }
   },
   "13": {
    "name": "Luke Van Starr",
@@ -224,7 +536,31 @@
    "bad": [
     "I’m not superstitious but I am moving shelf again.",
     "Mercury. I’m not saying anything else."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "It was written. Not in the stars, on a sticky note. But the stars agreed.",
+     "A little bird told me. It was on the shelf. I think it was a sock."
+    ],
+    "up": [
+     "I am. I thought the moon looked friendly this morning.",
+     "Yes. I’m not superstitious, but nobody touch this hat."
+    ],
+    "down": [
+     "I can’t say it’s the number. My shelf might be the problem. It might be too low.",
+     "I should have known. The kitchen light flickered and I called it Jupiter."
+    ],
+    "off": [
+     [
+      "How do you navigate by the stars indoors?",
+      "You remember where you left them."
+     ],
+     [
+      "Are you moving shelf again?",
+      "I’m not superstitious. I’ve just packed."
+     ]
+    ]
+   }
   },
   "15": {
    "name": "Tommy Crisco",
@@ -239,7 +575,31 @@
    "bad": [
     "Don’t show Thomas.",
     "If Thomas asks, my phone’s off."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Great! Is Thomas around? Can we do this closer to Thomas?",
+     "I’d like to dedicate this to Thomas. Slowly. One letter at a time."
+    ],
+    "up": [
+     "I’m happy. How happy is Thomas? I’d like to be a bit happier than that.",
+     "Very. Print two copies. One’s for me and one’s for Thomas’s windshield."
+    ],
+    "down": [
+     "Before I answer, has Thomas done theirs yet? What did they say?",
+     "I feel fine and I’d like that sent to Thomas exactly as I said it."
+    ],
+    "off": [
+     [
+      "Are you and Thomas competitive at home, too?",
+      "No. I just happen to know who does the dishes faster."
+     ],
+     [
+      "Who’s ahead right now, you or Thomas?",
+      "The site knows. I check it when Thomas is asleep."
+     ]
+    ]
+   }
   },
   "16": {
    "name": "Larry Pear-son",
@@ -254,7 +614,31 @@
    "bad": [
     "It was Junior. I don’t care if Junior was there.",
     "We’ll discuss this at the family meeting."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I’m proud of the whole family. And Fernando.",
+     "There’ll be a cake. Fernando’s bringing plates."
+    ],
+    "up": [
+     "We’re happy. The sons will be told at supper.",
+     "I am. We’ve got a nice group photo from it. Fernando took it."
+    ],
+    "down": [
+     "We’ll talk about it as a family. Fernando can wait in the truck.",
+     "I blame Junior. I’ll work out for what later."
+    ],
+    "off": [
+     [
+      "How many sons are there?",
+      "Enough for a sign."
+     ],
+     [
+      "Is Fernando ever going to be on the sign?",
+      "There’s an “and” on it. That could be Fernando."
+     ]
+    ]
+   }
   },
   "17": {
    "name": "Carlos Zayn",
@@ -269,7 +653,31 @@
    "bad": [
     "Nobody at DIY Depot is to bring this up.",
     "Let’s all focus on how well everybody else did."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I just want to say everybody at DIY Depot did great. Can the others hear this? Okay. I’m thrilled.",
+     "I’m sharing this with my teammates. Not the trophy. The feeling."
+    ],
+    "up": [
+     "Only if everyone else is. Is everyone else?",
+     "Happy for the team! I’ve asked the team, and they said they’re happy too, in that voice they use."
+    ],
+    "down": [
+     "I’m glad it was me and not one of the others. Although they’d be welcome to it.",
+     "We don’t use words like “bad” at DIY Depot. We had a meeting about it."
+    ],
+    "off": [
+     [
+      "How’s the mood at DIY Depot?",
+      "Wonderful. We’ve got a suggestion box. I’ve started taking the suggestions out before anyone reads them."
+     ],
+     [
+      "What does a peacemaker do all day?",
+      "I stand in the middle of the room and say “okay” a lot."
+     ]
+    ]
+   }
   },
   "20": {
    "name": "Francesco Depot",
@@ -284,7 +692,31 @@
    "bad": [
     "Going to need a bigger clamp.",
     "Measured once. That was my mistake."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Flush. No gaps. That’s the best I can put it.",
+     "I’ve measured the trophy. It’s the right size."
+    ],
+    "up": [
+     "Yes, within a sixteenth.",
+     "I’m happy. I’d put it on the good shelf."
+    ],
+    "down": [
+     "I’ve got it marked in pencil. I’m not cutting anything yet.",
+     "It wants sanding. So do I."
+    ],
+    "off": [
+     [
+      "How tall do you think I am?",
+      "Five foot eight and a quarter. You’ve got one shoe tighter."
+     ],
+     [
+      "What are you building at the moment?",
+      "A box. It’s for the other boxes."
+     ]
+    ]
+   }
   },
   "21": {
    "name": "Cleetus Citgo",
@@ -299,7 +731,31 @@
    "bad": [
     "how. genuinely how",
     "why is it always the back. is there a reason"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "good. can i ask you one now? who drives the 33",
+     "amazing. who do i give the trophy back to when i’m done"
+    ],
+    "up": [
+     "happy yeah. do you get to go home with that microphone",
+     "yes. follow up question. who picks the order of the interviews"
+    ],
+    "down": [
+     "not great. do you ever feel bad about asking that",
+     "who sent you"
+    ],
+    "off": [
+     [
+      "How’s the investigation into the 33 going?",
+      "big week. i know the car is a car"
+     ],
+     [
+      "What’s the one question you’d want answered?",
+      "what does the 33 know about ME"
+     ]
+    ]
+   }
   },
   "33": {
    "name": "",
@@ -314,7 +770,31 @@
    "bad": [
     "whoops",
     "oh"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "good",
+     "wow. ok"
+    ],
+    "up": [
+     "yeah",
+     "yep. thanks"
+    ],
+    "down": [
+     "oh well",
+     "it’s okay"
+    ],
+    "off": [
+     [
+      "Can you tell us your name?",
+      "hi"
+     ],
+     [
+      "People really want to know who you are.",
+      "same"
+     ]
+    ]
+   }
   },
   "35": {
    "name": "Paul Demarcus Bosch",
@@ -329,7 +809,31 @@
    "bad": [
     "Something came off. Not telling you what until I find it.",
     "I’ve got two bolts left over and no idea."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Amazing! Can everyone check their pockets, though? It’s a 10mm.",
+     "I’d hold it up for the photo, but I’m not sure the handle’s on."
+    ],
+    "up": [
+     "Happy! It’s all still attached. I’ve got the good tape on it.",
+     "Yep! Hold this a second. Don’t let go. What were you saying?"
+    ],
+    "down": [
+     "It’s nothing I can’t fix with a 10mm. So we’ll see.",
+     "I’ve got a theory and most of a wrench."
+    ],
+    "off": [
+     [
+      "Any sign of the 10mm socket?",
+      "I found an 11 and a 9. If you squint, that’s it."
+     ],
+     [
+      "How many tools do you own?",
+      "All of them minus one."
+     ]
+    ]
+   }
   },
   "40": {
    "name": "“Late” Larry Langferd",
@@ -344,7 +848,31 @@
    "bad": [
     "has it started",
     "sorry i’m late. oh i was in it"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "i won?? when. just now? who else knows",
+     "again?? was there a first one"
+    ],
+    "up": [
+     "happy with what",
+     "oh is this about today? yes. very happy"
+    ],
+    "down": [
+     "sorry i just got here. how do i feel about what",
+     "i’ll let you know. what’s the deadline"
+    ],
+    "off": [
+     [
+      "Why are you always late?",
+      "i’m not late this is for last time"
+     ],
+     [
+      "What time do you set your alarm for?",
+      "the alarm goes off on time. it’s me"
+     ]
+    ]
+   }
   },
   "43": {
    "name": "",
@@ -359,7 +887,31 @@
    "bad": [
     "For once I’m glad nobody knows who I am.",
     "Put it down as No. 34. Nobody checks."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Do I look into this camera? Hello. I drive the 43. Ask me anything. Ask me my name.",
+     "You can put my name on the trophy. I’ll spell it for you. Hello?"
+    ],
+    "up": [
+     "Very. You’ve written “43” there. There’s space for a name, just so you know.",
+     "I am! I’ve brought my own name tag. You’re not going to read it, are you."
+    ],
+    "down": [
+     "Let’s call this one anonymous.",
+     "I’d like this one to go in under the 33."
+    ],
+    "off": [
+     [
+      "Is it true nobody knows your name?",
+      "Nobody asks. Everybody asks the 33."
+     ],
+     [
+      "What would you want fans to know about you?",
+      "I have a first name AND a last name."
+     ]
+    ]
+   }
   },
   "44": {
    "name": "Joe Cool",
@@ -374,7 +926,31 @@
    "bad": [
     "it happens",
     "eh"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "it’s cool",
+     "yeah that’s cool"
+    ],
+    "up": [
+     "yeah",
+     "sure"
+    ],
+    "down": [
+     "it’s whatever",
+     "doesn’t bother me"
+    ],
+    "off": [
+     [
+      "Has anything ever made you raise your voice?",
+      "there was a goose"
+     ],
+     [
+      "Are you excited for the next one?",
+      "this is excited"
+     ]
+    ]
+   }
   },
   "46": {
    "name": "Woody Woodpecker",
@@ -389,7 +965,31 @@
    "bad": [
     "Ha. Ha.",
     "Knock knock. Never mind."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "HA ha! What do you call a woodpecker who wins? ME! HA ha ha!",
+     "Why did the woodpecker cross the finish line? HA! That’s it! That’s the joke!"
+    ],
+    "up": [
+     "Ha ha! I’ve got a joke about it. HA! Oh, that’s good. I’ll tell you later.",
+     "HA ha! Yes! Wait, was that the question or the setup?"
+    ],
+    "down": [
+     "Ha. I had a joke ready for winning. It’s no good now.",
+     "Knock knock. No, you’re supposed to… never mind."
+    ],
+    "off": [
+     [
+      "Is the tinsel still on the car?",
+      "The tinsel is load-bearing now! HA ha!"
+     ],
+     [
+      "Does anyone laugh at the jokes?",
+      "I do! HA! That’s one more than most people get!"
+     ]
+    ]
+   }
   },
   "47": {
    "name": "Butch Yoakan",
@@ -404,7 +1004,31 @@
    "bad": [
     "You could all hear that, right?",
     "It’s stopped making the noise. That was the problem."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Lovely. Did you hear that? Shh. There it is.",
+     "The trophy’s started doing it too."
+    ],
+    "up": [
+     "Happy, yes. It’s a sort of whirr today. I’ve gotten fond of it.",
+     "I am. It’s gone from a tick to a tock."
+    ],
+    "down": [
+     "I’ll be honest, I wasn’t listening to you. I was listening to it.",
+     "Put your ear here. No? It was doing it before you came over."
+    ],
+    "off": [
+     [
+      "What does the noise sound like today?",
+      "Like a kettle that’s lost something."
+     ],
+     [
+      "Have you had someone look at it?",
+      "Three people. They all heard different noises. We’ve started a band."
+     ]
+    ]
+   }
   },
   "64": {
    "name": "Elmo",
@@ -419,7 +1043,31 @@
    "bad": [
     "ELMO GOING FOR A WALK",
     "ELMO NEED MINUTE"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "ELMO VERY HAPPY. INTERVIEW OVER",
+     "TROPHY SHINY. ELMO SEE ELMO IN TROPHY. ELMO WAVE"
+    ],
+    "up": [
+     "ELMO HAPPY. WHY YOU ASK. WHO SENT YOU",
+     "ELMO HAPPY. ELMO SMILING. THIS IS ELMO SMILING"
+    ],
+    "down": [
+     "ELMO FEEL CALM. ELMO COUNT TO TEN. ELMO AT FOUR",
+     "ELMO HAVE NO COMMENT. ELMO HAVE SEVERAL COMMENTS"
+    ],
+    "off": [
+     [
+      "What do you do to relax?",
+      "ELMO KNIT. YOU HAVE PROBLEM WITH KNIT"
+     ],
+     [
+      "Is there anyone you’d like to make up with?",
+      "ELMO MAKE LIST. ELMO LOSE LIST. ELMO BLAME LARRY"
+     ]
+    ]
+   }
   },
   "68": {
    "name": "John Stockar",
@@ -434,7 +1082,31 @@
    "bad": [
     "Someone left the lights on in bay 3. That’s all I have to say about today.",
     "It happens. I’ve got the kettle on."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I’m pleased. I’ll be more pleased when somebody owns up to that coffee ring on bench 2.",
+     "I’ve labeled the trophy and put it somewhere sensible."
+    ],
+    "up": [
+     "Yes, thank you. Is that cable of yours taped down?",
+     "I am. I’ve put the kettle on. There’s enough for everyone."
+    ],
+    "down": [
+     "It’s one of those days. The bins still need to go out.",
+     "It’s fine. Nobody left a window open, and that’s what counts."
+    ],
+    "off": [
+     [
+      "How many keys are on that ring?",
+      "Forty-one. I know what forty of them are for."
+     ],
+     [
+      "What’s the strangest thing you’ve found in a garage?",
+      "A second kettle. Nobody will admit to it."
+     ]
+    ]
+   }
   },
   "75": {
    "name": "Sir John Maxwell Remington",
@@ -449,7 +1121,31 @@
    "bad": [
     "I should prefer not to discuss it. Regards, Sir John Maxwell Remington",
     "I blame the hour. Regards, Sir John Maxwell Remington"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I am delighted. Regards, Sir John Maxwell Remington. Is there somewhere I sign?",
+     "I have informed Mother. Regards, Sir John Maxwell Remington"
+    ],
+    "up": [
+     "Quite. I shall write to you with the details. Regards, Sir John Maxwell Remington",
+     "One is content. Do read that back to me, including the regards."
+    ],
+    "down": [
+     "One would rather not. Regards, Sir John Maxwell Remington",
+     "You may say I was unavailable. I shall stand just over there. Regards, Sir John Maxwell Remington"
+    ],
+    "off": [
+     [
+      "You know you don’t have to sign off when you’re talking?",
+      "I was not aware. Regards, Sir John Maxwell Remington"
+     ],
+     [
+      "How is the new phone?",
+      "It rang. I have asked it not to. Regards, Sir John Maxwell Remington"
+     ]
+    ]
+   }
   },
   "88": {
    "name": "Url P. Slow",
@@ -464,7 +1160,31 @@
    "bad": [
     "loading",
     "what happened on lap 1"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "thanks! this is about the race in the summer right",
+     "hold on i’m getting a message. it’s from last month. it says good luck"
+    ],
+    "up": [
+     "yes. sorry, i’m still answering the first question from last time",
+     "happy! wait it’s still loading. yes. happy"
+    ],
+    "down": [
+     "can you ask me on wednesday",
+     "good, thanks. how are you. oh you asked a different one"
+    ],
+    "off": [
+     [
+      "How many unread messages do you have?",
+      "it says 999 and a plus. i think the plus is new"
+     ],
+     [
+      "Did you get our message about this interview?",
+      "no. is it today"
+     ]
+    ]
+   }
   },
   "90": {
    "name": "Jimmithy Peck",
@@ -479,7 +1199,31 @@
    "bad": [
     "Still within the margin of error.",
     "I’ve lowered the target."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I’m stunned. I wrote down “park the car nicely” as today’s goal, and I didn’t manage it.",
+     "I’ve gone past the end of my list of goals. There’s just a shopping list under it. I got eggs."
+    ],
+    "up": [
+     "Yes! That’s above target. The target was to be here.",
+     "I’m happy. I’d said I would be happy with less, and I was right about that as well."
+    ],
+    "down": [
+     "I set a goal and I was near it. You could see it from where I was.",
+     "I’m moving the goal. It’s going over there, a little closer."
+    ],
+    "off": [
+     [
+      "What’s your goal for this interview?",
+      "Finish it without saying “um”. Um."
+     ],
+     [
+      "And your goal for the season?",
+      "To have one."
+     ]
+    ]
+   }
   },
   "92": {
    "name": "Richard Stanley",
@@ -494,7 +1238,31 @@
    "bad": [
     "Off by a hair. Several hairs.",
     "Something’s crooked. I’ll find it."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Straight and true. I put a level on the trophy shelf this morning, just in case.",
+     "The trophy leans. I’ll shim it."
+    ],
+    "up": [
+     "I am. Bubble’s right in the middle.",
+     "Yes. Your microphone’s two degrees off, by the way."
+    ],
+    "down": [
+     "A touch out of plumb. You wouldn’t see it. I see it.",
+     "I’ll be up tonight with a ruler."
+    ],
+    "off": [
+     [
+      "What’s the most crooked thing you’ve ever seen?",
+      "The door at Maxwell Hunt Wyndham. I had to leave the room."
+     ],
+     [
+      "Do you ever just eyeball it?",
+      "I don’t care for that kind of talk."
+     ]
+    ]
+   }
   },
   "94": {
    "name": "Ronald Shwarzenegger",
@@ -509,7 +1277,31 @@
    "bad": [
     "This was not the comeback. The comeback is later.",
     "I will be back. Not today."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I told the carpool I would return with good news. They had already left.",
+     "The comeback is complete. The next comeback begins on Monday."
+    ],
+    "up": [
+     "I’m happy, but I’m patient. There’s a poster at home about patience.",
+     "It’s part of the comeback. I’ve got it on a calendar with a photo of me on every month."
+    ],
+    "down": [
+     "The comeback has a schedule. Today it says “rest”.",
+     "I’ll be back. Where did I park?"
+    ],
+    "off": [
+     [
+      "How is the comeback going?",
+      "There are forty steps. I’m on the one with the stairs."
+     ],
+     [
+      "What does Grimace mean by “Mm”?",
+      "It depends on the eyebrows. That one was about sandwiches."
+     ]
+    ]
+   }
   },
   "96": {
    "name": "Thomas Peck",
@@ -524,7 +1316,31 @@
    "bad": [
     "Tommy doesn’t need to see this one.",
     "The spreadsheet has a hidden column for these."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Good. I’m going to enter that in the spreadsheet, and then I’m going to print the spreadsheet.",
+     "I’m making it a new tab. The tab is gold."
+    ],
+    "up": [
+     "Yes. Is that more happy or less happy than Tommy was? I need a number.",
+     "I’m happy. 8.4 out of 10. Tommy usually says 8.3."
+    ],
+    "down": [
+     "I’ll need to check a few cells before I answer that.",
+     "There’s a column for this and it’s hidden for a reason."
+    ],
+    "off": [
+     [
+      "How many tabs does the spreadsheet have?",
+      "Nineteen. One of them’s just Tommy."
+     ],
+     [
+      "What happens if you and Tommy finish level on points?",
+      "There’s a tiebreaker. It’s official. I carry a copy."
+     ]
+    ]
+   }
   },
   "97": {
    "name": "John Deere",
@@ -539,7 +1355,31 @@
    "bad": [
     "Bad patch.",
     "Rain in it."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Good.",
+     "Good year for it."
+    ],
+    "up": [
+     "Yep.",
+     "Can’t complain."
+    ],
+    "down": [
+     "Rain’ll come.",
+     "Seen worse."
+    ],
+    "off": [
+     [
+      "What does a day off look like for you?",
+      "Same. Earlier."
+     ],
+     [
+      "Any advice for younger drivers?",
+      "Morning."
+     ]
+    ]
+   }
   },
   "98": {
    "name": "Reginald Hunt",
@@ -554,7 +1394,31 @@
    "bad": [
     "Nobody asked, and I’m grateful.",
     "heard they’re using my half of the door for storage"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "I’m thrilled, and you didn’t hear it from me. Actually, do hear it from me. Tell everyone.",
+     "I’m told the door has room for a fourth name now, and it’s mine again."
+    ],
+    "up": [
+     "Yes, and I hear one of the other two is livid. I can’t say which one. It rhymes with Wyndham.",
+     "Happy. Now turn that off and I’ll tell you something about the door."
+    ],
+    "down": [
+     "I’m fine. Who told you I wasn’t? Was it Remington?",
+     "Off the record? Bad. On the record? Have you heard about Remington’s phone?"
+    ],
+    "off": [
+     [
+      "What’s the latest from inside the team?",
+      "There’s been a delivery. Letters. Big ones. I counted four Ws."
+     ],
+     [
+      "Can you keep a secret?",
+      "Yes. I tell people that all the time."
+     ]
+    ]
+   }
   },
   "99": {
    "name": "Jeb Boston",
@@ -569,7 +1433,31 @@
    "bad": [
     "That’s third if you count from the back and squint.",
     "There’s no frame for that."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "It’s a lot. There’s a two and a three I was supposed to go through first.",
+     "It’s a bit tall for the shelf. The shelf’s built for thirds."
+    ],
+    "up": [
+     "I’m happy. I hold everything up against third, and this one looks all right.",
+     "I am. I’ve got three of most things at home, so I know what happy looks like."
+    ],
+    "down": [
+     "I like third. This wasn’t that.",
+     "I had a frame ready. It’s fine. I’ll put my cousins in it."
+    ],
+    "off": [
+     [
+      "What’s in the frame at the moment?",
+      "The photo that came with it. A family of three. They seem nice."
+     ],
+     [
+      "Why third?",
+      "You get a trophy and nobody asks you to make a speech."
+     ]
+    ]
+   }
   },
   "300": {
    "name": "Fernando Flock",
@@ -584,7 +1472,31 @@
    "bad": [
     "larry’s not talking to me. it’s nice",
     "i’m taking the hat off for a bit"
-   ]
+   ],
+   "talk": {
+    "win": [
+     "larry are you watching?? am i a son?? that’s a thumb. i don’t know which way it is",
+     "larry’s crying. larry says it’s dust. it’s an indoor track"
+    ],
+    "up": [
+     "so happy. larry said “hm” and then larry said “good”",
+     "yes! larry’s letting me ride in the front"
+    ],
+    "down": [
+     "larry says we’ll talk about it at home. i don’t live there",
+     "i’m ok. can this not go in the family newsletter"
+    ],
+    "off": [
+     [
+      "Would you change your name to Pear-son?",
+      "i’ve practiced the signature. the hyphen’s the hard part"
+     ],
+     [
+      "What do they call you at family meetings?",
+      "“and”"
+     ]
+    ]
+   }
   },
   "26": {
    "name": "",
@@ -599,7 +1511,31 @@
    "bad": [
     "Fine. It’s fine.",
     "Don’t tell Rusty."
-   ]
+   ],
+   "talk": {
+    "win": [
+     "Quietly good. Could you say it a bit louder near Rusty?",
+     "I’m going to say this once, at a normal volume. Yay."
+    ],
+    "up": [
+     "I am. Keep your voice down, though.",
+     "Yes. Is that Rusty over there? Then I’m very happy."
+    ],
+    "down": [
+     "It’s fine. I’ve said it’s fine. Why does everyone ask if it’s fine?",
+     "I’d like to go home the long way round. Is Rusty parked by the gate?"
+    ],
+    "off": [
+     [
+      "Have you and Rusty talked since the fight?",
+      "We nodded. I nodded. Rusty looked at a clipboard."
+     ],
+     [
+      "What would you like people to know about you?",
+      "Not much. That’s been going well."
+     ]
+    ]
+   }
   }
  },
  "messages": [
