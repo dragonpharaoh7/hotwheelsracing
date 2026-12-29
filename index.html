@@ -396,7 +396,8 @@
   .story{max-width:68ch;margin:18px 0 22px;font-size:17px;line-height:1.6} .story p{margin:0 0 14px} .story p:last-child{margin-bottom:0}
   .story h3{margin:0 0 8px;font:italic 800 34px/1.08 var(--disp);color:#fff;text-wrap:balance} .story .dek{font-size:19px;line-height:1.4;color:var(--steel);margin-bottom:16px}
   .story .by{margin:0 0 16px;font-size:14px;color:var(--steel)} .story .by b{color:var(--ink)}
-  .nil{max-width:68ch;border-top:1px solid var(--line);padding-top:12px} .news-by{margin-top:auto} .what{display:block;margin-bottom:16px} .what .mini{display:block;margin:4px 0 8px} .what textarea{width:100%;box-sizing:border-box;min-height:104px;resize:vertical;line-height:1.45}
+  .nil{max-width:68ch;border-top:1px solid var(--line);padding-top:12px} .news-by{margin-top:auto} .what{display:block;margin-bottom:16px} .what .mini{display:block;margin:4px 0 8px} .what textarea{width:100%;box-sizing:border-box;min-height:104px;max-height:60vh;resize:vertical;line-height:1.45}
+  .rp{margin:-4px 0 16px} .rp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-bottom:10px} .rp-list figure{margin:0} .rp-list img{display:block;width:100%;height:104px;object-fit:cover;border-radius:8px;background:#000} .rp-list .btn{width:100%;margin-top:6px} .rp > .mini{margin-left:10px}
   .news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px} .news .card,.tk-list .card{margin:0}
   .news-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
   .news-item:hover,.tk-item:hover{background:var(--hi)} .news-item b{font:italic 800 24px/1.1 var(--disp);color:#fff;text-wrap:balance} .news-dek{color:var(--steel);line-height:1.45}
@@ -2833,6 +2834,66 @@ async function removePhoto(id){
   }catch(e){ toast('Could not remove it. Check the connection and try again'); }
 }
 
+/* ===== RACE PICTURES =====
+   Pictures that go with a race's "What happened" notes, for whoever writes the story. Like track photos
+   they live outside the season sync: a row in race_photos and the file in the race-photos bucket.
+   They save as soon as they are picked, without waiting for "Update result". */
+let racePhotos = null, racePhotosBusy = '';       // null until they have been read once
+const RACE_PHOTO_URL = id=> `${SUPABASE_URL}/storage/v1/object/public/race-photos/${id}.jpg`;
+async function loadRacePhotos(){
+  if(!CONFIGURED) return;
+  try{
+    await connect();
+    const {data, error} = await sb.from('race_photos').select('id,race_id').order('created_at'); if(error) throw error;
+    racePhotos = data.filter(p=> /^[0-9a-f-]{36}$/.test(p.id));
+    paintRacePhotos();
+  }catch(e){ console.error(e); }
+}
+// Redraws only this block, so nothing half typed on the page is touched.
+function paintRacePhotos(){
+  const el = document.getElementById('racePhotos'); if(!el) return;
+  const raceId = el.dataset.race, pics = (racePhotos||[]).filter(p=>p.race_id===raceId);
+  el.innerHTML = `${pics.length?`<div class="rp-list">${pics.map((p,i)=>`<figure><a href="${RACE_PHOTO_URL(p.id)}" target="_blank" rel="noopener"><img src="${RACE_PHOTO_URL(p.id)}" alt="Race picture ${i+1}, open full size"></a>
+      <button class="btn ghost sm" type="button" data-rp-del="${p.id}" aria-label="Remove picture ${i+1}">Remove</button></figure>`).join('')}</div>`:''}
+    <button class="btn sm" type="button" id="rpAdd"${racePhotosBusy?' disabled':''}>${racePhotosBusy||(pics.length?'Add more pictures':'Add pictures')}</button><span class="mini">Pictures save right away.</span>`;
+  document.getElementById('rpAdd').onclick = ()=> pickRacePhotos(raceId);
+  el.querySelectorAll('[data-rp-del]').forEach(b=> b.onclick = ()=> removeRacePhoto(b.dataset.rpDel));
+}
+function pickRacePhotos(raceId){
+  const old = document.getElementById('photoPick'); if(old) old.remove();
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.id = 'photoPick'; inp.hidden = true;
+  document.body.appendChild(inp);
+  inp.onchange = async()=>{
+    const files = [...inp.files]; inp.remove(); if(!files.length || racePhotosBusy) return;
+    let saved = 0;
+    for(const [i,file] of files.entries()){
+      racePhotosBusy = files.length>1 ? `Saving ${i+1} of ${files.length}…` : 'Saving…'; paintRacePhotos();
+      try{ await saveRacePhoto(raceId, file); saved++; }catch(e){ console.error(e); }
+    }
+    racePhotosBusy = ''; paintRacePhotos();
+    toast(saved===files.length ? `${plural(saved,'picture')} saved` : `${files.length-saved} of ${files.length} could not be saved. Check the connection and try again`);
+  };
+  inp.click();
+}
+async function saveRacePhoto(raceId, file){
+  const pic = await shrinkPhoto(file);
+  await connect();
+  const id = newId(), files = sb.storage.from('race-photos');
+  const up = await files.upload(id+'.jpg', pic.blob, {contentType:'image/jpeg', cacheControl:'31536000'}); if(up.error) throw up.error;
+  const {error} = await sb.from('race_photos').insert({id, race_id:raceId, width:pic.width, height:pic.height});
+  if(error){ files.remove([id+'.jpg']).catch(()=>{}); throw error; }
+  racePhotos = [...(racePhotos||[]), {id, race_id:raceId}];
+}
+async function removeRacePhoto(id){
+  if(!confirm('Remove this picture for good?')) return;
+  try{
+    await connect();
+    const {error} = await sb.from('race_photos').delete().eq('id',id); if(error) throw error;
+    sb.storage.from('race-photos').remove([id+'.jpg']).catch(()=>{});
+    racePhotos = (racePhotos||[]).filter(p=>p.id!==id); paintRacePhotos(); toast('Picture removed');
+  }catch(e){ toast('Could not remove it. Check the connection and try again'); }
+}
+
 /* ===== PRE-RACE INTRO =====
    Shown at a race's address until it has a result; after that the recap takes over. */
 let introList = 'needs';      // which list of the field is showing: 'needs' | 'in'
@@ -3783,7 +3844,7 @@ let enterTargetId = null;
 const drafts = (()=>{ try{ return JSON.parse(localStorage.getItem('hwrs:drafts')||'{}') || {}; }catch(e){ return {}; } })();
 // The "What happened" text sits in the same draft as the positions, under a key no car can have.
 // So do the track, type and date.
-const NOTE_KEY = '~note', INFO_KEY = '~info', NOTE_MAX = 1500;
+const NOTE_KEY = '~note', INFO_KEY = '~info';
 function saveDrafts(){ try{ localStorage.setItem('hwrs:drafts', JSON.stringify(drafts)); }catch(e){} }
 function dropDraft(id){ delete drafts[id]; saveDrafts(); }
 
@@ -3867,7 +3928,8 @@ function renderEnter(){
       <div class="divider"></div>
       <label class="what" for="raceNote"><b>What happened (optional)</b>
         <span class="mini">Crashes, big passes, how it was won. The news stories use this, and anyone with the site link can read it.</span>
-        <textarea id="raceNote" rows="4" maxlength="${NOTE_MAX}">${esc(draft && draft[NOTE_KEY]!=null ? draft[NOTE_KEY] : race.note||'')}</textarea></label>
+        <textarea id="raceNote" rows="4">${esc(draft && draft[NOTE_KEY]!=null ? draft[NOTE_KEY] : race.note||'')}</textarea></label>
+      ${CONFIGURED?`<div class="rp" id="racePhotos" data-race="${esc(raceId)}"></div>`:''}
       <div class="savebar">
         <div class="mini" id="entryHint" role="status"></div>
         <div class="row" style="gap:10px">
@@ -3943,7 +4005,11 @@ function renderEnter(){
   const infoSet = ()=>{ keepDraft(); document.getElementById('infoLine').innerHTML = infoLine(readInfo()); };
   ['Name','Type','Date'].forEach(k=> box1(k).oninput = infoSet);
   box1('Today').onclick = ()=>{ const t = new Date(), p = n=> String(n).padStart(2,'0'); box1('Date').value = `${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`; infoSet(); };
-  noteBox.oninput = keepDraft;
+  // The box grows with the text, up to the height set in the styles.
+  const growNote = ()=>{ const y = window.scrollY; noteBox.style.height = 'auto'; noteBox.style.height = noteBox.scrollHeight+2+'px'; window.scrollTo(0,y); };
+  noteBox.oninput = ()=>{ keepDraft(); growNote(); };
+  growNote();
+  paintRacePhotos(); loadRacePhotos();
   inputs.forEach((inp,i)=>{
     inp.oninput = ()=>{ keepDraft(); refresh(); };
     inp.onkeydown = e=>{

@@ -68,8 +68,10 @@ export const trackStamp = runs=> digest(runs.map(({s,r})=>stamp(s,r)).join());
 export const featureStamp = (s, ids)=> digest(ids.map(id=> stamp(s, s.races.find(r=>r.id===id))).join());
 // What someone typed under "What happened". A new or changed note means the race needs a new report,
 // but the old one is still true, so this is kept apart from the stamp that hides stories.
-const noteOf = r=> (r.note||'').trim().slice(0,1500);
-export const noteStamp = r=> noteOf(r) ? digest(noteOf(r)) : '';
+const noteOf = r=> (r.note||'').trim();
+// Pictures added to the notes count as a change to them.
+const noteText = r=> noteOf(r)+(r.photos||[]).map(url=>'\n'+url).join('');
+export const noteStamp = r=> noteText(r) ? digest(noteText(r)) : '';
 
 export function facts(root, s, id){
   const {r:race, num} = racesOf(s).find(x=>x.r.id===id), playoff = race.phase==='playoff', done = !!race.results;
@@ -147,6 +149,7 @@ export function facts(root, s, id){
     race:{title:race.name, numberOnTheSchedule:num, date:race.date||null, season:s.label, ...(isPlaceholder(race)?{track:'not named yet'}:{track:TYPES[race.type]||race.type}),
       playoffRace:playoff, carsInField:field.length, racesRunThisSeasonBeforeIt:before.length, racesOnTheRegularSchedule:s.races.filter(r=>r.phase!=='playoff').length},
     ...(done && noteOf(race) ? {whatHappened:noteOf(race)} : {}),
+    ...(done && race.photos?.length ? {pictures:race.photos} : {}),
     cars, ...(done?{notable}:{}),
     earlierRacesAtThisTrack: there.map(h=>`${name(h)}: won by ${h.r.results.filter(x=>x.finish===1).map(x=>`${who(x.num)} from ${x.start==null?'an unrecorded start':ordinal(x.start)}`).join(' and ')}`),
     physicalFightsOffTheTrackBetweenTheseDrivers: met,
