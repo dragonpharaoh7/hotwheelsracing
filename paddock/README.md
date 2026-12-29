@@ -21,6 +21,6 @@ Writing rules
 - Nothing about crime, illness, drink, romance or money.
 - Characters build on the real reputations in `rep`. They are habits, so a driver can joke about them any day, but never as something that happened in a particular race.
 - Nobody knows whether the No. 13 or the No. 21 did the brake check, Logan included. Each blames the other. Never settle it.
-- Bums in the Back is a real segment during the races that highlights slow cars, and drivers hate being on it. They can dread it, but never say who has been on it unless a league member did.
+- Bums in the Back is a real segment during the races that highlights slow cars, and drivers hate being on it. They can dread it, but never say who has been on it unless a league member did. The site also has a season list by that name (Standings, Form), worked out from finishes. It changes with every race, so a line can mention the list but not who is on it.
 - One commentator hates the No. 35. Say only "one commentator" or "the commentator": it is a real person, so no name and nothing about who they are. The 7 and 35 get scrutiny for their shape. Never suggest cheating.
 - Logan says the No. 13 has won a race, and the saved results show none. Until that is sorted out, don't mention its wins or lack of them.

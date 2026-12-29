@@ -348,7 +348,7 @@
   .nw-tag{display:inline-block;margin-right:6px;padding:0 6px;border-radius:3px;font:600 13px/1.5 var(--semi);background:var(--gold);color:#221a00} .nw-tag.over{background:var(--line2);color:#fff}
   .pw{display:grid;grid-template-columns:28px 46px 58px minmax(0,1fr) auto;gap:4px 8px;align-items:center;width:100%;min-height:58px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
   .pw:last-child{border-bottom:0} .pw:hover{background:var(--line)} .pw .pos{font:italic 800 20px var(--disp);color:#fff} .pw .mv{font:600 14px var(--semi);color:#a3abba;white-space:nowrap} .pw .mv.up{color:#4ee39a} .pw .mv.dn{color:#ff9b94}
-  .pw .pw-no{font-size:22px} .pw .pw-nm{font-weight:600;font-size:15px;overflow-wrap:anywhere} .fm{display:flex;gap:3px} .fm .fin-badge{min-width:24px;height:24px;padding:0 4px;font-size:14px}
+  .pw .pw-no{font-size:22px} .pw .pw-nm{font-weight:600;font-size:15px;overflow-wrap:anywhere} .fm{display:flex;gap:3px} .fm .fin-badge{min-width:24px;height:24px;padding:0 4px;font-size:14px} .fm .fin-back{background:#8f1d1d;color:#fff} .pw .pw-nm small{display:block;font:500 14px/1.35 var(--semi);color:#a3abba;margin-top:2px}
   @media(max-width:719px){.pw{grid-template-columns:24px 42px 54px minmax(0,1fr)} .pw .fm{grid-column:3 / -1}}
   .ct-day{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font:600 14px var(--semi);color:#a3abba} .ct-day::before,.ct-day::after{content:'';flex:1;height:1px;background:var(--line)} .ct-day.new{color:var(--gold)} .ct-day.new::before,.ct-day.new::after{background:var(--gold)}
   .ct{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px;margin-top:12px;max-width:640px} .ct.more{margin-top:3px} .ct-av{border:0;background:none;padding:0;min-height:44px;font-size:22px;cursor:pointer;text-align:left;color:inherit;align-self:start}
@@ -1905,6 +1905,7 @@ function bindCarLinks(){
   view.querySelectorAll('[data-team]').forEach(b=> b.onclick=e=>{ e.preventDefault(); go('team',{team:b.dataset.team}); });
   view.querySelectorAll('[data-rivals]').forEach(b=> b.onclick=()=> openRivals(...b.dataset.rivals.split('|')));
   view.querySelectorAll('[data-car]').forEach(b=> b.onclick=()=> openDriver(b.dataset.car));
+  view.querySelectorAll('[data-bums]').forEach(b=> b.onclick=openBums);
 }
 
 document.getElementById('tabs').addEventListener('click', e=>{
@@ -4352,7 +4353,43 @@ const nowList = (list,tag)=> `<div class="card" style="padding:0;overflow:hidden
 const moveMark = m=> m==null ? '<span class="mv">new</span>' : m===0 ? '<span class="mv" aria-label="No change">–</span>' : `<span class="mv ${m>0?'up':'dn'}" aria-label="${m>0?'Up':'Down'} ${Math.abs(m)}">${m>0?'▲':'▼'} ${Math.abs(m)}</span>`;
 const formBadges = list=> `<span class="fm" aria-label="Last finishes: ${list.map(ordinal).join(', ')}">${list.map(f=>`<span class="fin-badge ${f===1?'fin-1':f<=5?'fin-top5':'fin-mid'}">${f}</span>`).join('')}</span>`;
 const powRow = p=> `<button class="pw" data-car="${esc(p.num)}"><span class="pos">${p.pos}</span>${moveMark(p.move)}<span class="pw-no">${carNo(p.num)}</span><span class="pw-nm">${esc(nameOf(p.num)||'Unnamed driver')}</span>${formBadges(p.last)}</button>`;
-let powAll = false, stillAll = false;
+/* Bums in the back: the season's list of cars that keep finishing in the last quarter of the field,
+   named after the segment in the race broadcasts. Ranked by the share of their own races spent there,
+   since not every car runs every race. It takes two trips and at least a third of a car's races, so one
+   bad day doesn't put a car on it and better finishes get it off. Playoff races count too. */
+const BUM_TRIPS = 2, BUM_SHARE = 1/3;
+const inBack = (f,n)=> n>=4 && f > n-Math.round(n/4);
+function bumList(races){
+  const here = new Set(DB.cars.map(c=>c.num)), by = {};
+  races.forEach(r=> r.results.forEach(q=>{ const n = r.results.length; if(here.has(q.num)) (by[q.num]=by[q.num]||[]).push({f:q.finish, back:inBack(q.finish,n), deep:n>1?(q.finish-1)/(n-1):0}); }));
+  return Object.entries(by).map(([num,v])=>({num, v, trips:v.filter(q=>q.back).length, deep:v.reduce((t,q)=>t+q.deep,0)/v.length})).filter(b=> b.trips>=BUM_TRIPS && b.trips>=b.v.length*BUM_SHARE-1e-9)
+    .sort((a,b)=> b.trips/b.v.length-a.trips/a.v.length || b.trips-a.trips || b.deep-a.deep || byCarNum(a.num,b.num));
+}
+// This season's list with each car's move since the race before, and who was at the back last time.
+function seasonBums(){
+  const races = [...raceTimeline('regular'), ...raceTimeline('playoff')].map(x=>x.r), last = races[races.length-1];
+  const was = Object.fromEntries(bumList(races.slice(0,-1)).map((b,i)=>[b.num,i+1])), now = bumList(races), on = new Set(now.map(b=>b.num));
+  const list = now.map((b,i)=>({...b, pos:i+1, move:was[b.num] ? was[b.num]-(i+1) : null}));
+  return {list, off:Object.keys(was).filter(n=>!on.has(n)), over:!DB.races.some(r=>!r.results), latest: last ? last.results.filter(q=>inBack(q.finish,last.results.length)).sort((a,b)=>b.finish-a.finish).map(q=>q.num) : []};
+}
+const bumCount = b=> b.trips===b.v.length ? (b.trips===2?'Both races':`All ${b.trips} races`)+' at the back' : `${b.trips} of ${b.v.length} races at the back`;
+const bumRow = b=> `<button class="pw" data-car="${esc(b.num)}"><span class="pos">${b.pos}</span>${moveMark(b.move).replace(/mv (up|dn)/,(_,k)=>'mv '+(k==='up'?'dn':'up'))}<span class="pw-no">${carNo(b.num)}</span><span class="pw-nm">${esc(nameOf(b.num)||'Unnamed driver')}<small>${bumCount(b)}</small></span><span class="fm" aria-label="Last finishes: ${b.v.slice(-5).map(q=>ordinal(q.f)).join(', ')}">${b.v.slice(-5).map(q=>`<span class="fin-badge ${q.back?'fin-back':'fin-mid'}">${q.f}</span>`).join('')}</span></button>`;
+function bumSection(){
+  const {list, over, latest, off} = seasonBums(), shown = bumAll ? list : list.slice(0,5);
+  return `<h2 class="sec rc-h" id="bums" style="scroll-margin-top:72px">Bums in the back</h2>
+    <p class="lead" style="margin-bottom:10px">${over?'The final list for the season.':'The season-long list nobody wants to be on.'} It takes at least two finishes in the last quarter of the field, in a third or more of a car’s races.${over?'':' The only way off is to stop finishing there.'}</p>
+    ${list.length ? `<div class="card" style="padding:0;overflow:hidden">${shown.map(bumRow).join('')}</div>
+    ${list.length>5?`<button class="btn ghost ft-more" id="bumAll">${bumAll?'Show the top 5':`Show all ${list.length} bums`}</button>`:''}` : '<div class="empty">Nobody is on it yet.</div>'}
+    <p class="note">${latest.length?`At the back last time out: ${listNames(latest,n=>'No. '+esc(n))}. `:''}${off.length?`Just got off the list: ${listNames(off,n=>'No. '+esc(n))}. `:''}Ranked by share of each car’s own races, so running more often doesn’t count against anyone. The numbers are its last five finishes, newest on the right, and red ones were at the back.</p>`;
+}
+// Home shows the worst three.
+function bumCard(){
+  const {list, over} = seasonBums(); if(!list.length) return '';
+  return `<div class="ph-list"><h2>Bums in the back</h2>${list.slice(0,3).map(b=>phoneRow(b.num,{lead:b.pos, sub:`<small>${bumCount(b)}</small>`})).join('')}
+    <button class="ph-row" id="homeBums"><span class="nm">${list.length>3?(over?'The final list':'The full list')+`<small>${plural(list.length,'car')} on it</small>`:'How the list works'}</span><span class="go" aria-hidden="true">›</span></button></div>`;
+}
+function openBums(){ go('now'); const h = document.getElementById('bums'); if(h) h.scrollIntoView(); }
+let powAll = false, stillAll = false, bumAll = false;
 function renderNow(){
   const d = nowAt(), head = `${subnav()}<h2 class="sec">Form</h2>`;
   if(!d){ view.innerHTML = head+'<div class="empty">This page starts with the season’s first scored race.</div>'; return; }
@@ -4365,6 +4402,7 @@ function renderNow(){
     <div class="card" style="padding:0;overflow:hidden">${table.map(powRow).join('')}</div>
     ${d.power.length>10?`<button class="btn ghost ft-more" id="powAll">${powAll?'Show the top 10':`Show all ${d.power.length} cars`}</button>`:''}
     <p class="note">Based on each car’s finishes across every season, newest on the right. Newer races count more, and a car with few races sits nearer the middle.</p>
+    ${bumSection()}
     ${still.length?`<h2 class="sec rc-h">Still going</h2>${nowList(stillAll?still:still.slice(0,6),false)}${still.length>6?`<button class="btn ghost ft-more" id="stillAll">${stillAll?'Show fewer':`Show all ${still.length}`}</button>`:''}`:''}
     ${soon.length?`<h2 class="sec rc-h">Coming up</h2>${nowList(soon,false)}`:''}
     <h2 class="sec rc-h">What the last race changed</h2>
@@ -4373,7 +4411,7 @@ function renderNow(){
     <div id="trHost"></div>`;
   renderTrends();
   const flip = (id,fn)=>{ const b = document.getElementById(id); if(b) b.onclick = ()=>{ fn(); const y=window.scrollY; renderNow(); window.scrollTo(0,y); }; };
-  flip('powAll',()=>{ powAll=!powAll; }); flip('stillAll',()=>{ stillAll=!stillAll; });
+  flip('powAll',()=>{ powAll=!powAll; }); flip('stillAll',()=>{ stillAll=!stillAll; }); flip('bumAll',()=>{ bumAll=!bumAll; });
   bindCarLinks();
 }
 // Home shows the biggest change plus two others that rotate by the day.
@@ -4394,9 +4432,10 @@ function raceChanged(race, notes=''){
 // On a car's page: where it stands in the power rankings and any story it is in.
 function formCard(num){
   const d = nowAt(), p = d && d.power.find(x=>x.num===num); if(!p) return '';
-  const own = [...d.events, ...d.live, ...d.over].filter(x=>x.num===num);
+  const own = [...d.events, ...d.live, ...d.over].filter(x=>x.num===num), bum = seasonBums().list.find(b=>b.num===num);
   return `<h2 class="sec rc-h">Current form</h2><div class="card"><div class="flex-head" style="margin:0;align-items:center"><div><p class="big-line" style="margin:0;font-size:30px">${ordinal(p.pos)} <span style="font-size:18px;color:#a3abba">of ${d.power.length}</span></p><button class="mini teamlink" data-go="now" style="background:none;border:0;border-bottom:1.5px solid var(--line2);padding:6px 0 0;font-size:14px;cursor:pointer">Power rankings</button> ${p.move?moveMark(p.move).replace('class="mv ','style="font:600 14px var(--semi)" class="mv '):''}</div>${formBadges(p.last)}</div>
-    ${own.map(x=>`<p style="margin:12px 0 0">${oneStop(x.text)}</p>`).join('')}</div>`;
+    ${own.map(x=>`<p style="margin:12px 0 0">${oneStop(x.text)}</p>`).join('')}
+    ${bum?`<p style="margin:12px 0 0"><button class="teamlink" data-bums style="background:none;border:0;border-bottom:1.5px solid var(--line2);padding:0;font:inherit;color:inherit;cursor:pointer">Bums in the back</button>: ${ordinal(bum.pos)} on the list. ${bumCount(bum)}.</p>`:''}</div>`;
 }
 
 /* ===== GARAGE CHAT ===== */
@@ -5003,6 +5042,7 @@ function renderHome(){
       <button class="ph-row" id="homeTable"><span class="nm">Full standings</span>${go1}</button>
       ${con?`<button class="ph-row" data-go="constructors"><span class="nm">Team championship<small>${esc(con.name)} ${regularSeasonComplete()?'won it':'lead'} with ${con.pts} points</small></span>${go1}</button>`:''}</div>` : ''}
     ${nowCard()}
+    ${bumCard()}
     ${chatCard()}
     ${newsCard(story)}
     ${pair ? `<div class="ph-list"><h2>Rivalries and fights</h2>
@@ -5012,6 +5052,7 @@ function renderHome(){
   const on = (id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   on('homeRec', ()=>go('enter',{race:next.race.id}));
   on('homeTable', ()=>{ standingsPhase = phase; go('standings'); });
+  on('homeBums', openBums);
   on('homeRiv', ()=>openRivals(...pair.pair));
 }
 
