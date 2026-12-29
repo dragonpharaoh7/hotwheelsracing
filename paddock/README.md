@@ -6,6 +6,8 @@
 - `messages`: `t` is the time in US Eastern with its offset, `n` the car, `x` the text, `r` optional reactions. A message appears once its time has passed.
 - `races`: the scored races the messages were written with. When a new race is scored, messages dated after it are dropped, so write new ones and add the race's id.
 
+Timing (Logan, 2026-12-28): new messages only from the day of a race to three days after it. The page hides anything outside that, so a race needs a date.
+
 Writing rules
 - What a driver says about a result, a fight or the points must be true at the time it is posted.
 - Short, like a real group chat. Each driver keeps the same habits. Nobody explains a joke.

@@ -4317,12 +4317,14 @@ function raceTalk(race, num){
   [...res].reverse().filter(x=>x.finish>Math.max(5,n*.6)).forEach(x=>{ if(bad<3 && say(x,'bad')) bad++; });
   return out;
 }
+// The chat only runs from the day of a race to three days after it.
+const inChatWindow = at=> DB.races.some(r=>{ const d = r.results && /^\d{4}-\d\d-\d\d$/.test(r.date||'') ? Date.parse(r.date+'T00:00:00Z')/864e5 : NaN, k = zoneDay(at)-d; return k>=0 && k<=3; });
 function chatFeed(now=Date.now()){
   if(!chatOn()) return {list:[], next:null};
   return inSeason(chat.season, ()=>{
     const fresh = sortedRaces().filter(({r})=> r.results && !chat.races.includes(r.id));
     const dates = fresh.map(({r})=>r.date).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||'')).sort(), stop = dates.length ? new Date(dates[0]+'T23:59:59').getTime() : fresh.length ? now : Infinity;
-    const all = chat.messages.map(m=>({...m, at:Date.parse(m.t)})).filter(m=>m.at<=stop);
+    const all = chat.messages.map(m=>({...m, at:Date.parse(m.t)})).filter(m=>m.at<=stop && inChatWindow(m.at));
     return {list:[...all.filter(m=>m.at<=now), ...fresh.flatMap(({r,num})=>raceTalk(r,num))], next:fresh.length ? null : all.find(m=>m.at>now)||null};
   });
 }
@@ -4354,7 +4356,7 @@ function renderChat(){
   if(!list.length){ view.innerHTML = `${subnav()}<h2 class="sec">Garage chat</h2><div class="empty">Nobody is talking yet.</div>`; return; }
   const firstNew = seen.size ? list.findIndex(m=>!seen.has(chatStamp(m))) : -1, from = chatAll ? 0 : Math.max(0, Math.min(list.length-PAGE, firstNew<0?Infinity:firstNew-4));
   view.innerHTML = `${subnav()}<h2 class="sec">Garage chat</h2>
-    <p class="lead">The drivers’ group chat. New messages turn up through the day.</p>
+    <p class="lead">The drivers’ group chat. It’s busy for three days after a race, then quiet until the next one.</p>
     ${from?`<button class="btn ghost ft-more" id="ctAll">Show ${plural(from,'older message')}</button>`:''}
     <div id="ctList">${chatRows(list.slice(from),seen)}</div>
     <p class="ct-typing" id="ctType" aria-live="polite">${chatTyping(next)}</p>
