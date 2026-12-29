@@ -4673,17 +4673,24 @@ function raceTies(race, field){
     return {kind:t.kind, text:t.text, cars, key:[...cars].sort(byCarNum).join('|'), sure:!on || known && on.includes(race.type), off:on && known && !on.includes(race.type)};
   }).filter(t=> t.cars.length>1 && !t.off);
 }
-// Before a race: who in it gets along, who doesn't, and the three hottest pairs who have
-// come to blows. A reason to watch, not a forecast.
+// Before a race: the feuds in it, then the alliances. A feud is a known one or a fight this season (fights
+// have no dates, so the season is what counts as recent). Allies are known ones and teammates, unless the
+// teammates are feuding. A reason to watch, not a forecast.
 function tiesBlock(race, field){
   const ties = raceTies(race, field), has = new Set(field), pairs = rivalPairs(recordRuns(), allFights()), by = Object.fromEntries(pairs.map(p=>[p.pair.join('|'),p]));
   const bouts = p=> allFights().filter(f=> p.pair.includes(f.winner) && p.pair.includes(f.loser)), done = new Set(ties.map(t=>t.key));
+  const season = activeSeasonObj(), fresh = pairs.filter(p=> p.pair.every(n=>has.has(n)) && !done.has(p.pair.join('|')) && bouts(p).some(f=>f.s===season));
   const record = p=>{ const [x,y] = p.ahead; return !p.met ? 'They have never raced each other.' : p.met===1 ? `${x===y?'They finished level':nowName(p.pair[x>y?0:1])+' finished ahead'} in their only race together.`
     : x===y ? `They are even after ${p.met} races together.` : `${nowName(p.pair[x>y?0:1])} has finished ahead in ${Math.max(x,y)===p.met ? (p.met===2?'both':`all ${p.met}`)+' of their races' : `${Math.max(x,y)} of ${p.met} races`} together.`; };
   const row = (tag,cls,cars,text)=>`<${cars.length===2?`button data-rivals="${cars.map(esc).join('|')}"`:'div'} class="tie"><span class="tie-no">${cars.map(n=>carNo(n)).join('')}</span><span class="tie-tx"><span class="tie-tag ${cls}">${tag}</span>${text}</span>${cars.length===2?'<span class="go" aria-hidden="true">›</span></button>':'</div>'}`;
-  const rows = ties.map(t=>{ const p = by[t.key];
-      return row(t.kind==='ally'?'Work together':'Don’t get along', t.kind, t.cars, `${esc(t.text)}${t.sure?'':' This race has no track set yet.'}${t.cars.length===2 ? `<small>${oneStop(p ? record(p)+boutLine(bouts(p)) : 'They have never raced each other.')}</small>` : ''}`); })
-    .concat(pairs.filter(p=> p.fights && p.pair.every(n=>has.has(n)) && !done.has(p.pair.join('|'))).slice(0,3).map(p=> row('Have fought','feud',p.pair, `${oneStop(boutLine(bouts(p)).trim())}<small>${oneStop(record(p))}</small>`)));
+  const known = kind=> ties.filter(t=>t.kind===kind).map(t=>{ const p = by[t.key];
+    return row(kind==='ally'?'Work together':'Feud', kind, t.cars, `${esc(t.text)}${t.sure?'':' This race has no track set yet.'}${t.cars.length===2 ? `<small>${oneStop(p ? record(p)+boutLine(bouts(p)) : 'They have never raced each other.')}</small>` : ''}`); });
+  const foes = [...ties.filter(t=>t.kind==='feud').map(t=>t.cars), ...fresh.map(p=>p.pair)], teams = {};
+  field.forEach(n=>{ const c = DB.cars.find(x=>x.num===n); if(c && c.team) (teams[c.team] = teams[c.team] || []).push(n); });
+  const mates = Object.entries(teams).map(([t,l])=>[t, l.filter(n=> !foes.some(f=> f.includes(n) && f.some(x=> x!==n && l.includes(x)))).sort(byCarNum)])
+    .filter(([,l])=> l.length>1 && !done.has(l.join('|'))).sort((a,b)=> b[1].length-a[1].length || byCarNum(a[1][0],b[1][0]));
+  const rows = [...known('feud'), ...fresh.map(p=> row('Feud','feud',p.pair, `They fought this season.${oneStop(boutLine(bouts(p)))}<small>${oneStop(record(p))}</small>`)),
+    ...known('ally'), ...mates.map(([t,l])=> row('Teammates','ally',l, esc(t)))];
   return rows.length ? `<h2 class="sec rc-h">Allies and feuds</h2><div class="card tie-list">${rows.join('')}</div>` : '';
 }
 function offTrack(num){
