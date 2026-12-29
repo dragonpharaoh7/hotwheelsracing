@@ -535,6 +535,7 @@
   .ph-nums{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:11px 2px;justify-items:center;align-items:center} .ph-nums .cn{font-size:23px} .ph-nums .cn.site{font-size:20px}
   .ph-row:hover{background:var(--hi)} div.ph-row:hover{background:none} .ph-card > *,.ph-list{min-width:0} .ph-note{font-size:14.5px;color:#a3abba;margin:14px 0}
   .ph-row small.gold{color:var(--gold)!important}
+  .ph-row .nm small.hook{margin-top:4px;color:#dfe4ec}
   .home > *{break-inside:avoid} .race-cols{display:grid;gap:0 28px;align-items:start}
   .rc-foot{margin-top:28px} .rc-foot .btn{min-height:44px} .en-info{margin-bottom:12px} .en-info summary small{margin-left:8px;font:500 14px var(--semi);text-transform:none;letter-spacing:0;color:#a3abba} .en-info summary small.gold{color:var(--gold)}
   .en-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px} .en-grid :is(input,select){width:100%;min-width:0} .en-date{display:flex;gap:8px} .en-date .btn{flex:none}
@@ -2036,7 +2037,7 @@ function renderStandings(){
 
   // Stat cards differ by metric
   const leader = rows[0];
-  const mostWins = [...rows].sort((a,b)=>b.wins-a.wins)[0];
+  const topWins = Math.max(0,...rows.map(r=>r.wins)), mostWins = {wins:topWins, nums:topWins ? rows.filter(r=>r.wins===topWins).map(r=>r.num) : []};
   const statCards = leader ? `
     <div class="stat-cards">
       <div class="stat"><div class="k">${byPoints?'Points Leader':'Best Avg Finish'}</div><div class="v">${carNoLink(leader.num,'bar')}</div></div>
@@ -2044,7 +2045,7 @@ function renderStandings(){
       <div class="stat"><div class="k">${standingsPhase==='playoff'?'Playoff Races':'Races Scored'}</div><div class="v">${standingsPhase==='playoff'? playoffRaces().filter(r=>r.results).length : regScored}<small> / ${standingsPhase==='playoff'? playoffRaces().length : regRaces.length}</small></div></div>
       ${proj
         ? `<div class="stat"><div class="k">Projected Cutoff</div><div class="v">${proj.projectedCutoff}<small> pts · ${proj.racesLeft} left</small></div></div>`
-        : `<div class="stat"><div class="k">Most Wins</div><div class="v">${carNoLink(mostWins && mostWins.wins ? mostWins.num : '—','bar')} <small>${mostWins ? mostWins.wins : 0}W</small></div></div>`}
+        : `<div class="stat"><div class="k">Most Wins</div><div class="v">${!mostWins.nums.length ? '—' : mostWins.nums.length>3 ? `${mostWins.nums.length} cars` : mostWins.nums.map(n=>carNoLink(n,'bar')).join(' ')} <small>${topWins}W${mostWins.nums.length>1?' each':''}</small></div></div>`}
     </div>` : '';
 
   const oddsCell = num=> !proj ? '' : proj.odds[num]==null ? `<td class="mini">—</td>` : `<td style="font-weight:600">${oddsText(proj.odds[num], proj.out.has(num))}</td>`;
@@ -3177,18 +3178,20 @@ let startScope = 'all', startMetric = 'wins', startType = '';
 function startData(){
   const runs = allRuns().filter(x=> (startScope==='all' || x.s.id===DB_ROOT.activeSeason) && (!startType || (seasonHasTypes(x.s) && x.r.type===startType)) && x.r.results.some(q=>q.start!=null));
   const spots = {}, pts = [];
-  let front=0, back=0;
   runs.forEach(run=> run.r.results.forEach(q=>{
     if(q.start==null) return;
     const a = spots[q.start] = spots[q.start] || {spot:q.start, starts:0, wins:0, top5:0, sum:0};
-    a.starts++; a.sum+=q.finish; if(q.finish===1){ a.wins++; q.start<=run.n/2 ? front++ : back++; } if(q.finish<=5) a.top5++;
+    a.starts++; a.sum+=q.finish; if(q.finish===1)a.wins++; if(q.finish<=5) a.top5++;
     pts.push({run, num:q.num, start:q.start, finish:q.finish, gain:q.start-q.finish});
   }));
   const list = Object.values(spots).sort((a,b)=>a.spot-b.spot);
   list.forEach(a=> a.avg=a.sum/a.starts);
+  // Halves of the chart's own spots, so the two totals match its bars.
+  const last = list.length ? list[list.length-1].spot : 0, half = Math.ceil(last/2), winsIn = f=> list.filter(f).reduce((t,a)=>t+a.wins,0);
+  const front = winsIn(a=>a.spot<=half), back = winsIn(a=>a.spot>half);
   const mean = f=> pts.reduce((t,p)=>t+f(p),0)/pts.length, mx = mean(p=>p.start), my = mean(p=>p.finish);
   const vx = mean(p=>(p.start-mx)**2), vy = mean(p=>(p.finish-my)**2);
-  return {runs, list, pts, front, back, r: vx&&vy ? mean(p=>(p.start-mx)*(p.finish-my))/Math.sqrt(vx*vy) : 0};
+  return {runs, list, pts, front, back, half, last, r: vx&&vy ? mean(p=>(p.start-mx)*(p.finish-my))/Math.sqrt(vx*vy) : 0};
 }
 function renderStarts(){
   const typed = DB_ROOT.seasons.some(s=> (startScope==='all'||s.id===DB_ROOT.activeSeason) && seasonHasTypes(s));
@@ -3208,7 +3211,7 @@ function renderStarts(){
       ${typed?`<select id="stType" aria-label="Track type"><option value="">All track types</option>${TRACK_TYPES.map(t=>`<option value="${t}"${t===startType?' selected':''}>${t[0].toUpperCase()+t.slice(1)}</option>`).join('')}</select>`:''}</div></div>
     ${d.runs.length?`
     <div class="card"><p class="big-line">${pole?`The pole has won ${pole.wins} of ${plural(pole.starts,'race')}`:'Nobody has started from the pole here'}</p>
-      <p style="margin:0">${hot.length>3 ? 'No single spot stands out yet.' : `The most wins have come from ${listNames(hot,a=>spotName(a.spot))}, with ${hot[0].wins}${hot.length>1?' each':''}.`}${d.front+d.back ? ` The front half of the grid has ${plural(d.front,'win')} and the back half has ${d.back}.` : ''}</p></div>
+      <p style="margin:0">${hot.length>3 ? 'No single spot stands out yet.' : `The most wins have come from ${listNames(hot,a=>spotName(a.spot))}, with ${hot[0].wins}${hot.length>1?' each':''}.`}${d.front+d.back ? ` Spots 1 to ${d.half} have ${plural(d.front,'win')} and spots ${d.half+1} to ${d.last} have ${d.back}.` : ''}</p></div>
     <div class="flex-head" style="margin:28px 0 10px"><h2 class="sec" style="font-size:20px;margin:0">${M[startMetric]} by starting spot</h2>${pill('smetric',startMetric,Object.entries(M),'Bars show')}</div>
     <div class="card" style="padding:14px 12px">${d.list.map(a=>`<div class="spot${a[startMetric]===best && best?' best':''}"><span>${a.spot===1?'Pole':a.spot}</span><span><i style="width:${a[startMetric]/max*100}%"></i></span><b>${low?a.avg.toFixed(1):a[startMetric]}</b><span class="mini">${plural(a.starts,'start')}</span></div>`).join('')}</div>
     <p class="note">${low?'Lower is better. ':''}Counts ${plural(d.runs.length,'race')} with a recorded grid. Spots with fewer starts have had fewer chances.${startType && startScope==='all' ? ' Seasons without real track types are left out.' : ''}</p>
@@ -3233,7 +3236,7 @@ function timelineData(){
     x.r.results.forEach(q=> starts[q.num] = (starts[q.num]||0)+1);
     const won = x.r.results.filter(q=>q.finish===1);
     if(x.s.id===id) entries.push({run:x, won, phase:x.r.phase==='playoff'?'playoff':'regular',
-      firsts: won.filter(q=> !wins[q.num] && starts[q.num]>=5).map(q=>({num:q.num, starts:starts[q.num]})),
+      firsts: won.filter(q=> !wins[q.num]).map(q=>({num:q.num, starts:starts[q.num]})),
       climbs: x.r.results.filter(q=> q.start!=null && q.start-q.finish>=BIG_CLIMB).sort((a,b)=> (b.start-b.finish)-(a.start-a.finish) || a.finish-b.finish)});
     won.forEach(q=> wins[q.num] = (wins[q.num]||0)+1);
   });
@@ -3259,7 +3262,7 @@ function renderTimeline(){
     <li class="${lead?'mark':''}">${e.run.r.date?`<span class="mini">${esc(niceDate(e.run.r.date))}</span>`:''}
       <a href="#" class="race" data-race-link="${esc(e.run.r.id)}">${esc(raceTitle(e.run.r,nums[e.run.r.id]))}</a>
       ${e.won.map(q=>`<div class="won">${carNoLink(q.num,'bar')}<span><span class="dn">${esc(carDriver(q.num)||'Unnamed driver')} won</span>${q.start!=null?`<br><span class="mini">Started ${q.start===1?'on the pole':ordinal(q.start)}</span>`:''}</span></div>`).join('')}
-      ${e.firsts.map(f=>`<p><b>First win.</b> ${carLink(f.num)} got there in its ${ordinal(f.starts)} start.</p>`).join('')}
+      ${e.firsts.map(f=>`<p><b>First win.</b> ${carLink(f.num)} ${f.starts===1?'won on its league debut':`got there in its ${ordinal(f.starts)} start`}.</p>`).join('')}
       ${lead}
       ${e.climbs.length?`<p class="up"><b>Big climb${e.climbs.length>1?'s':''}.</b> ${e.climbs.map(q=>`${carLink(q.num)} from ${ordinal(q.start)} to ${ordinal(q.finish)}`).join(', ')}.</p>`:''}</li>`;
   };
@@ -4237,6 +4240,45 @@ function nowAt(raceId){
   nowMemo = {stamp, d};
   return d;
 }
+// One line for each race still to run: the best reason to watch it, worked out from the results so far.
+// Undated races can be run in any order, so a line never says which comes first. Kinds already used
+// count for less and a pair of cars is used once, so the list doesn't repeat itself.
+function raceHooks(todo){
+  const runs = allRuns(), pairs = rivalPairs(runs,allFights()), byPoints = activeSeasonObj().regularMetric==='points';
+  const table = phaseStandings('regular').filter(r=>r.races), place = Object.fromEntries(table.map((r,i)=>[r.num,i+1])), row = Object.fromEntries(table.map(r=>[r.num,r]));
+  const fields = todo.map(({r})=> r.phase==='playoff' || !(r.entries||[]).length ? [] : raceField(r)), left = {}, out = {}, used = {}, seen = new Set();
+  fields.forEach(f=> f.forEach(n=> left[n] = (left[n]||0)+1));
+  const count = n=> ['no','one','two','three','four','five'][n]||n, cap = t=> t[0].toUpperCase()+t.slice(1), names = l=> listNames(l,nowName);
+  const fought = Object.fromEntries(pairs.filter(p=>p.fights).map(p=>[p.pair.join('|'), allFights().filter(f=>p.pair.includes(f.winner)&&p.pair.includes(f.loser))]));
+  const tight = byPoints ? constructorData().rows.map(peckingOrder).filter(o=>o.second && o.tight) : [];
+  todo.forEach(({r},i)=>{
+    const field = fields[i], has = new Set(field), list = [], add = (kind,rank,text,key='')=> list.push({kind,rank,text,key}); if(!field.length) return;
+    pairs.filter(p=> has.has(p.pair[0]) && has.has(p.pair[1]) && (p.fights || p.met>=4)).slice(0,12).forEach(p=>{
+      const [a,b] = p.pair, [x,y] = p.ahead, bouts = fought[p.pair.join('|')]||[], won = n=> bouts.filter(f=>!f.tie&&f.winner===n).length;
+      const score = p.met<2 ? '' : x===y ? ` It’s ${x} each so far.` : ` ${nowName(x>y?a:b)} leads ${Math.max(x,y)} to ${Math.min(x,y)}.`;
+      const fight = !bouts.length ? '' : bouts.length===1 ? (bouts[0].tie ? ' Their one fight was a tie.' : ` ${nowName(bouts[0].winner)} won their one fight.`)
+        : [a,b].some(n=>won(n)===bouts.length) ? ` ${nowName(won(a)?a:b)} has won ${bouts.length===2?'both':'all '+count(bouts.length)} of their fights.` : ` They have fought ${count(bouts.length)} times.`;
+      add('pair', 40+p.heat*3, `${names(p.pair)} meet ${p.met?`for the ${ordinal(p.met+1)} time`:'on track for the first time'}.${score}${fight}`, p.pair.join('|'));
+    });
+    if(byPoints && table.length>=16){
+      const top = table.slice(0,5).filter(x=>has.has(x.num)).map(x=>x.num);
+      if(top.length>1) add('top', 34+14*top.length, top.length===2 && place[top[0]]===1 && place[top[1]]===2 ? `The top two in points are both in: ${nowName(top[0])} on ${row[top[0]].pts} and ${nowName(top[1])} on ${row[top[1]].pts}.` : `${cap(count(top.length))} of the top five in points: ${names(top)}.`);
+      const cut = table.slice(12,20).filter(x=>has.has(x.num));
+      if(cut.length>2) add('cut', 34+7*cut.length, `${cap(count(cut.length))} cars within four places of the playoff cut: ${names(cut.map(x=>x.num))}.`);
+      field.filter(n=> left[n]===1 && place[n]<=24).sort((a,b)=>place[a]-place[b]).slice(0,2).forEach(n=> add('last', 80-place[n], `The only race ${nowName(n)} has left, from ${ordinal(place[n])} in points.`, 'last:'+n));
+    }
+    tight.filter(o=>has.has(o.first.num)&&has.has(o.second.num)).forEach(o=> add('team', 66-o.gap*3-o.first.pos/4, `${names([o.first.num,o.second.num])}, teammates at ${esc(o.team.name)}, are ${o.gap?plural(o.gap,'point')+' apart':'level on points'}.`, 'team:'+o.team.name));
+    const idle = table.length ? field.filter(n=>!row[n]) : [];
+    if(idle.length && idle.length<=5) add('idle', 46+3*idle.length, `${names(idle)} ${idle.length>1?'haven’t':'hasn’t'} raced yet this season.`);
+    const winners = field.filter(n=>row[n]&&row[n].wins).sort((a,b)=>place[a]-place[b]);
+    if(winners.length>2) add('winners', 24+6*winners.length, winners.length>5 ? `${winners.length} of this season’s winners are in it.` : `${cap(count(winners.length))} of this season’s winners: ${names(winners)}.`);
+    const best = field.filter(n=>place[n]).sort((a,b)=>place[a]-place[b])[0];
+    if(best) add('best', 10, `${nowName(best)} is the highest-placed car in it, ${ordinal(place[best])}${byPoints?` with ${row[best].pts} points`:''}.`);
+    const pick = list.filter(x=>!x.key || !seen.has(x.key)).map(x=>({...x, rank:x.rank-9*(used[x.kind]||0)})).sort((a,b)=>b.rank-a.rank)[0];
+    if(pick){ out[r.id] = oneStop(pick.text); used[pick.kind] = (used[pick.kind]||0)+1; if(pick.key) seen.add(pick.key); }
+  });
+  return out;
+}
 // Things on the way: the next race's grudges and landmarks, and anniversaries this week.
 function comingUp(d){
   const out = [], next = suggestNextRace(), today = new Date(); today.setHours(0,0,0,0);
@@ -4927,14 +4969,14 @@ let phoneRaces = 'done';      // 'done' | 'todo'
 function renderRaces(){
   const all = sortedRaces(), done = all.filter(({r})=>r.results), todo = all.filter(({r})=>!r.results), sug = suggestNextRace();
   const show = !done.length ? 'todo' : !todo.length ? 'done' : phoneRaces, first = sug && todo.find(x=>x.r===sug.race || x.r.id===sug.race.id),
-    list = show==='done' ? [...done].reverse() : first ? [first, ...todo.filter(x=>x!==first)] : todo;
+    list = show==='done' ? [...done].reverse() : first ? [first, ...todo.filter(x=>x!==first)] : todo, hooks = show==='todo' ? raceHooks(list) : {};
   view.innerHTML = `${subnav()}<h2 class="sec">Races</h2>
     <div class="pill-toggle" role="group" aria-label="Show races" style="margin-bottom:12px">${[['done',`Finished (${done.length})`],['todo',`To run (${todo.length})`]].map(([k,t])=>`<button class="${show===k?'on':''}" aria-pressed="${show===k}" data-show="${k}">${t}</button>`).join('')}</div>
     ${playoffCard()}
     ${list.length ? `<div class="ph-list cols2">${list.map(({r,num})=>{
       const won = r.results ? r.results.filter(x=>x.finish===1).map(x=>x.num) : [];
       const note = r.results ? [...raceFacts(r), r.results.length+' cars'] : [...raceFacts(r), raceField(r).length+' cars', drafts[r.id]?'started, not saved':'', ].filter(Boolean), pick = first && first.r===r;
-      return `<button class="ph-row" data-race-link="${esc(r.id)}"><span class="nm">${esc(raceTitle(r,num))}${pick?`<small class="gold">Suggested next</small>`:''}<small>${note.join(' · ')}</small>${won.length?`<small>Won by ${listNames(won,n=>carDriver(n)?esc(carDriver(n)):'No. '+esc(n))}</small>`:''}</span>${won.map(phoneNo).join('')}<span class="go" aria-hidden="true">›</span></button>`; }).join('')}</div>`
+      return `<button class="ph-row" data-race-link="${esc(r.id)}"><span class="nm">${esc(raceTitle(r,num))}${pick?`<small class="gold">Suggested next</small>`:''}<small>${note.join(' · ')}</small>${hooks[r.id]?`<small class="hook">${hooks[r.id]}</small>`:''}${won.length?`<small>Won by ${listNames(won,n=>carDriver(n)?esc(carDriver(n)):'No. '+esc(n))}</small>`:''}</span>${won.map(phoneNo).join('')}<span class="go" aria-hidden="true">›</span></button>`; }).join('')}</div>`
       : '<div class="empty">No races on the schedule yet.</div>'}
     <p class="ph-note">${show==='done'?'Newest first, by date. ':''}The number is the race’s place on the schedule.</p>
     <div class="ph-list">${phoneLink('calendar','Edit schedule','Add or remove races, set tracks, types and dates')}</div>`;
@@ -4949,7 +4991,7 @@ function phoneStandings(rows, o){
   const cell = r=> key==='likely' ? likelyText(o.proj.likely[r.num]) : key==='highest' ? ordinal(o.proj.highest[r.num]) : key==='odds' ? oddsText(o.proj.odds[r.num], o.proj.out.has(r.num)) : key==='title' ? (x=>titleText(x.title[r.num], x.out.has(r.num)))(o.finals||o.proj) : key==='diff' ? signed(r.diff) : key==='wins'||key==='races' ? r[key] : fmt(r[key],1);
   const run = o.playoff ? playoffRaces() : null, top = rows[0];
   const facts = [run ? `${run.filter(r=>r.results).length} of ${run.length} playoff races run` : `${o.regScored} of ${o.total} races run`,
-    o.proj ? `projected cutoff ${o.proj.projectedCutoff} points` : o.mostWins && o.mostWins.wins ? `most wins No. ${esc(o.mostWins.num)} with ${o.mostWins.wins}` : ''].filter(Boolean).join(', ');
+    o.proj ? `projected cutoff ${o.proj.projectedCutoff} points` : o.mostWins.wins ? `most wins ${o.mostWins.nums.length>4 ? plural(o.mostWins.nums.length,'car') : listNames(o.mostWins.nums,n=>'No. '+esc(n))} with ${o.mostWins.wins}${o.mostWins.nums.length>1?' each':''}` : ''].filter(Boolean).join(', ');
   return `<p class="ph-note" style="margin:12px 0 0">${facts}.</p>
     ${o.isAvgPlayoff?'<div style="height:12px"></div>':`<div class="ph-chips" role="group" aria-label="Show">${[...stats,['all','All stats']].map(([k,t])=>{ const on=full?k==='all':k===key; return `<button class="${on?'on':''}" aria-pressed="${on}" data-pstat="${k}">${t}</button>`; }).join('')}</div>`}
     ${full ? `${sortState?'<p class="mini"><button class="btn ghost sm" id="unsort">Back to official order</button></p>':''}<div class="ph-all"><table class="data"><thead>${o.head}</thead><tbody>${o.bodyRows}</tbody></table></div>`
