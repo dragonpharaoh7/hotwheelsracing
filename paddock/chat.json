@@ -26,6 +26,8 @@
    "9": "Has speed, but squabbles with the No. 19 when they’re in the same race.",
    "19": "Has speed, but squabbles with the No. 9 when they’re in the same race.",
    "92": "Exceptionally fast.",
+   "23": "Has an informal alliance with the No. 94. The two make a dynamic duo.",
+   "94": "Has an informal alliance with the No. 23. The two make a dynamic duo.",
    "64": "A hothead.",
    "13": "Notoriously slow, but won a race in the pre-merger era, and everyone loved it. Doesn’t work with the No. 21 since one brake checked the other. Each blames the other.",
    "21": "Doesn’t work with the No. 13 since one brake checked the other. Each blames the other.",
@@ -47,6 +49,14 @@
     ],
     "kind": "ally",
     "text": "The No. 6 goes best with the No. 75 pushing."
+   },
+   {
+    "cars": [
+     "23",
+     "94"
+    ],
+    "kind": "ally",
+    "text": "They have an informal alliance that makes them a dynamic duo."
    },
    {
     "cars": [

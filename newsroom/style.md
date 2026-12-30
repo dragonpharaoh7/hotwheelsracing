@@ -73,6 +73,7 @@ These come from the league itself and are real. Use one when it helps the story,
 - Nos. 41 and 45 can't push together, because one wrecks the other.
 - Nos. 9 and 19 have speed but squabble when they are in the same race.
 - No. 13 is notoriously slow, but it won a race in the pre-merger era, in 2018, and everyone loved it. That win counts, so it has one win on record and none in a numbered season until the facts file says otherwise. Do not invent details of that race.
+- Nos. 23 and 94 have an informal alliance, new as of 2026-12-30, that makes them a dynamic duo. They are not teammates. No. 34 is a teammate of No. 23.
 - Nos. 13 and 21 do not work together, because one once brake checked the other. Nobody remembers which. Each blames the other, and no story settles it.
 - No. 300 (Fernando Flock) starts well and fades to the back.
 - No. 2001 is the doubles king: it rolls lots of doubles, which earn another roll.
