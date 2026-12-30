@@ -4874,10 +4874,13 @@ function raceInterviews(race){
     const times = v=> used[num+v[n-1]]||0, best = [...fit].sort((a,b)=>times(a)-times(b))[0]; if(!best) return null; used[num+best[n-1]] = times(best)+1; return best; };
   const ask = r=> interviewPicks(r).map(({x,mood})=>({x, mood, a:pick(x.num,mood,r.date), off:pick(x.num,'off',r.date)}));
   before.forEach(ask);
-  return ask(race).filter(v=>v.a).map(({x,mood,a,off})=>{
+  // Interviews written for this one race (chat.json, interviews) come first.
+  const ok = v=> v && castOf(v.n) && race.results.some(x=>x.num===v.n) && Array.isArray(v.qa) && v.qa.every(q=> Array.isArray(q) && q.length===2 && q.every(t=> typeof t==='string'));
+  const own = [].concat((chat.interviews||{})[race.id]||[]).filter(ok).map(v=>({num:v.n, qa:v.qa}));
+  return own.concat(ask(race).filter(v=>v.a && !own.some(o=>o.num===v.x.num)).map(({x,mood,a,off})=>{
     const wins = before.filter(r=>r.results.some(y=>y.num===x.num && y.finish===1)).length+1, from = x.start!=null ? `You started ${ordinal(x.start)} and ` : 'You ';
     const q = mood==='win' ? `${from}won.${wins>1?` That’s win number ${wins} this season.`:''} How does it feel?` : `${x.start===x.finish ? `You started ${ordinal(x.start)} and finished there.` : `${from}finished ${ordinal(x.finish)}.`} ${mood==='up'?'Are you happy with that?':'How do you feel about it?'}`;
-    return {num:x.num, qa:[[q, a[0]], ...(off ? [off.slice(0,2)] : [])]}; });
+    return {num:x.num, qa:[[q, a[0]], ...(off ? [off.slice(0,2)] : [])]}; }));
 }
 function interviewCard(race){
   const list = raceInterviews(race); if(!list.length) return '';

@@ -26,8 +26,8 @@
    "9": "Has speed, but squabbles with the No. 19 when they’re in the same race.",
    "19": "Has speed, but squabbles with the No. 9 when they’re in the same race.",
    "92": "Exceptionally fast.",
-   "23": "Has an informal alliance with the No. 94. The two make a dynamic duo.",
-   "94": "Has an informal alliance with the No. 23. The two make a dynamic duo.",
+   "23": "Has an informal alliance with the No. 94, and the two make a dynamic duo. Add the No. 34, a natural teammate, and it’s a powerful group heading to playoff time.",
+   "94": "Has an informal alliance with the No. 23, and the two make a dynamic duo. With the 23’s teammate, the No. 34, it’s a powerful group heading to playoff time.",
    "64": "A hothead.",
    "13": "Notoriously slow, but won a race in the pre-merger era, and everyone loved it. Doesn’t work with the No. 21 since one brake checked the other. Each blames the other.",
    "21": "Doesn’t work with the No. 13 since one brake checked the other. Each blames the other.",
@@ -35,7 +35,8 @@
    "2001": "The doubles king. Rolls lots of them.",
    "7": "An unorthodox car shape, so it always gets some scrutiny.",
    "35": "An unorthodox car shape, so it always gets some scrutiny. One commentator can’t stand this car.",
-   "88": "Season 1 champion. The garage calls it a fluke."
+   "88": "Season 1 champion. The garage calls it a fluke.",
+   "34": "The No. 23’s natural teammate. With the 23’s ally, the No. 94, that makes three to look out for heading to playoff time."
   },
   "teams": {
    "Hot Wheels Racing": "The cars work well together on drafting tracks.",
@@ -1502,7 +1503,7 @@
   },
   "94": {
    "name": "Ronald Shwarzenegger",
-   "about": "Won twice, lost the points lead while sitting at home, and thinks about it daily.",
+   "about": "Won twice, lost the points lead while sitting at home, and thinks about it daily. Has an informal alliance with the No. 23 and is very formal about it.",
    "win": [
     "I said I would return. I have returned."
    ],
@@ -1529,6 +1530,10 @@
      [
       "It’s part of the comeback. I’ve got it on a calendar with a photo of me on every month.",
       "2026-09-07"
+     ],
+     [
+      "I’m pleased. I’ll be telling the alliance, informally.",
+      "2026-12-30"
      ]
     ],
     "down": [
@@ -1540,6 +1545,16 @@
      ]
     ],
     "off": [
+     [
+      "How is the alliance with the No. 23?",
+      "Strong. We have no paperwork, no meetings and no snacks. I am working on the snacks.",
+      "2026-12-30"
+     ],
+     [
+      "What does the alliance need before the playoffs?",
+      "A name. I’ve suggested mine.",
+      "2026-12-30"
+     ],
      [
       "What do you make of Bums in the Back?",
       "I do not say its name. Neither should you."
@@ -1817,6 +1832,27 @@
     ]
    }
   }
+ },
+ "interviews": {
+  "r20": [
+   {
+    "n": "94",
+    "qa": [
+     [
+      "The No. 23 pushed you up the field today. Was that planned?",
+      "No. I looked in the mirror and there was the 23. I looked again and we were somewhere better."
+     ],
+     [
+      "Are you two allies now?",
+      "Informally. We shook hands on it for some time."
+     ],
+     [
+      "The No. 34 is the 23’s teammate. Is there room for three?",
+      "It turns out the 34 comes with the 23. I didn’t read the small print. I like the small print."
+     ]
+    ]
+   }
+  ]
  },
  "messages": [
   {
@@ -2530,6 +2566,42 @@
    "x": "Dry it, Butch."
   },
   {
+   "t": "2026-12-30T20:25:00-05:00",
+   "n": "21",
+   "x": "ronald are you and the 23 a team now"
+  },
+  {
+   "t": "2026-12-30T20:27:00-05:00",
+   "n": "94",
+   "x": "It is an informal alliance."
+  },
+  {
+   "t": "2026-12-30T20:27:00-05:00",
+   "n": "21",
+   "x": "what’s the difference"
+  },
+  {
+   "t": "2026-12-30T20:29:00-05:00",
+   "n": "94",
+   "x": "We don’t have shirts.",
+   "r": {
+    "😂": 18
+   }
+  },
+  {
+   "t": "2026-12-30T20:30:00-05:00",
+   "n": "0 1/2",
+   "x": "Mm."
+  },
+  {
+   "t": "2026-12-30T20:31:00-05:00",
+   "n": "94",
+   "x": "Grimace, you are still my teammate. We have talked about this.",
+   "r": {
+    "💜": 20
+   }
+  },
+  {
    "t": "2026-12-30T21:00:00-05:00",
    "n": "7",
    "x": "The 14 failed tech today and nobody asked about my car once. Best day of the year"
@@ -2604,6 +2676,39 @@
    "t": "2026-12-31T08:31:00-05:00",
    "n": "98",
    "x": "fifth. nobody asked"
+  },
+  {
+   "t": "2026-12-31T10:05:00-05:00",
+   "n": "98",
+   "x": "has everyone seen the race 7 list. the 23, the 94 AND the 34"
+  },
+  {
+   "t": "2026-12-31T10:07:00-05:00",
+   "n": "68",
+   "x": "I’m in that one."
+  },
+  {
+   "t": "2026-12-31T10:07:00-05:00",
+   "n": "98",
+   "x": "so am i, john. that’s why i’m upset"
+  },
+  {
+   "t": "2026-12-31T10:15:00-05:00",
+   "n": "35",
+   "x": "Can you just ask to be in an alliance"
+  },
+  {
+   "t": "2026-12-31T10:16:00-05:00",
+   "n": "94",
+   "x": "You cannot ask. It happens to you from behind.",
+   "r": {
+    "😂": 25
+   }
+  },
+  {
+   "t": "2026-12-31T10:20:00-05:00",
+   "n": "75",
+   "x": "As I have been telling Wyndam for years. Regards, Sir John Maxwell Remington"
   },
   {
    "t": "2026-12-31T12:10:00-05:00",
