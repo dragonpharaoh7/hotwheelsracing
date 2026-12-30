@@ -662,6 +662,44 @@
     "Hughes, Ricky “Ironman” Rudd in the No. 28 and the No. 33, whose driver still hasn’t been named, have 13 starts between them this season and no wins. Their best finish is the No. 33’s second at Wisconsin West in September.",
     "Teams 7, 12 and 13 are still going by numbers."
    ]
+  },
+  {
+   "kind": "feature",
+   "season": "S2",
+   "id": "2026-12-30-playoff-picture",
+   "writer": "data",
+   "date": "2026-12-30",
+   "races": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r8",
+    "r9",
+    "r10",
+    "r11",
+    "r15",
+    "r16",
+    "r17",
+    "r18",
+    "r20",
+    "r21",
+    "r26"
+   ],
+   "stamp": "e8xy79",
+   "at": "2026-12-30T23:53:24.174Z",
+   "headline": "Every car in a playoff spot has at least two top-five finishes",
+   "dek": "Randy Lajoie has the best odds of getting in and of winning the title. Jimmy Spencer Jr. and a new ally aren’t far off.",
+   "body": [
+    "Sixteen cars make the playoffs, and with 15 of the 28 regular-season races run, all 16 that would go today have finished in the top five at least twice. Six cars have done it three times and every one of them is in: Carlos Zayn, Tommy Crisco, Chad Little Jr., Randy Lajoie, Woody Woodpecker and Cleetus Citgo. Nobody has four yet.",
+    "Winning has mattered less than I expected. Eight of the 13 cars with a win are in the top 16, but Gunther Goodrich, Ernest O’Reilly, Dan Stubernik, Fernando Flock and Francesco Depot have all won and are all on the outside, while Crisco is third in points and Lajoie sixth without one. The top 16 have finished in the top five in half their starts, 38 of 76. Everyone else is at 37 of 164. (Top fives are where most of the points are, so I’m not claiming a discovery.)",
+    "The other thing to look at is how many races a car has left. Everybody gets eight starts in the regular season, but some have used six of them and some only three. I ran the rest of the schedule 100,000 times, and the last car into the playoffs averaged about 65 points. That’s a little over eight a start, and eight is what seventh place pays.",
+    "So the No. 33, seventh in the standings with 47 points, isn’t in great shape. It has two races left, needs something like 18 points from them, and got in 32 percent of the time. Paul Kellogg is 22nd with 33 points, but the No. 5 has five races to go and got in 61 percent of the time. Donnie Bogdanowitz has the last spot today, a point ahead of five other cars, and is at 21.",
+    "Lajoie has the best number at 83 percent. The No. 34 has started four times, hasn’t finished worse than seventh, and still has four to go. Zayn is at 82, Crisco at 80 and Jimmy Spencer Jr. at 77. No one has clinched and no one is out.",
+    "Spencer has company, too. When Ronald Shwarzenegger’s No. 94 lost ground at White Stallion Park on Wednesday, it was the No. 23 that pushed it back up, and the two now have an informal alliance. They’re second and fifth in points with two wins each, and nobody else has more than one. Add Lajoie, who is Spencer’s teammate at Team 13, and that’s three of the top six. If I had a car in this field I’d be a little worried.",
+    "All three are entered in Race 7, which hasn’t been run yet and would be their first race together this season. Spencer and Lajoie haven’t been in the same one at all. Shwarzenegger and Lajoie have, once, at Dust Devil International, and they finished first and second.",
+    "None of that is in the odds, which treat every car in a race as equally likely to finish anywhere. Even so, one of those three won the championship in 17 percent of my runs. Lajoie had 7 of that, the most of anybody in the league, and Spencer and Shwarzenegger had about 5 each. Points start over in the playoffs except for a seeding bonus, which is nine at most, and a win there pays 18. That’s why even the best car is only at 7."
+   ]
   }
  ]
 }
