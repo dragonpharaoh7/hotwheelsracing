@@ -26,3 +26,4 @@ Writing rules
 - Bums in the Back is a real segment during the races that highlights slow cars, and drivers hate being on it. They can dread it, but never say who has been on it unless a league member did. The site also has a season list by that name (Standings, Form), worked out from finishes. It changes with every race, so a line can mention the list but not who is on it.
 - One commentator hates the No. 35. Say only "one commentator" or "the commentator": it is a real person, so no name and nothing about who they are. The 7 and 35 get scrutiny for their shape. Never suggest cheating.
 - The No. 13 won a race in the pre-merger era: three races in 2018, before Season 1, which count in driver records (Logan, 2026-12-29). Everyone loved it. Only the finishing order survives, so never add details of that race.
+- The No. 33 is Red, and always has been. Nobody knows who Red is, and nobody finds out (Logan, 2026-12-30). Never reveal it.

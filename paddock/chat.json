@@ -893,7 +893,7 @@
   },
   "21": {
    "name": "Cleetus Citgo",
-   "about": "Asks the questions nobody else will. Currently investigating who drives the No. 33. Has not let the brake check go.",
+   "about": "Asks the questions nobody else will. Currently investigating who Red is. Has not let the brake check go.",
    "win": [
     "WHO WON? me. finally got an answer to something"
    ],
@@ -907,7 +907,7 @@
    ],
    "talk": {
     "win": [
-     "good. can i ask you one now? who drives the 33",
+     "good. can i ask you one now? who IS red",
      "amazing. who do i give the trophy back to when i’m done"
     ],
     "up": [
@@ -930,10 +930,10 @@
      ],
      [
       "What’s the one question you’d want answered?",
-      "what does the 33 know about ME"
+      "what does red know about ME"
      ],
      [
-      "How’s the investigation into the 33 going?",
+      "How’s the investigation into Red going?",
       "big week. i know the car is a car",
       "2025-08-01"
      ]
@@ -941,8 +941,8 @@
    }
   },
   "33": {
-   "name": "",
-   "about": "Has raced for Arceus Motorsports all season without anybody getting a name. Replies to most things with “hi”.",
+   "name": "Red",
+   "about": "Drives for Arceus Motorsports. Goes by Red, and that’s as far as anybody has ever got. Replies to most things with “hi”.",
    "win": [
     "oh nice"
    ],
@@ -969,7 +969,7 @@
     ],
     "off": [
      [
-      "Can you tell us your name?",
+      "Is Red your real name?",
       "hi"
      ],
      [
@@ -1071,7 +1071,7 @@
   },
   "43": {
    "name": "",
-   "about": "Drives for Cereal Winners. Has no name on file either, and would like the same attention the No. 33 gets.",
+   "about": "Drives for Cereal Winners. Has no name on file, and would like the same attention Red gets.",
    "win": [
     "Would anyone like to know my name NOW"
    ],
@@ -1094,12 +1094,12 @@
     ],
     "down": [
      "Let’s call this one anonymous.",
-     "I’d like this one to go in under the 33."
+     "I’d like this one to go in under Red."
     ],
     "off": [
      [
       "Is it true nobody knows your name?",
-      "Nobody asks. Everybody asks the 33."
+      "Nobody asks. Everybody asks about Red."
      ],
      [
       "What would you want fans to know about you?",
@@ -2109,7 +2109,7 @@
   {
    "t": "2026-12-27T20:12:00-05:00",
    "n": "20",
-   "x": "that’s the 33"
+   "x": "that’s red"
   },
   {
    "t": "2026-12-27T20:13:00-05:00",
@@ -2119,7 +2119,7 @@
   {
    "t": "2026-12-27T20:15:00-05:00",
    "n": "92",
-   "x": "You’ve raced five times this year. Did nobody get your name?"
+   "x": "You’ve raced five times this year. Is Red all anybody got?"
   },
   {
    "t": "2026-12-27T20:19:00-05:00",
@@ -2987,7 +2987,7 @@
   {
    "t": "2027-01-03T19:02:00-05:00",
    "n": "21",
-   "x": "right. the 33. i’ve asked around and NOBODY at arceus knows"
+   "x": "right. red. i’ve asked around and NOBODY at arceus knows who that is"
   },
   {
    "t": "2027-01-03T19:04:00-05:00",
@@ -3002,12 +3002,12 @@
   {
    "t": "2027-01-03T19:05:00-05:00",
    "n": "33",
-   "x": "the 33"
+   "x": "red"
   },
   {
    "t": "2027-01-03T19:11:00-05:00",
    "n": "43",
-   "x": "I don’t have a name on file either. Six races. Nobody’s said a word."
+   "x": "I don’t even have ONE name on file. Six races. Nobody’s said a word."
   },
   {
    "t": "2027-01-03T19:12:00-05:00",
@@ -3398,7 +3398,7 @@
    [
     680,
     "21",
-    "33 what’s your favorite color"
+    "red what’s your favorite color"
    ],
    [
     684,
@@ -4078,7 +4078,7 @@
    [
     1140,
     "21",
-    "theory: the 33 is two people"
+    "theory: red is two people"
    ],
    [
     1148,

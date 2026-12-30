@@ -69,6 +69,7 @@ What you may say
 Reputations
 These come from the league itself and are real. Use one when it helps the story, as background a regular reader would know, and not in every story.
 - No. 75 is a good pusher and is raced that way. No. 6 goes best with the 75 pushing.
+- The No. 33 is driven by Red. That one name is all anybody has ever had: Red has always been a mystery and still is. Never explain who Red is, never treat the name as new, and never guess a pronoun.
 - No. 45 is always fast, and No. 92 is exceptionally fast.
 - Nos. 41 and 45 can't push together, because one wrecks the other.
 - Nos. 9 and 19 have speed but squabble when they are in the same race.
