@@ -4886,7 +4886,8 @@ function interviewCard(race){
   const list = raceInterviews(race); if(!list.length) return '';
   const card = v=>`<div class="card"><div class="iv-top">${carNoLink(v.num,'')}<span>${esc(nameOf(v.num)||'No. '+v.num)}</span></div>
     ${v.qa.map(([q,a])=>`<p class="iv-q">${esc(q)}</p><p class="iv-a">${esc(a)}</p>`).join('')}</div>`, wrap = l=> `<div class="iv">${l.map(card).join('')}</div>`;
-  return `<h2 class="sec rc-h">Interviews</h2>${isPhone() && list.length>1 ? wrap(list.slice(0,1))+`<details class="rulebox"><summary>${plural(list.length-1,'more interview')}</summary><div class="body">${wrap(list.slice(1))}</div></details>` : wrap(list)}`;
+  const fine = '<p class="mini nil" style="margin:0 0 22px">Interviews are made up for fun, about a toy car league. The race results in them are real and the answers are invented. Names here are the league’s characters. No real person with the same name said any of this.</p>';
+  return `<h2 class="sec rc-h">Interviews</h2>${isPhone() && list.length>1 ? wrap(list.slice(0,1))+`<details class="rulebox"><summary>${plural(list.length-1,'more interview')}</summary><div class="body">${wrap(list.slice(1))}</div></details>` : wrap(list)}${fine}`;
 }
 // Everyday conversations (loops): two a day once the dated messages run out, or from the day after a
 // race that dropped them. The day picks them, so everyone sees the same ones and nothing has to run.
@@ -4960,7 +4961,7 @@ function renderChat(){
     ${from?`<button class="btn ghost ft-more" id="ctAll">Show ${plural(from,'older message')}</button>`:''}
     <div id="ctList">${chatRows(list.slice(from),seen)}</div>
     <p class="ct-typing" id="ctType" aria-live="polite">${chatTyping(next)}</p>
-    <p class="mini nil" style="margin-top:26px">Made up for fun, about a toy car league. The results the drivers talk about are real, and the rest is invented. Names here are the league’s characters. Any match to a real person or brand is not a claim about them.</p>`;
+    <p class="mini nil" style="margin-top:26px">Made up for fun, about a toy car league. The results the drivers talk about are real, and the rest is invented. Names here are the league’s characters. No real person with the same name said any of this, and any match to a real person or brand is not a claim about them.</p>`;
   const b = document.getElementById('ctAll'); if(b) b.onclick = ()=>{ chatAll = true; renderChat(); window.scrollTo(0,0); };
   try{ localStorage.setItem('hwrs:chatseen', JSON.stringify(list.map(chatStamp))); }catch(e){}
   bindCarLinks();
@@ -4981,7 +4982,7 @@ function chatCard(){
   const {list,next} = chatFeed(); if(!list.length || activeSeasonObj().id!==chat.season) return '';
   const seen = chatSeen(), fresh = list.filter(m=>!seen.has(chatStamp(m))).length, typing = chatTyping(next);
   return `<div class="ph-list" style="padding-bottom:0"><h2>Garage chat${seen.size&&fresh?`<span class="ct-count">${fresh} new</span>`:''}</h2><button class="nw" data-go="chat" style="display:block;padding:0 14px 14px">${list.slice(-3).map(m=>`<span class="ct"><span style="font-size:20px">${carNo(m.n)}</span><span><span class="ct-who">${chatName(m.n)}</span><span class="ct-b">${esc(m.x)}</span></span></span>`).join('')}${typing?`<span class="ct-typing" style="display:block">${typing}</span>`:''}</button>
-    <button class="ph-row" data-go="chat" style="border-top:1px solid var(--line)"><span class="nm">Open the chat</span><span class="go" aria-hidden="true">›</span></button></div>`;
+    <button class="ph-row" data-go="chat" style="border-top:1px solid var(--line)"><span class="nm">Open the chat<small>Made up for fun. No real person said this.</small></span><span class="go" aria-hidden="true">›</span></button></div>`;
 }
 // What a car or team is really known for, in the league's words (chat.json, rep). Not invented.
 function repLine(kind, key, label){
@@ -5021,7 +5022,7 @@ function offTrack(num){
   const c = chatOn() && castOf(num); if(!c || !c.about) return '';
   const last = chatFeed().list.filter(m=>m.n===num).pop();
   return `<h2 class="sec rc-h">Off the track</h2><div class="card"><p style="margin:0">${esc(c.about)}</p>${last?`<p class="ct-who" style="margin:14px 0 6px">Last in the garage chat</p><span class="ct-b">${esc(last.x)}</span>`:''}
-    <div class="row" style="margin-top:14px"><button class="btn ghost" data-go="chat">Garage chat</button></div><p class="mini nil" style="margin:12px 0 0">Made up for fun. Not a claim about any real person or brand.</p></div>`;
+    <div class="row" style="margin-top:14px"><button class="btn ghost" data-go="chat">Garage chat</button></div><p class="mini nil" style="margin:12px 0 0">Made up for fun. This is the league’s character. No real person with the same name said this, and it isn’t a claim about any real person or brand.</p></div>`;
 }
 
 /* ===== TEAM PAGE ===== */

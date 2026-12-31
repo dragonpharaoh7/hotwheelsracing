@@ -10,7 +10,7 @@
 - `messages`: `t` is the time in US Eastern with its offset, `n` the car, `x` the text, `r` optional reactions. A message appears once its time has passed.
 - `races`: the scored races the messages were written with. When a new race is scored, messages dated after it are dropped, so write new ones and add the race's id.
 
-- `loops`: everyday conversations, two a day after the dated messages end or a new race drops them. Each line is minutes past midnight (US Eastern), car, text, optional reactions. They must be true whenever they come up, so no results, points or dates. 83 conversations last about 41 days, then start over.
+- `loops`: everyday conversations, two a day after the dated messages end or a new race drops them. Each line is minutes past midnight (US Eastern), car, text, optional reactions. They must be true whenever they come up, so no results, points or dates. 93 conversations last about 46 days, then start over.
 
 - `after`: talk about a race that isn't in `races` yet, one to three days later. {winner}, {last} and {track} are filled from the result. A driver who won or finished last never speaks in these.
 
@@ -19,7 +19,8 @@ Logan wants messages every day without spending tokens (2026-12-28), so nothing 
 Writing rules
 - What a driver says about a result, a fight or the points must be true at the time it is posted.
 - Short, like a real group chat. Each driver keeps the same habits. Nobody explains a joke.
-- Drivers who share a real person's name do not speak and have no character: Kyle Busch, Jimmy Spencer and Jr., Tom Petty, Randy Lajoie, J.D. McDuffie, Kevin Grubb, Ricky Rudd, Chad Little Jr. and Sr., Heung-Min Son, Tom Elliott, Sterling Martin.
+- Drivers who share a real person's name speak like everyone else (Logan, 2026-12-30: "we should make up quotes for real named drivers too"). They are Kyle Busch, Jimmy Spencer and Jr., Tom Petty, Randy Lajoie, J.D. McDuffie, Kevin Grubb, Ricky Rudd, Chad Little Jr. and Sr., Heung-Min Son, Tom Elliott, Sterling Martin. Write them as this league's toy car characters: nothing from the real person's life, career, family, catchphrases or opinions, and nothing that could pass for something the real person said. Some of the namesakes have died, so keep the 70 and the 54 gentle, with no wreck jokes. The 54 isn't racing, so it has no character yet.
+- Every place that shows an invented quote carries the "made up for fun" line: race interviews, the chat, the Home chat card and car pages. Add it to any new place.
 - Nothing about crime, illness, drink, romance or money.
 - Characters build on the real reputations in `rep`. They are habits, so a driver can joke about them any day, but never as something that happened in a particular race.
 - Nobody knows whether the No. 13 or the No. 21 did the brake check, Logan included. Each blames the other. Never settle it.

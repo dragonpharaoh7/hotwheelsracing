@@ -1831,10 +1831,509 @@
      ]
     ]
    }
+  },
+  "23": {
+   "name": "Jimmy Spencer Jr.",
+   "about": "The other Junior. Has an informal alliance with the No. 94 and says it started because they were both going that way.",
+   "win": [
+    "Junior wins! The other one!"
+   ],
+   "good": [
+    "Good day. Pushed a few people, met a few people.",
+    "Everybody I pushed today was very nice about it."
+   ],
+   "bad": [
+    "I’d like to be the first Junior again.",
+    "Nobody to push. It was lonely."
+   ],
+   "talk": {
+    "win": [
+     "Great. Please put “Jr.” on it. The last one came with an apology card in it.",
+     "Like being pushed, only you’re the one doing it."
+    ],
+    "up": [
+     "I am. I met a lot of people on the way.",
+     "Yes. Tell the other Junior."
+    ],
+    "down": [
+     "Could you ask the other Junior? We share the bad ones.",
+     "It’s quiet back there. You get a lot of thinking done."
+    ],
+    "off": [
+     [
+      "How is the alliance with the No. 94?",
+      "Good. Ronald sends minutes of the meetings. We haven’t had a meeting.",
+      "2026-12-30"
+     ],
+     [
+      "Do people mix you up with the other Junior?",
+      "I get about forty apology cards a week. None of them are for me."
+     ],
+     [
+      "What makes a good push?",
+      "You ask first. Then you don’t wait for the answer."
+     ]
+    ]
+   }
+  },
+  "34": {
+   "name": "Randy Lajoie",
+   "about": "The No. 23’s teammate, and part of the alliance with the No. 94 without ever having been asked. Fine with it.",
+   "win": [
+    "Oh, good."
+   ],
+   "good": [
+    "That went fine.",
+    "No complaints. Never have any."
+   ],
+   "bad": [
+    "That’s all right.",
+    "I’ve had worse. I’ve had better too."
+   ],
+   "talk": {
+    "win": [
+     "Fine. Good, even. Put “good”.",
+     "Nobody told me. I just noticed everyone was behind me."
+    ],
+    "up": [
+     "Sure. I’m happy with most things.",
+     "I am. It was a nice drive."
+    ],
+    "down": [
+     "It’s all right. There’s another one coming.",
+     "I was fine with it by the time I’d parked."
+    ],
+    "off": [
+     [
+      "Were you asked to join the alliance?",
+      "Somebody said “you’re in” and I said “all right”. I thought it was lunch.",
+      "2026-12-30"
+     ],
+     [
+      "Does anything ever annoy you?",
+      "I had a slow drawer once. I gave it time."
+     ],
+     [
+      "What’s it like being teammates with the No. 23?",
+      "You never have to call for a push. You just feel one."
+     ]
+    ]
+   }
+  },
+  "45": {
+   "name": "Tom Petty",
+   "about": "Always fast, conversation included. Has usually left before the question is finished.",
+   "win": [
+    "Won. Bye"
+   ],
+   "good": [
+    "Good. Next",
+    "Quick one. Liked it"
+   ],
+   "bad": [
+    "Too slow. Not doing that again",
+    "Next"
+   ],
+   "talk": {
+    "win": [
+     "Good. Are we done? Great. Good.",
+     "Fast. That’s the whole answer."
+    ],
+    "up": [
+     "Yes. Next question. Yes to that too.",
+     "Yes. You talk slowly, has anyone said?"
+    ],
+    "down": [
+     "Bad. Moving on. I’ve moved on.",
+     "I’d rather be in the next one. Is it now?"
+    ],
+    "off": [
+     [
+      "Do you ever slow down?",
+      "For corners."
+     ],
+     [
+      "How do you and the No. 41 get along?",
+      "Very well. Six feet apart."
+     ],
+     [
+      "What do you do on a day off?",
+      "I had one. It was over by nine."
+     ]
+    ]
+   }
+  },
+  "41": {
+   "name": "Jimmy Spencer",
+   "about": "Shares a garage with the No. 45 and a painted line that neither of them crosses. Gets the No. 23’s mail.",
+   "win": [
+    "Won it. Nobody touch me."
+   ],
+   "good": [
+    "Good day. Kept my distance.",
+    "Clean. Nobody behind me I didn’t like."
+   ],
+   "bad": [
+    "Somebody was too close.",
+    "I’m going to stand over there for a while."
+   ],
+   "talk": {
+    "win": [
+     "It feels good from here. Stay there.",
+     "I’m very happy. Don’t hug me."
+    ],
+    "up": [
+     "I am. Plenty of room out there.",
+     "Yes. Could you step back a little?"
+    ],
+    "down": [
+     "Crowded. I’d call it crowded.",
+     "I’ve felt better. I’ve felt better further away."
+    ],
+    "off": [
+     [
+      "How do you and the No. 45 get along?",
+      "There’s a line on the floor. We get along on both sides of it."
+     ],
+     [
+      "Do you get mixed up with the No. 23?",
+      "I get the mail. There are a lot of cards that say sorry."
+     ]
+    ]
+   }
+  },
+  "19": {
+   "name": "Chad Little Jr.",
+   "about": "Has asked Chad Little Sr. several times to use private messages. Is not speaking to the No. 9, at length.",
+   "win": [
+    "WON. dad please don’t"
+   ],
+   "good": [
+    "good one. already heard from dad",
+    "happy with that. ahead of the 9 in spirit"
+   ],
+   "bad": [
+    "please nobody tell dad",
+    "it was the 9. i don’t know how yet"
+   ],
+   "talk": {
+    "win": [
+     "Amazing. My dad’s behind you, isn’t he? He’s filming, isn’t he?",
+     "Really good. Did the 9 see it? Can you make sure?"
+    ],
+    "up": [
+     "Yeah, I’m happy. Can you not send this to my dad?",
+     "I am. You can write that down and leave it near the 9."
+    ],
+    "down": [
+     "Not great. My dad’s going to say “well, you tried”.",
+     "I don’t want to talk about it. I want to argue about it."
+    ],
+    "off": [
+     [
+      "What do you and the No. 9 argue about?",
+      "I don’t argue. I correct."
+     ],
+     [
+      "What’s it like racing in the same league as your dad?",
+      "He packs me a lunch. He packs it into the car."
+     ]
+    ]
+   }
+  },
+  "66": {
+   "name": "Chad Little Sr.",
+   "about": "Proud parent of the No. 19. Has been shown how to send a private message and prefers not to.",
+   "win": [
+    "Chad! CHAD! Did you see!"
+   ],
+   "good": [
+    "Not bad for the old man. Chad, did you see it?",
+    "Good day. Chad, call me."
+   ],
+   "bad": [
+    "Chad, don’t look at this one.",
+    "Well, I had a nice time."
+   ],
+   "talk": {
+    "win": [
+     "Is Chad here? Can Chad hear this? I’m thrilled.",
+     "Wonderful. I’m going to hang it next to Chad’s school picture."
+    ],
+    "up": [
+     "I am! Would you take a photo? Could you send it to Chad?",
+     "Very happy. Chad says “cool”. That’s a big word for Chad."
+    ],
+    "down": [
+     "Oh, you win some. Chad wins some too.",
+     "I’m all right. I brought sandwiches."
+    ],
+    "off": [
+     [
+      "Do you give the No. 19 any advice?",
+      "Hands at ten and two, and a coat."
+     ],
+     [
+      "Who’s the better driver, you or Chad Jr.?",
+      "Chad. But I taught him to reverse, so in reverse it’s me."
+     ]
+    ]
+   }
+  },
+  "9": {
+   "name": "Tom Elliott",
+   "about": "Keeps a numbered list of disagreements with the No. 19. It has an index.",
+   "win": [
+    "Point 1: I won."
+   ],
+   "good": [
+    "I was right about today. I have it in writing.",
+    "Good result. Somebody tell the 19. Slowly."
+   ],
+   "bad": [
+    "I dispute this.",
+    "I’d like that added to the list."
+   ],
+   "talk": {
+    "win": [
+     "Correct. It feels correct.",
+     "Very good. I’d like the 19 to sign something."
+    ],
+    "up": [
+     "I am, and I said I would be. It’s on page four.",
+     "Yes. No further questions from the 19, please."
+    ],
+    "down": [
+     "I disagree with it.",
+     "I’ve got several points. The first is “no”."
+    ],
+    "off": [
+     [
+      "What do you and the No. 19 argue about?",
+      "We don’t agree on that either."
+     ],
+     [
+      "Have you ever been wrong?",
+      "There’s a blank page for it at the back."
+     ]
+    ]
+   }
+  },
+  "18": {
+   "name": "Kyle Busch",
+   "about": "Has labeled everything in the garage, including the label maker.",
+   "win": [
+    "Printing a label for this one."
+   ],
+   "good": [
+    "Good day. Filed under “good”.",
+    "That one gets a nice label."
+   ],
+   "bad": [
+    "I’m not labeling that.",
+    "Filed at the back."
+   ],
+   "talk": {
+    "win": [
+     "Great. The trophy already has a label. I was feeling hopeful.",
+     "Very good. I’ve got a drawer for this feeling and I’m finally opening it."
+    ],
+    "up": [
+     "I am. I’m putting today in the top drawer.",
+     "Yes. It says so on my sleeve. I labeled the sleeve."
+    ],
+    "down": [
+     "Miscellaneous.",
+     "There’s a box for days like this. It’s a big box."
+    ],
+    "off": [
+     [
+      "What was the last thing you labeled?",
+      "The ladder. It says “ladder”. Nobody’s been confused since."
+     ],
+     [
+      "What are your teammates like?",
+      "Clearly marked."
+     ]
+    ]
+   }
+  },
+  "22": {
+   "name": "Sterling Martin",
+   "about": "Has no team, and has lunch with a different one every day. Always happens to have a résumé handy.",
+   "win": [
+    "Available for teams, by the way."
+   ],
+   "good": [
+    "Good day. Did any teams see it?",
+    "I’ve added that to the résumé."
+   ],
+   "bad": [
+    "That won’t be on the résumé.",
+    "Would any team like to talk about something else?"
+   ],
+   "talk": {
+    "win": [
+     "Wonderful. I’d like to thank my team. I’d like to have a team and then thank them.",
+     "Great. Is anybody from a team here? Anybody? I’ve got copies."
+    ],
+    "up": [
+     "I am. I work well alone. I also work well with others. Write that one down.",
+     "Yes! I’d say it shows initiative."
+    ],
+    "down": [
+     "I learned a lot. That’s what you say, isn’t it?",
+     "I’d call it a gap in the résumé."
+    ],
+    "off": [
+     [
+      "Are you looking for a team?",
+      "No, no. Just browsing. How’s your team? Do they have parking?"
+     ],
+     [
+      "What would you bring to a team?",
+      "A car. My own lunch. I’m easy."
+     ]
+    ]
+   }
+  },
+  "28": {
+   "name": "Ricky “Ironman” Rudd",
+   "about": "Refuses chairs, lifts, coats and help. Will carry your things whether or not they need moving.",
+   "win": [
+    "Good. Going again?"
+   ],
+   "good": [
+    "Not tired.",
+    "Could do that twice."
+   ],
+   "bad": [
+    "Fine. Didn’t hurt.",
+    "I’m fine. Who needs something carried?"
+   ],
+   "talk": {
+    "win": [
+     "Good. I’ll stand for the photo. I’ll stand for all of it.",
+     "Very good. That trophy’s light, though. Do you have a heavier one?"
+    ],
+    "up": [
+     "I am. I’d do another right now.",
+     "Yes. No, I don’t need a seat."
+    ],
+    "down": [
+     "I’m fine. This is what fine looks like.",
+     "I’ll walk it off. I’ll walk home, actually."
+    ],
+    "off": [
+     [
+      "Would you like to sit down?",
+      "I sat down once. Didn’t see the point."
+     ],
+     [
+      "How do you relax?",
+      "I hold something heavy until I feel better."
+     ]
+    ]
+   }
+  },
+  "2001": {
+   "name": "Heung-Min Son",
+   "about": "Rolls lots of doubles. Says most things twice.",
+   "win": [
+    "we won! we won!"
+   ],
+   "good": [
+    "good day. good day.",
+    "very nice. very nice."
+   ],
+   "bad": [
+    "oh no. oh no.",
+    "next time. next time."
+   ],
+   "talk": {
+    "win": [
+     "So happy. So happy.",
+     "Thank you. Thank you. I’ll take two photos."
+    ],
+    "up": [
+     "Yes. Yes.",
+     "Very happy. Very happy. Could you ask me again?"
+    ],
+    "down": [
+     "It’s okay. It’s okay.",
+     "A small problem. A small problem."
+    ],
+    "off": [
+     [
+      "How do you roll so many doubles?",
+      "Practice. Practice."
+     ],
+     [
+      "Do you know you say everything twice?",
+      "No. Do I? No. Do I?"
+     ]
+    ]
+   }
+  },
+  "70": {
+   "name": "J.D. McDuffie",
+   "about": "Takes in spare parts nobody wants and gives them names. Never in a rush.",
+   "win": [
+    "Well, how about that. I’ll tell the parts."
+   ],
+   "good": [
+    "Nice day out. Everybody behaved, parts included.",
+    "That was pleasant. Dennis enjoyed it. Dennis is a spring."
+   ],
+   "bad": [
+    "We had a nice time anyway.",
+    "Oh well. I found a good washer."
+   ],
+   "talk": {
+    "win": [
+     "It’s lovely. I’ll put it on the shelf where everybody can see it. I mean the parts.",
+     "Well, isn’t that nice. I wish I’d brought Dennis."
+    ],
+    "up": [
+     "I am. We took it steady and it came out well.",
+     "Very happy. I found a bolt, too."
+    ],
+    "down": [
+     "I don’t mind. It was a nice day to be out.",
+     "It’s all right. Somebody has to have a look at the scenery."
+    ],
+    "off": [
+     [
+      "How many spare parts do you have?",
+      "I don’t count them. They’d think I was picking favorites."
+     ],
+     [
+      "Who is Dennis?",
+      "A spring. Bit wound up, but a good heart."
+     ]
+    ]
+   }
   }
  },
  "interviews": {
   "r20": [
+   {
+    "n": "23",
+    "qa": [
+     [
+      "You started 11th and won by inches. When did you know you had it?",
+      "When Woody started laughing. Then I remembered Woody always laughs, so I went and checked."
+     ],
+     [
+      "You pushed the No. 94 up the field too. Are you two allies?",
+      "It’s informal. I was going forward, Ronald was in front of me, and it seemed rude to go around."
+     ],
+     [
+      "And your teammate in the No. 34?",
+      "Randy’s in. I’ll let Randy know."
+     ]
+    ]
+   },
    {
     "n": "94",
     "qa": [
@@ -2602,6 +3101,29 @@
    }
   },
   {
+   "t": "2026-12-30T20:45:00-05:00",
+   "n": "34",
+   "x": "Am I in an alliance"
+  },
+  {
+   "t": "2026-12-30T20:46:00-05:00",
+   "n": "23",
+   "x": "Yes"
+  },
+  {
+   "t": "2026-12-30T20:47:00-05:00",
+   "n": "34",
+   "x": "All right",
+   "r": {
+    "😂": 24
+   }
+  },
+  {
+   "t": "2026-12-30T20:48:00-05:00",
+   "n": "94",
+   "x": "Welcome. Informally."
+  },
+  {
    "t": "2026-12-30T21:00:00-05:00",
    "n": "7",
    "x": "The 14 failed tech today and nobody asked about my car once. Best day of the year"
@@ -2617,6 +3139,34 @@
    "x": "I’m looking at both of yours tomorrow.",
    "r": {
     "😂": 19
+   }
+  },
+  {
+   "t": "2026-12-30T21:30:00-05:00",
+   "n": "66",
+   "x": "SECOND PLACE. Chad did you see"
+  },
+  {
+   "t": "2026-12-30T21:31:00-05:00",
+   "n": "19",
+   "x": "dad this is the group chat"
+  },
+  {
+   "t": "2026-12-30T21:32:00-05:00",
+   "n": "66",
+   "x": "I know. I want them to see it too"
+  },
+  {
+   "t": "2026-12-30T21:33:00-05:00",
+   "n": "19",
+   "x": "you can message me privately"
+  },
+  {
+   "t": "2026-12-30T21:34:00-05:00",
+   "n": "66",
+   "x": "Everyone, Chad says well done",
+   "r": {
+    "😂": 27
    }
   },
   {
@@ -2709,6 +3259,21 @@
    "t": "2026-12-31T10:20:00-05:00",
    "n": "75",
    "x": "As I have been telling Wyndam for years. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2026-12-31T11:15:00-05:00",
+   "n": "28",
+   "x": "Does anybody need anything carried"
+  },
+  {
+   "t": "2026-12-31T11:16:00-05:00",
+   "n": "68",
+   "x": "It’s a holiday, Ricky. Sit down."
+  },
+  {
+   "t": "2026-12-31T11:16:00-05:00",
+   "n": "28",
+   "x": "No"
   },
   {
    "t": "2026-12-31T12:10:00-05:00",
@@ -2805,6 +3370,34 @@
    "x": "ELMO STAY UP TILL MIDNIGHT"
   },
   {
+   "t": "2026-12-31T17:15:00-05:00",
+   "n": "22",
+   "x": "Is any team having a party tonight"
+  },
+  {
+   "t": "2026-12-31T17:16:00-05:00",
+   "n": "8",
+   "x": "I’ve got chips"
+  },
+  {
+   "t": "2026-12-31T17:17:00-05:00",
+   "n": "22",
+   "x": "Which team are you"
+  },
+  {
+   "t": "2026-12-31T17:18:00-05:00",
+   "n": "8",
+   "x": "Jr. Motorsports"
+  },
+  {
+   "t": "2026-12-31T17:19:00-05:00",
+   "n": "22",
+   "x": "I’ll bring a résumé",
+   "r": {
+    "😂": 19
+   }
+  },
+  {
    "t": "2026-12-31T23:51:00-05:00",
    "n": "64",
    "x": "ELMO STILL UP",
@@ -2821,6 +3414,11 @@
    "t": "2027-01-01T00:01:00-05:00",
    "n": "64",
    "x": "ELMO DID IT"
+  },
+  {
+   "t": "2027-01-01T00:02:00-05:00",
+   "n": "2001",
+   "x": "happy new year. happy new year."
   },
   {
    "t": "2027-01-01T00:03:00-05:00",
@@ -2871,6 +3469,11 @@
    "x": "I’ve moved shelf anyway"
   },
   {
+   "t": "2027-01-01T12:15:00-05:00",
+   "n": "18",
+   "x": "New calendar’s up. It says “calendar”."
+  },
+  {
    "t": "2027-01-01T14:20:00-05:00",
    "n": "88",
    "x": "merry christmas"
@@ -2907,6 +3510,19 @@
    "t": "2027-01-02T12:34:00-05:00",
    "n": "75",
    "x": "One does not write either. Regards, Sir John Maxwell Remington"
+  },
+  {
+   "t": "2027-01-02T12:40:00-05:00",
+   "n": "23",
+   "x": "ronald i got your letter. it says “noted”"
+  },
+  {
+   "t": "2027-01-02T12:42:00-05:00",
+   "n": "94",
+   "x": "Yes. That is the letter.",
+   "r": {
+    "😂": 17
+   }
   },
   {
    "t": "2027-01-02T15:10:00-05:00",
@@ -2985,6 +3601,11 @@
    "x": "I know. I asked to borrow some"
   },
   {
+   "t": "2027-01-03T12:25:00-05:00",
+   "n": "2001",
+   "x": "help yourself. help yourself."
+  },
+  {
    "t": "2027-01-03T19:02:00-05:00",
    "n": "21",
    "x": "right. red. i’ve asked around and NOBODY at arceus knows who that is"
@@ -3043,6 +3664,21 @@
    "x": "Whoever has the bay 3 key, I’d like it back. I know I have a spare. That’s not the point."
   },
   {
+   "t": "2027-01-04T13:30:00-05:00",
+   "n": "70",
+   "x": "Found a washer by the back door. Calling it Gerald"
+  },
+  {
+   "t": "2027-01-04T13:31:00-05:00",
+   "n": "35",
+   "x": "Is Gerald 10mm"
+  },
+  {
+   "t": "2027-01-04T13:33:00-05:00",
+   "n": "70",
+   "x": "Gerald is a washer, Paul"
+  },
+  {
    "t": "2027-01-04T16:20:00-05:00",
    "n": "64",
    "x": "PERSON SAY ELMO HOTHEAD"
@@ -3086,6 +3722,24 @@
    "x": "Two fast cars and one argument."
   },
   {
+   "t": "2027-01-05T12:20:00-05:00",
+   "n": "9",
+   "x": "For the record, I was right"
+  },
+  {
+   "t": "2027-01-05T12:21:00-05:00",
+   "n": "19",
+   "x": "about WHAT"
+  },
+  {
+   "t": "2027-01-05T12:22:00-05:00",
+   "n": "9",
+   "x": "I’ll send the list",
+   "r": {
+    "🍿": 18
+   }
+  },
+  {
    "t": "2027-01-05T16:05:00-05:00",
    "n": "47",
    "x": "New wheels came! Squeak’s gone"
@@ -3107,6 +3761,16 @@
    "t": "2027-01-06T11:03:00-05:00",
    "n": "68",
    "x": "Nobody touch anything. I’m coming down."
+  },
+  {
+   "t": "2027-01-06T11:05:00-05:00",
+   "n": "41",
+   "x": "It was behind me when I got here. I haven’t moved. I haven’t breathed."
+  },
+  {
+   "t": "2027-01-06T11:06:00-05:00",
+   "n": "45",
+   "x": "Gone already. Bye"
   },
   {
    "t": "2027-01-06T17:30:00-05:00",
@@ -3190,6 +3854,26 @@
     554,
     "47",
     "Different noise"
+   ]
+  ],
+  [
+   [
+    1015,
+    "70",
+    "Found a spring behind the shelf. Named it Dennis"
+   ],
+   [
+    1018,
+    "47",
+    "I think that’s off my car"
+   ],
+   [
+    1020,
+    "70",
+    "Dennis has settled in now, Butch",
+    {
+     "💛": 15
+    }
    ]
   ],
   [
@@ -3296,6 +3980,28 @@
     {
      "💀": 14
     }
+   ]
+  ],
+  [
+   [
+    700,
+    "22",
+    "Which team’s having lunch"
+   ],
+   [
+    702,
+    "17",
+    "We are! Come and sit down!"
+   ],
+   [
+    703,
+    "22",
+    "Is this an interview"
+   ],
+   [
+    704,
+    "17",
+    "It’s a sandwich"
    ]
   ],
   [
@@ -3418,6 +4124,23 @@
   ],
   [
    [
+    610,
+    "28",
+    "Took the stairs four times"
+   ],
+   [
+    612,
+    "68",
+    "There are six stairs, Ricky."
+   ],
+   [
+    612,
+    "28",
+    "I know. Carried them too"
+   ]
+  ],
+  [
+   [
     300,
     "97",
     "Morning."
@@ -3536,6 +4259,23 @@
   ],
   [
    [
+    420,
+    "2001",
+    "good morning. good morning."
+   ],
+   [
+    421,
+    "5",
+    "Morning! Morning!"
+   ],
+   [
+    424,
+    "97",
+    "Morning."
+   ]
+  ],
+  [
+   [
     1210,
     "13",
     "Not moving shelf tonight. Conditions are good"
@@ -3644,6 +4384,26 @@
   ],
   [
    [
+    805,
+    "18",
+    "Somebody’s moved my label maker"
+   ],
+   [
+    807,
+    "35",
+    "What’s it look like"
+   ],
+   [
+    808,
+    "18",
+    "It says “label maker” on it",
+    {
+     "😂": 13
+    }
+   ]
+  ],
+  [
+   [
     1180,
     "94",
     "I’ll be back."
@@ -3743,6 +4503,18 @@
     959,
     "21",
     "I’M ASKING YOU"
+   ]
+  ],
+  [
+   [
+    990,
+    "45",
+    "Quick question"
+   ],
+   [
+    991,
+    "45",
+    "Never mind. Sorted"
    ]
   ],
   [
@@ -3858,6 +4630,23 @@
   ],
   [
    [
+    1160,
+    "34",
+    "What did I miss"
+   ],
+   [
+    1161,
+    "23",
+    "You said yes to something"
+   ],
+   [
+    1162,
+    "34",
+    "All right"
+   ]
+  ],
+  [
+   [
     620,
     "20",
     "who moved my tape measure"
@@ -3969,6 +4758,31 @@
     1064,
     "3",
     "i can do that too"
+   ]
+  ],
+  [
+   [
+    655,
+    "41",
+    "Junior, I’ve got your mail again"
+   ],
+   [
+    656,
+    "3",
+    "which junior"
+   ],
+   [
+    656,
+    "23",
+    "which junior"
+   ],
+   [
+    658,
+    "41",
+    "This is why it piles up",
+    {
+     "😂": 22
+    }
    ]
   ],
   [
@@ -4501,6 +5315,31 @@
   ],
   [
    [
+    750,
+    "66",
+    "Chad, have you eaten"
+   ],
+   [
+    751,
+    "19",
+    "DAD. group chat"
+   ],
+   [
+    752,
+    "66",
+    "Has anybody seen whether Chad’s eaten"
+   ],
+   [
+    754,
+    "8",
+    "I gave Chad chips",
+    {
+     "😂": 20
+    }
+   ]
+  ],
+  [
+   [
     1170,
     "11",
     "Quiet tonight"
@@ -4600,6 +5439,23 @@
     {
      "💛": 17
     }
+   ]
+  ],
+  [
+   [
+    895,
+    "9",
+    "Point 14. The window was open"
+   ],
+   [
+    896,
+    "19",
+    "it was a DOOR"
+   ],
+   [
+    897,
+    "9",
+    "Point 15"
    ]
   ],
   [
