@@ -80,6 +80,8 @@ def glyph(p):
             c=[(round(x),round(y)) for x,y in r.coords[:-1]];pen.moveTo(c[0]);[pen.lineTo(q) for q in c[1:]];pen.closePath()
     return pen.glyph()
 WIDE={1:.56,2:.92,3:1.28,4:1.35}   # usual width by digit count, in ems
+# Extra room on the left in lists, for numbers whose weight sits so far left that they look off center.
+NUDGE={'0 1/2':90}
 def plain(d,digits):
     """The bare shape for lists: one height, and wide or narrow numbers pulled toward the usual width."""
     f=face(d);y0,y1=f.bounds[1],f.bounds[3];s=CAP/(y1-y0);f=affinity.scale(affinity.translate(f,0,-y0),s,s,origin=(0,0))
@@ -88,11 +90,11 @@ def plain(d,digits):
     return affinity.translate(f,45,0),round((x1-x0)*k+90)
 def main(out,color):
     G={'.notdef':TTGlyphPen(None).glyph()};A={'.notdef':(400,0)};cmap={};order=['.notdef']
-    names={**{str(i):f'd{i}' for i in range(10)},' ':'space','/':'slash'}
-    for ch,n in names.items(): order.append(n);G[n]=TTGlyphPen(None).glyph();A[n]=(300,0);cmap[ord(ch)]=n
+    names={**{str(i):f'd{i}' for i in range(10)},' ':'space','/':'slash','½':'onehalf'}
+    for ch,n in names.items(): order.append(n);G[n]=TTGlyphPen(None).glyph();A[n]=(0,0);cmap[ord(ch)]=n
     pal=[];colr={};subs=[]
     for num,d in D.items():
-        n='n'+re.sub(r'\W','_',num)
+        n='n'+re.sub(r'\W','_',num);k=0 if color else NUDGE.get(num,0)
         if color:
             L,w=layers(d);rec=[]
             for i,(c,p) in enumerate(L):
@@ -100,9 +102,10 @@ def main(out,color):
                 if c not in pal: pal.append(c)
                 rec.append((g,pal.index(c)))
             shape=L[0][1];colr[n]=rec
-        else: shape,w=plain(d,2 if '/' in num else len(num))
+        else: shape,w=plain(d,2 if '/' in num else len(num));shape=affinity.translate(shape,k,0);w+=k
         order.append(n);G[n]=glyph(shape);A[n]=(w,0)
-        subs.append((len(num),f"sub {' '.join(names[c] for c in num)} by {n};"))
+        # The page writes "0½": iPhones can add the width of a typed space after the drawing, which pushes it off center.
+        for t in {num,num.replace(' 1/2','½')}: subs.append((len(t),f"sub {' '.join(names[c] for c in t)} by {n};"))
     fb=FontBuilder(1000,isTTF=True);fb.setupGlyphOrder(order);fb.setupCharacterMap(cmap);fb.setupGlyf(G)
     gl=fb.font['glyf'];A={g:(w,getattr(gl[g],'xMin',0) or 0) for g,(w,_) in A.items()}
     fb.setupHorizontalMetrics(A);fb.setupHorizontalHeader(ascent=860,descent=-140)
