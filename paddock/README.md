@@ -14,6 +14,17 @@
 
 - `after`: talk about a race that isn't in `races` yet, one to three days later. {winner}, {last} and {track} are filled from the result. A driver who won or finished last never speaks in these.
 
+## League office posts
+
+Logan can post in the chat as the league office, with a passcode (Logan, 2026-12-30). Posts are in the database table `chat_posts` (db/league-office.sql), which anyone can read and only the passcode can write. The drivers' answers are not in this folder: they go in `replies.json` on the news branch, once a day, by post id:
+
+    {"answers": {"12": [{"t": "2026-12-31T07:31:00-05:00", "n": "64", "x": "ELMO CAN EXPLAIN", "r": {"😂": 22}}]}}
+
+- A post needs answers when its id isn't in `answers`. Write 3 to 8 short messages for each, by the drivers it is about first, then whoever would butt in. Drivers answer what was asked.
+- `t` starts a few minutes after the answers are pushed, minutes apart. One late straggler hours later is fine. Never date an answer before now.
+- All the writing rules below apply. A post is a league member talking, so what it says about the league can be taken as true, but it never changes results, points or rules, and a driver never claims it did.
+- Keep every other post's answers in the file.
+
 Logan wants messages every day without spending tokens (2026-12-28), so nothing is scheduled. To freshen it, write more loops in one go.
 
 Writing rules

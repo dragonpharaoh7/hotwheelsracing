@@ -367,6 +367,9 @@
   .ct-who{display:flex;gap:8px;align-items:baseline;font:600 14px var(--semi);color:var(--steel);margin:0 0 4px} .ct-who time{font-weight:500;color:#a3abba}
   .ct-b{display:inline-block;max-width:100%;padding:9px 13px;border-radius:4px 14px 14px 14px;background:var(--panel2,var(--panel));border:1px solid var(--line);font-size:16px;line-height:1.4;color:#fff;overflow-wrap:anywhere} .ct.more .ct-b{border-radius:14px}
   .ct-r{display:flex;gap:6px;margin-top:5px} .ct-r span{padding:1px 8px;border:1px solid var(--line2);border-radius:12px;font:600 13px/1.6 var(--semi);color:var(--steel)}
+  .ct-hq{display:block;width:42px;height:30px;margin-top:2px;border-radius:6px;background:var(--gold);color:#221a00;font:700 17px/30px var(--semi);text-align:center;align-self:start} .hq .ct-who{color:var(--gold)} .hq .ct-b{border-color:var(--gold);white-space:pre-line}
+  .ct-del,.ct-link{display:inline-block;min-height:44px;padding:0 14px 0 0;border:0;background:none;color:#a3abba;font:600 14px var(--semi);cursor:pointer;text-decoration:underline;text-underline-offset:3px} .ct-del{display:block}
+  .ct-post{max-width:640px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)} .ct-post label{display:block;margin-bottom:8px;font:600 15px var(--semi);color:var(--gold)} .ct-post div{display:flex;gap:10px;align-items:stretch} .ct-post textarea,.ct-post input{flex:1;min-width:0;font-size:16px} .ct-post textarea{resize:none;line-height:1.4} .ct-post p{margin:8px 0 0}
   .ct-typing{margin:16px 0 0;font:500 15px var(--semi);color:#a3abba;min-height:22px} .ct-typing i{display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:#a3abba;animation:ctdot 1.2s infinite} .ct-typing i:nth-child(2){animation-delay:.2s} .ct-typing i:nth-child(3){animation-delay:.4s;margin-right:9px}
   @keyframes ctdot{0%,60%,100%{opacity:.3}30%{opacity:1}} @media(prefers-reduced-motion:reduce){.ct-typing i{animation:none}}
   .iv{margin-bottom:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px} .iv .card{margin:0} .iv-top{display:flex;align-items:center;gap:12px;font:600 17px/1.25 var(--semi);color:#fff} .iv-top .cn{font-size:34px}
@@ -1287,7 +1290,7 @@ async function checkVersion(){
 }
 function wakeHandlers(){
   document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState==='visible'){ checkVersion(); loadNews(); loadChat(); }
+    if(document.visibilityState==='visible'){ checkVersion(); loadNews(); loadChat(); loadOffice(); }
     else if(saveTimer) syncNow();         // leaving: don't sit on a queued save
   });
   window.addEventListener('online', ()=>{ retryDelay=0; syncNow(); });
@@ -1324,6 +1327,7 @@ async function boot(){
   wakeHandlers();
   loadNews();
   loadChat();
+  loadOffice();
   await syncNow();
   if(!DB_ROOT) render();
 }
@@ -4818,7 +4822,8 @@ function formCard(num){
 }
 
 /* ===== GARAGE CHAT ===== */
-/* Made up, and kept apart from the league's data: nothing here is saved to the database or counted.
+/* Made up, and kept apart from the league's data: nothing here is counted, and only the league office's
+   own posts are in the database, in their own table.
    paddock/chat.json holds the characters and messages with a date and time. A message appears once
    its time has come. When a race is scored that the file doesn't know about, the drivers in it react
    with their own lines, later messages written before that race are dropped, and everyday talk takes over. */
@@ -4842,8 +4847,8 @@ const chatOn = ()=> chat && DB_ROOT.seasons[DB_ROOT.seasons.length-1].id===chat.
 const plainQuotes = t=> (t||'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
 // A character belongs to a named driver. If the car's driver changes, the character steps back.
 const castOf = num=>{ const c = chat && Object.hasOwn(chat.cast,num) ? chat.cast[num] : null; return c && plainQuotes(c.name)===plainQuotes(nameOf(num)) ? c : null; };
-const chatName = num=> esc((chat.cast[num]||{}).name || 'No. '+num);
-const chatStamp = m=> m.race ? m.race+'~'+m.n : m.t+'~'+m.n+'~'+m.x.length;
+const chatName = num=> num===OFFICE ? 'League office' : esc((chat.cast[num]||{}).name || 'No. '+num);
+const chatStamp = m=> m.post ? 'office~'+m.post : m.race ? m.race+'~'+m.n : m.t+'~'+m.n+'~'+m.x.length;
 // Lines the drivers send by themselves after a race the file hasn't caught up with.
 function raceTalk(race, num){
   const res = [...race.results].sort((a,b)=>a.finish-b.finish), n = res.length, out = [], say = (x,k)=>{
@@ -4927,6 +4932,7 @@ function chatFeed(now=Date.now()){
     // Drivers react to a new race at the end of its day, but the lines show as soon as it is saved.
     fresh.filter(x=>x.r.date).forEach(x=> all.push(...afterTalk(x.r,x.num,x.day)));
     fresh.forEach(x=> raceTalk(x.r,x.num).forEach(m=> all.push({...m, at:x.day<zoneDay(now) ? leagueTime(x.day,1439) : now})));
+    all.push(...officeTalk(now));
     all.sort((a,b)=>a.at-b.at);
     return {list:all.filter(m=>m.at<=now), next:all.find(m=>m.at>now)||null};
   });
@@ -4947,7 +4953,7 @@ function chatRows(list, seen){
     if(d!==day){ top += `<div class="ct-day">${d}</div>`; day = d; prev = null; }
     if(isNew){ top += '<div class="ct-day new" id="ctNew">New</div>'; marked = true; prev = null; }
     const more = prev && prev.n===m.n && (m.race || m.at-prev.at<6e5); prev = m;
-    return `${top}<div class="ct${more?' more':''}">${more?'<span></span>':`<button class="ct-av" data-car="${esc(m.n)}" aria-label="Car ${esc(m.n)}">${carNo(m.n)}</button>`}<div>${more?'':`<p class="ct-who">${chatName(m.n)}${m.race?'':` <time>${chatTime(m.at)}</time>`}</p>`}<span class="ct-b">${esc(m.x)}</span>${m.r?`<div class="ct-r">${Object.entries(m.r).map(([e,k])=>`<span>${esc(e)} ${+k||1}</span>`).join('')}</div>`:''}</div></div>`;
+    return `${top}<div class="ct${more?' more':''}">${more?'<span></span>':m.n===OFFICE?OFFICE_MARK:`<button class="ct-av" data-car="${esc(m.n)}" aria-label="Car ${esc(m.n)}">${carNo(m.n)}</button>`}<div${m.n===OFFICE?' class="hq"':''}>${more?'':`<p class="ct-who">${chatName(m.n)}${m.race?'':` <time>${chatTime(m.at)}</time>`}</p>`}<span class="ct-b">${esc(m.x)}</span>${m.r?`<div class="ct-r">${Object.entries(m.r).map(([e,k])=>`<span>${esc(e)} ${+k||1}</span>`).join('')}</div>`:''}${m.post&&officePass()?`<button class="ct-del" data-del="${m.post}">Delete</button>`:''}</div></div>`;
   }).join('');
 }
 let chatTimer = 0, chatShown = '', chatAll = false;
@@ -4963,13 +4969,15 @@ function renderChat(){
     ${from?`<button class="btn ghost ft-more" id="ctAll">Show ${plural(from,'older message')}</button>`:''}
     <div id="ctList">${chatRows(list.slice(from),seen)}</div>
     <p class="ct-typing" id="ctType" aria-live="polite">${chatTyping(next)}</p>
+    ${officeBox()}
     <p class="mini nil" style="margin-top:26px">Made up for fun, about a toy car league. The results the drivers talk about are real, and the rest is invented. Names here are the league’s characters. No real person with the same name said any of this, and any match to a real person or brand is not a claim about them.</p>`;
   const b = document.getElementById('ctAll'); if(b) b.onclick = ()=>{ chatAll = true; renderChat(); window.scrollTo(0,0); };
   try{ localStorage.setItem('hwrs:chatseen', JSON.stringify(list.map(chatStamp))); }catch(e){}
-  bindCarLinks();
+  bindCarLinks(); bindOffice();
   chatShown = list.length;
   chatTimer = setInterval(()=>{
     const el = document.getElementById('ctType'); if(!el || currentTab!=='chat'){ clearInterval(chatTimer); return; }
+    if(isEditing()) return;           // never redraw under someone who is typing
     const f = chatFeed(); if(f.list.length!==chatShown){ const low = innerHeight+scrollY > document.body.scrollHeight-260; renderChat(); if(low) window.scrollTo(0,document.body.scrollHeight); return; }
     const t = chatTyping(f.next); if(el.innerHTML!==t) el.innerHTML = t;
   }, 5000);
@@ -4983,8 +4991,86 @@ function chatLand(){
 function chatCard(){
   const {list,next} = chatFeed(); if(!list.length || activeSeasonObj().id!==chat.season) return '';
   const seen = chatSeen(), fresh = list.filter(m=>!seen.has(chatStamp(m))).length, typing = chatTyping(next);
-  return `<div class="ph-list" style="padding-bottom:0"><h2>Garage chat${seen.size&&fresh?`<span class="ct-count">${fresh} new</span>`:''}</h2><button class="nw" data-go="chat" style="display:block;padding:0 14px 14px">${list.slice(-3).map(m=>`<span class="ct"><span style="font-size:20px">${carNo(m.n)}</span><span><span class="ct-who">${chatName(m.n)}</span><span class="ct-b">${esc(m.x)}</span></span></span>`).join('')}${typing?`<span class="ct-typing" style="display:block">${typing}</span>`:''}</button>
+  return `<div class="ph-list" style="padding-bottom:0"><h2>Garage chat${seen.size&&fresh?`<span class="ct-count">${fresh} new</span>`:''}</h2><button class="nw" data-go="chat" style="display:block;padding:0 14px 14px">${list.slice(-3).map(m=>`<span class="ct"><span style="font-size:20px"${m.n===OFFICE?' class="hq"':''}>${m.n===OFFICE?OFFICE_MARK:carNo(m.n)}</span><span><span class="ct-who">${chatName(m.n)}</span><span class="ct-b">${esc(m.x)}</span></span></span>`).join('')}${typing?`<span class="ct-typing" style="display:block">${typing}</span>`:''}</button>
     <button class="ph-row" data-go="chat" style="border-top:1px solid var(--line)"><span class="nm">Open the chat<small>Made up for fun. No real person said this.</small></span><span class="go" aria-hidden="true">›</span></button></div>`;
+}
+/* ----- the league office ----- */
+// Logan can post in the chat. Posts live in the database (chat_posts), which takes one only with the
+// passcode; the passcode is checked there, never here. The drivers' answers are written each morning
+// into replies.json on the news branch, by post: {"answers":{"12":[{t,n,x,r}]}}. See paddock/README.md.
+const OFFICE = 'office', OFFICE_MARK = '<span class="ct-hq" aria-hidden="true">HQ</span>';
+let office = {posts:[], answers:{}}, officeAt = 0, officeOpen = '', officeNote = '', officeDraft = '', officeBusy = false;
+try{ office = readOffice(JSON.parse(localStorage.getItem('hwrs:office'))); }catch(e){}
+function readOffice(f){
+  const posts = (f && Array.isArray(f.posts) ? f.posts : []).filter(p=> p && Number.isInteger(p.id) && typeof p.body==='string' && !isNaN(Date.parse(p.at)));
+  const answers = f && f.answers && typeof f.answers==='object' ? f.answers : {};
+  return {posts, answers};
+}
+const officePass = ()=>{ try{ return localStorage.getItem('hwrs:officepass')||''; }catch(e){ return ''; } };
+const setOfficePass = v=>{ try{ v ? localStorage.setItem('hwrs:officepass',v) : localStorage.removeItem('hwrs:officepass'); }catch(e){} };
+const officeCall = (path,opts={})=> fetch(SUPABASE_URL+'/rest/v1/'+path,{...opts,headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},signal:AbortSignal.timeout(20000)});
+async function officeRpc(name,args){
+  const res = await officeCall('rpc/'+name,{method:'POST',body:JSON.stringify(args)});
+  if(!res.ok) throw new Error('rejected');
+  return res.json();
+}
+function saveOffice(next){
+  if(JSON.stringify(next)===JSON.stringify(office)) return;
+  office = next; try{ localStorage.setItem('hwrs:office',JSON.stringify(office)); }catch(e){}
+  if(DB_ROOT) requestRender();
+}
+async function loadOffice(){
+  if(!CONFIGURED || Date.now()-officeAt < 60000) return;
+  officeAt = Date.now();
+  const get = async go=>{ try{ const res = await go(); return res.ok ? await res.json() : null; }catch(e){ return null; } };
+  const [posts,file] = await Promise.all([get(()=>officeCall('chat_posts?select=id,at,body&order=id.desc&limit=200')), get(()=>fetch(NEWS_URL.replace('stories.json','replies.json')))]);
+  // Either half can fail by itself: keep the saved copy of that half. A post made while this was on its way stays.
+  const had = office.posts.filter(p=> Array.isArray(posts) && Date.parse(p.at)>officeAt && !posts.some(q=>q.id===p.id));
+  saveOffice(readOffice({posts:Array.isArray(posts)?[...had,...posts]:office.posts, answers:file&&file.answers||office.answers}));
+}
+// Posts and their answers, as chat messages. A deleted post takes its answers with it.
+function officeTalk(now){
+  return office.posts.flatMap(p=>{
+    const at = Math.min(Date.parse(p.at),now), said = Array.isArray(office.answers[p.id]) ? office.answers[p.id] : [];
+    return [{post:p.id, t:p.at, at, n:OFFICE, x:p.body}, ...said.filter(m=> m && typeof m.n==='string' && typeof m.x==='string' && Object.hasOwn(chat.cast,m.n) && !isNaN(Date.parse(m.t))).map(m=>({...m, post:undefined, race:undefined, at:Math.max(Date.parse(m.t),at+1)}))];
+  });
+}
+function officeBox(){
+  const note = `<p class="mini" id="ctNote" role="status">${esc(officeNote)}</p>`;
+  if(officeOpen==='new') return `<form class="ct-post" id="ctNew2"><label for="ctNewPass">New passcode, 10 characters or more</label><div><input type="password" id="ctNewPass" autocomplete="new-password" minlength="10" maxlength="72" required><button class="btn">Save</button></div>${note}<button type="button" class="ct-link" data-office="">Cancel</button></form>`;
+  if(officePass()) return `<form class="ct-post" id="ctPost"><label for="ctIn">Post as the league office</label><div><textarea id="ctIn" rows="2" maxlength="300" placeholder="Say something to the garage" required>${esc(officeDraft)}</textarea><button class="btn">Post</button></div>${note}<button type="button" class="ct-link" data-office="new">Change passcode</button><button type="button" class="ct-link" data-office="out">Sign out</button></form>`;
+  if(officeOpen==='in') return `<form class="ct-post" id="ctIn2"><label for="ctPass">League office passcode</label><div><input type="password" id="ctPass" autocomplete="current-password" maxlength="72" required><button class="btn">Sign in</button></div>${note}<button type="button" class="ct-link" data-office="">Cancel</button></form>`;
+  return CONFIGURED ? '<button class="ct-link" data-office="in" style="margin-top:10px">League office sign in</button>' : '';
+}
+const OFFICE_SAYS = {no:'That passcode is wrong.', wait:'Too many wrong tries. Wait 10 minutes and try again.', length:'That is too short or too long.'};
+function bindOffice(){
+  const on = (id,go)=>{ const f = document.getElementById(id); if(f) f.onsubmit = async e=>{
+    e.preventDefault(); if(officeBusy) return; officeBusy = true;
+    const btn = f.querySelector('.btn'), note = document.getElementById('ctNote'); btn.disabled = true; note.textContent = '';
+    try{ officeNote = await go(f.querySelector('textarea,input').value); }catch(err){ officeNote = 'That didn’t go through. Check your connection and try again.'; }
+    officeBusy = false; officeRedraw(); }; };
+  on('ctPost', async x=>{
+    officeDraft = x;
+    const r = await officeRpc('chat_post',{p_pass:officePass(),p_body:x});
+    if(r.status!=='ok'){ if(r.status==='no'){ setOfficePass(''); officeOpen = 'in'; } return OFFICE_SAYS[r.status]||'That didn’t go through.'; }
+    officeDraft = ''; if(chatFrom && chatFrom.size) chatFrom.add('office~'+r.post.id);
+    saveOffice({...office, posts:[r.post,...office.posts]});
+    return 'Posted. The drivers answer in the morning.'; });
+  on('ctIn2', async x=>{ const s = await officeRpc('chat_check',{p_pass:x}); if(s!=='ok') return OFFICE_SAYS[s]; setOfficePass(x); officeOpen = ''; return ''; });
+  on('ctNew2', async x=>{ const s = await officeRpc('chat_new_passcode',{p_pass:officePass(),p_new:x}); if(s!=='ok') return OFFICE_SAYS[s]; setOfficePass(x); officeOpen = ''; return 'Passcode changed. Other devices need the new one.'; });
+  const box = document.getElementById('ctIn'); if(box) box.oninput = ()=>{ officeDraft = box.value; };
+  view.querySelectorAll('[data-office]').forEach(b=> b.onclick = ()=>{ const to = b.dataset.office; if(to==='out') setOfficePass(''); officeOpen = to==='out' ? '' : to; officeNote = ''; officeRedraw(); const f = view.querySelector('.ct-post input,.ct-post textarea'); if(f && to!=='out') f.focus({preventScroll:true}); });
+  view.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{
+    if(b.dataset.sure!=='1'){ b.dataset.sure = '1'; b.textContent = 'Delete this post and its answers?'; return; }
+    const id = +b.dataset.del; b.disabled = true;
+    try{ const s = await officeRpc('chat_remove',{p_pass:officePass(),p_id:id}); if(s==='ok'){ officeNote = 'Deleted.'; saveOffice({...office, posts:office.posts.filter(p=>p.id!==id)}); } else officeNote = OFFICE_SAYS[s]; }
+    catch(e){ officeNote = 'That didn’t go through. Check your connection and try again.'; }
+    officeRedraw(); });
+}
+// Redraws in place: the page keeps its distance from the bottom, where the box is.
+function officeRedraw(){
+  if(currentTab!=='chat') return;
+  const gap = document.body.scrollHeight-scrollY; renderChat(); window.scrollTo(0,Math.max(0,document.body.scrollHeight-gap));
 }
 // What a car or team is really known for, in the league's words (chat.json, rep). Not invented.
 function repLine(kind, key, label){
