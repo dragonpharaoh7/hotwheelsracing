@@ -825,6 +825,42 @@
     "I’d still rather see a car start where it’s told and race. Winners this season have come from second, third, fourth, eighth, ninth and on back to 15th."
    ],
    "dek": "The No. 14 failed inspection on purpose to get to the back. It finished there too."
+  },
+  {
+   "kind": "feature",
+   "season": "S2",
+   "id": "2027-01-01-data",
+   "writer": "data",
+   "date": "2027-01-01",
+   "races": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r8",
+    "r9",
+    "r10",
+    "r11",
+    "r15",
+    "r16",
+    "r17",
+    "r18",
+    "r20",
+    "r21",
+    "r26"
+   ],
+   "stamp": "e8xy79",
+   "at": "2027-01-01T12:30:00.000Z",
+   "headline": "Peck hasn’t finished worse than sixth",
+   "dek": "The No. 96 is one of the two steadiest cars in the league. The other one is 55th in points.",
+   "body": [
+    "Thomas Peck has started four races this season and finished fourth, sixth, sixth and second. That’s four spots between the No. 96’s best day and its worst, and among the 47 cars with at least four starts only one other has a gap that small.",
+    "It’s Edmund “Junior” Rodriguez, whose No. 3 has finished 13th, ninth, 11th and 13th. So being steady isn’t worth much by itself. Peck is ninth in the standings with 44 points and Rodriguez is next to last with 11.",
+    "Randy Lajoie has a gap of five, second to seventh, and so do Tyrone Norstrichdt, Luke Van Starr and John Stockar. Norstrichdt has been the hardest to notice. The No. 10 has raced five times, has never been better than fifth or worse than 10th, and is 19th in points.",
+    "At the other end are Gunther Goodrich, Luther Wyndam and Fernando Flock, who have each won a race and finished last in another. In a 16-car field that’s as far apart as two finishes can get. Goodrich was 14th, 14th and 16th before the No. 4 came home second and then first in its last two.",
+    "I wanted to know whether any of this meant something, so I shuffled the finishing order of all 15 races a few thousand times and counted again. The average gap came out at 10.1 spots. The real one is 10.4. Shuffling also gives you about four cars with a gap of five or less, and we have six, which isn’t enough to get worked up over (sorry, Thomas).",
+    "Flock is entered in Race 19. Peck isn’t."
+   ]
   }
  ]
 }
