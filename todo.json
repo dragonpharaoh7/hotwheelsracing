@@ -6,7 +6,7 @@
    "season": "S2",
    "race": "r27",
    "date": "",
-   "stamp": "1i2xfkh",
+   "stamp": "1iutk3z",
    "facts": {
     "race": {
      "title": "Race 27",
@@ -57,7 +57,7 @@
      {
       "car": "34",
       "driver": "Randy Lajoie",
-      "team": "Team 13",
+      "team": "Blackjack Racing",
       "standingBefore": "9th, 47 points",
       "earlierThisSeason": [
        "2nd from 2nd at Dust Devil International",
@@ -169,8 +169,8 @@
      },
      {
       "car": "31",
-      "driver": null,
-      "team": "Team 13",
+      "driver": "Wade Skinner",
+      "team": "Blackjack Racing",
       "standingBefore": "35th, 26 points",
       "earlierThisSeason": [
        "16th from 10th at Dust Devil International",
