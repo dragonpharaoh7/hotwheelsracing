@@ -768,7 +768,7 @@ function hexTint(hex, a=0.12){
   return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
 }
 // Driver name for a car, or '' if none.
-function carDriver(num){ const c=DB.cars.find(x=>x.num===num); return (c && c.driver) || (DB_ROOT.drivers||{})[num] || (shownNo(num)!==num ? RETIRED[num].name : ''); }
+function carDriver(num){ const c=DB.cars.find(x=>x.num===num); return (c && c.driver) || (DB_ROOT.drivers||{})[num] || ''; }
 // Team logo (base64 data URI) for a car's team, or null.
 function carTeamLogo(num){ const c=DB.cars.find(x=>x.num===num); if(!c||!c.team) return null; const t=teamByName(c.team); return t ? safeLogo(t.logo) : null; }
 // Small logo <img> markup for inline use, or '' if none.
@@ -1486,13 +1486,13 @@ function seedRoot(){
 
 /* The pre-merger era: three races from 2018, before the seasons began. Only finishing orders survive.
    They count in driver records and belong to no season, so they never touch standings, form or tracks.
-   Kept here and not in the database, where they would become a season. Brady's 95 and Mirabelle's 118
-   are retired. Their keys hold a name because no car number typed into the site can (see cleanCarNum),
+   Kept here and not in the database, where they would become a season. The 95 and the 118
+   are retired. Their keys hold a word because no car number typed into the site can (see cleanCarNum),
    so a later 95 or 118 is always a different car. */
-const RETIRED = {'95 Brady':{no:'95', name:'Brady'}, '118 Mirabelle':{no:'118', name:'Mirabelle'}};
+const RETIRED = {'95 Retired':{no:'95'}, '118 Retired':{no:'118'}};
 const PRE_MERGER = {id:'PRE', label:'Pre-merger era', year:'2018', regularMetric:'avgFinish', hasLaps:false, cars:[], fights:[],
   races:[
-    ['Group A',[['13','First Plus Loans'],['77'],['95 Brady'],['118 Mirabelle'],['17','Parts America']]],
+    ['Group A',[['13','First Plus Loans'],['77'],['95 Retired'],['118 Retired'],['17','Parts America']]],
     ['Group B',[['5','Hot Wheels Track Stars'],['6'],['33','Mr. Red'],['20','Home Depot'],['43','Fruity Cheerios']]],
     ['Group C',[['24','Pepsi'],['3','Hot Wheels'],['42'],['10','Tide'],['22']]]
   ].map(([name,order])=>({id:'PRE-'+name.slice(-1), name, type:null, date:'', phase:'regular', results:order.map(([num,entry],i)=>({num, entry:entry||'', start:null, finish:i+1}))}))};
