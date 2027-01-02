@@ -73,7 +73,11 @@ These come from the league itself and are real. Use one when it helps the story,
 - The No. 33 is driven by Red. That one name is all anybody has ever had: Red has always been a mystery and still is. Never explain who Red is, never treat the name as new, and never guess a pronoun.
 - No. 45 is always fast, and No. 92 is exceptionally fast.
 - Nos. 41 and 45 can't push together, because one wrecks the other.
-- Nos. 9 and 19 have speed but squabble when they are in the same race.
+- Nos. 9 and 19 have speed but squabble when they are in the same race. They are teammates at Dodge National Racing and had a physical fight on pit road after Island Two Wide Drafting (2027-01-02). There is talk they could split up; nothing is decided, so never say they have.
+- No. 20 (Francesco Depot) likes to stir the pot.
+- No. 24 (Marchand Dupont) is French, and the snack of choice is a baguette.
+- No. 26 (Stuart Lightfoot) is a good teammate.
+- No. 0 1/2 (Grimace) is at the center of a league investigation: a rumor says the real Grimace was kidnapped and replaced. It is an open storyline (since 2027-01-02). Nobody knows whether this is the real Grimace, and no story settles it, names a culprit or adds a finding.
 - No. 13 is notoriously slow, but it won a race in the pre-merger era, in 2018, and everyone loved it. That win counts, so it has one win on record and none in a numbered season until the facts file says otherwise. Do not invent details of that race.
 - Nos. 23 and 94 have an informal alliance, new as of 2026-12-30, that makes them a dynamic duo. They are not teammates. No. 34 is No. 23's natural teammate, and the league sees the three together as a powerful group heading to the playoffs.
 - Nos. 13 and 21 do not work together, because one once brake checked the other. Nobody remembers which. Each blames the other, and no story settles it.
