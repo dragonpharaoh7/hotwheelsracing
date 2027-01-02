@@ -3,9 +3,10 @@
 -- passcode, so holding the site's public key is not enough.
 -- After running this, set the first passcode from the SQL editor. Never commit it: this repo is public.
 --   insert into public.chat_admin (hash) values (extensions.crypt('THE PASSCODE', extensions.gen_salt('bf',10)));
--- Forgot it? delete from public.chat_admin; then insert a new one.
+-- Forgot it? delete from public.chat_admin where one; then insert a new one.
 -- To undo: drop function public.chat_post, public.chat_check, public.chat_remove, public.chat_new_passcode, public.chat_pass_ok;
 --          drop table public.chat_posts, public.chat_admin;
+-- Supabase refuses an update or delete without a where clause, hence every "where one".
 begin;
 create table public.chat_posts (
   id bigint generated always as identity primary key,
@@ -33,14 +34,14 @@ create function public.chat_pass_ok(p_pass text) returns text
 language plpgsql security definer set search_path = '' as $$
 declare a public.chat_admin;
 begin
-  select * into a from public.chat_admin for update;
+  select * into a from public.chat_admin where one for update;
   if not found then return 'no'; end if;
   if a.since < now() - interval '10 minutes' then a.misses := 0; a.since := now(); end if;
   if a.misses >= 10 then return 'wait'; end if;
   if length(p_pass) between 1 and 72 and extensions.crypt(p_pass, a.hash) = a.hash then
-    update public.chat_admin set misses = 0, since = now(); return 'ok';
+    update public.chat_admin set misses = 0, since = now() where one; return 'ok';
   end if;
-  update public.chat_admin set misses = a.misses + 1, since = case when a.misses = 0 then now() else a.since end;
+  update public.chat_admin set misses = a.misses + 1, since = case when a.misses = 0 then now() else a.since end where one;
   return 'no';
 end $$;
 
@@ -71,7 +72,7 @@ declare s text := public.chat_pass_ok(p_pass);
 begin
   if s <> 'ok' then return s; end if;
   if coalesce(octet_length(p_new), 0) not between 10 and 72 then return 'length'; end if;
-  update public.chat_admin set hash = extensions.crypt(p_new, extensions.gen_salt('bf', 10));
+  update public.chat_admin set hash = extensions.crypt(p_new, extensions.gen_salt('bf', 10)) where one;
   return 'ok';
 end $$;
 
