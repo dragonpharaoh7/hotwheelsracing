@@ -16,7 +16,7 @@
 
 ## League office posts
 
-Logan can post in the chat as the league office, with a passcode (Logan, 2026-12-30). Posts are in the database table `chat_posts` (db/league-office.sql), which anyone can read and only the passcode can write. The drivers' answers are not in this folder: they go in `replies.json` on the news branch, once a day, by post id:
+Logan can post in the chat as the league office, with a passcode (Logan, 2026-12-30). Posts are in the database table `chat_posts` (db/league-office.sql), which anyone can read and only the passcode can write. The drivers' answers are not in this folder: they go in `replies.json` on the news branch, by post id, at the next news check:
 
     {"answers": {"12": [{"t": "2026-12-31T07:31:00-05:00", "n": "64", "x": "ELMO CAN EXPLAIN", "r": {"😂": 22}}]}}
 

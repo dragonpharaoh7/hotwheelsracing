@@ -4996,7 +4996,7 @@ function chatCard(){
 }
 /* ----- the league office ----- */
 // Logan can post in the chat. Posts live in the database (chat_posts), which takes one only with the
-// passcode; the passcode is checked there, never here. The drivers' answers are written each morning
+// passcode; the passcode is checked there, never here. The drivers' answers are written by the news run
 // into replies.json on the news branch, by post: {"answers":{"12":[{t,n,x,r}]}}. See paddock/README.md.
 const OFFICE = 'office', OFFICE_MARK = '<span class="ct-hq" aria-hidden="true">HQ</span>';
 let office = {posts:[], answers:{}}, officeAt = 0, officeOpen = '', officeNote = '', officeDraft = '', officeBusy = false;
@@ -5055,7 +5055,7 @@ function bindOffice(){
     if(r.status!=='ok'){ if(r.status==='no'){ setOfficePass(''); officeOpen = 'in'; } return OFFICE_SAYS[r.status]||'That didn’t go through.'; }
     officeDraft = ''; if(chatFrom && chatFrom.size) chatFrom.add('office~'+r.post.id);
     saveOffice({...office, posts:[r.post,...office.posts]});
-    return 'Posted. The drivers answer in the morning.'; });
+    return 'Posted. The drivers answer within a few hours, or by morning.'; });
   on('ctIn2', async x=>{ const s = await officeRpc('chat_check',{p_pass:x}); if(s!=='ok') return OFFICE_SAYS[s]; setOfficePass(x); officeOpen = ''; return ''; });
   on('ctNew2', async x=>{ const s = await officeRpc('chat_new_passcode',{p_pass:officePass(),p_new:x}); if(s!=='ok') return OFFICE_SAYS[s]; setOfficePass(x); officeOpen = ''; return 'Passcode changed. Other devices need the new one.'; });
   const box = document.getElementById('ctIn'); if(box) box.oninput = ()=>{ officeDraft = box.value; };
